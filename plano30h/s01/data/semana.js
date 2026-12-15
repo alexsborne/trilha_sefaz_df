@@ -22,8 +22,8 @@ SEFAZ.addSemana({
       { id: "s01-sex-ltc", disciplina: "Legislação Tributária (LTC)", titulo: "EC 132/2023, parte 2: transição, Comitê Gestor e lei seca", duracao: "1h", arquivo: "s01/sex-ltc-lei-seca.html" },
       { id: "s01-sex-port", disciplina: "Português", titulo: "Ortografia e acentuação gráfica", duracao: "1h30", arquivo: "s01/sex-portugues.html" } ] },
     { nome: "Sábado", data: "2026-12-26", total: "4h", itens: [
-      { id: "s01-sab", disciplina: "Revisão + bateria", titulo: "Contabilidade, Direito Tributário e Português", duracao: "4h", arquivo: "s01/sabado.html", pronto: false } ] },
+      { id: "s01-sab", disciplina: "Revisão + bateria", titulo: "Contabilidade, Direito Tributário e Português", duracao: "4h", arquivo: "s01/sabado.html", pronto: true } ] },
     { nome: "Domingo", data: "2026-12-27", total: "4h", itens: [
-      { id: "s01-dom", disciplina: "Revisão + bateria", titulo: "Legislação Tributária e Auditoria Fiscal", duracao: "4h", arquivo: "s01/domingo.html", pronto: false } ] }
+      { id: "s01-dom", disciplina: "Revisão + bateria", titulo: "Legislação Tributária e Auditoria Fiscal", duracao: "4h", arquivo: "s01/domingo.html", pronto: true } ] }
   ]
 });

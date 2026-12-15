@@ -33,7 +33,11 @@ for bid, arq, dados in BLOCOS:
     with open(os.path.join(BASE, arq), "w", encoding="utf-8") as f:
         f.write(PAG.format(id=bid, dados=dados))
     prontos.append(dados)
+prontos.append("baterias")
 scripts = "\n".join('<script src="s01/data/%s.js"></script>' % d for d in prontos)
+for nome, chave in (("s01/sabado.html", "sab"), ("s01/domingo.html", "dom")):
+    with open(os.path.join(BASE, nome), "w", encoding="utf-8") as f:
+        f.write(PAG.split("<script src=\"data/")[0] + "\n".join('<script src="data/%s.js"></script>' % d for d in prontos) + '\n<script>SEFAZ.renderBateria(SEFAZ.baterias.%s, "../");</script>\n</body></html>\n' % chave)
 for nome, chamada in (("index.html", 'SEFAZ.renderSemana("s01");'), ("erros.html", "SEFAZ.renderErros();")):
     with open(os.path.join(BASE, nome), "w", encoding="utf-8") as f:
         f.write("""<!doctype html>

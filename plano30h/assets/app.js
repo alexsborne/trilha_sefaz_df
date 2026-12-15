@@ -32,7 +32,7 @@
 
   S.add = function (b) {
     b.questoes = (b.questoes || []).map(function (q, i) {
-      return { id: b.id + "-" + (i + 1), n: i + 1, g: q[0], e: q[1], c: q[2], t: q[3] || null, bloco: b.id, disc: b.disciplina };
+      return { id: b.id + "-" + (i + 1), n: i + 1, g: q[0], e: q[1], c: q[2], t: q[3] || null, bloco: b.id, disc: q[4] || b.disciplina };
     });
     S.blocos[b.id] = b;
   };
@@ -268,7 +268,7 @@
     // desempenho por disciplina
     root.appendChild(h("h2", null, "Desempenho por disciplina"));
     var porDisc = {};
-    Object.keys(S.blocos).forEach(function (bid) { var b = S.blocos[bid]; porDisc[b.disciplina] = (porDisc[b.disciplina] || []).concat(b.questoes); });
+    Object.keys(S.blocos).forEach(function (bid) { S.blocos[bid].questoes.forEach(function (q) { (porDisc[q.disc] = porDisc[q.disc] || []).push(q); }); });
     var tb = "<table class='grid'><tr><th>Disciplina</th><th>Respondidas</th><th>Certas</th><th>Erradas</th><th>Nota líquida</th></tr>";
     Object.keys(porDisc).forEach(function (k) {
       var p = placar(porDisc[k]);
