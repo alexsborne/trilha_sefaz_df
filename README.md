@@ -67,3 +67,10 @@ Comece pelo [`index.html`](index.html): ele lista todas as tarefas da trilha, co
 | T55 | Direito Tributário · Aula 02 (imunidades): teoria e Questões Comentadas 1 a 38 | [`direito tributário/T55_trilha05_direito_tributario_aula02.html`](direito%20tribut%C3%A1rio/T55_trilha05_direito_tributario_aula02.html) |
 
 Para usar, baixe o arquivo `.html` e abra no navegador. As respostas e as marcações de texto (marca-texto amarelo, rosa ou verde) ficam salvas no próprio navegador.
+
+## Plano 30h: sincronização e marca-texto
+
+As páginas de `plano30h/` e `plano30h-estrategia/` carregam `assets/nuvem.js` (o mesmo arquivo nas duas pastas; `plano30h/tools/gera.py` já o inclui):
+
+- **Sincronização entre aparelhos:** botão ☁ no canto da tela. Com um token do GitHub de escopo `gist`, respostas, blocos concluídos, revisões e marcações vão para um Gist secreto ("Trilha SEFAZ-DF · sincronização do Plano 30h"), um arquivo por plano. A junção é item a item: vale a mudança mais recente, inclusive apagamentos.
+- **Marca-texto:** selecione um trecho e escolha amarelo, verde, azul ou rosa. Toque numa marcação para trocar a cor ou apagá-la. As marcações ficam por página e sincronizam junto.

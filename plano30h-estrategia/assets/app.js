@@ -5,6 +5,7 @@
   var S = (window.SEFAZ = window.SEFAZ || {});
   S.blocos = S.blocos || {};
   S.semanas = S.semanas || {};
+  S.KEY = KEY;
 
   /* ---------- armazenamento ---------- */
   function load() {
@@ -12,7 +13,7 @@
     d.resp = d.resp || {}; d.feitos = d.feitos || {}; d.rev = d.rev || {};
     return d;
   }
-  function save(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
+  function save(d) { localStorage.setItem(KEY, JSON.stringify(d)); if (S.onSave) S.onSave(d); }
   S.load = load; S.save = save;
 
   /* ---------- utilidades ---------- */
@@ -282,7 +283,7 @@
     // backup
     root.appendChild(h("h2", null, "Backup do progresso"));
     var bk = h("div", { class: "card row" });
-    bk.innerHTML = "<button class='btn'>Baixar backup (.json)</button><label class='btn'>Restaurar backup<input type='file' accept='.json' class='hide'></label><small>O progresso fica salvo neste navegador. Use o backup para levar a outro aparelho.</small>";
+    bk.innerHTML = "<button class='btn'>Baixar backup (.json)</button><label class='btn'>Restaurar backup<input type='file' accept='.json' class='hide'></label><small>Com a sincronização ativada (botão ☁ no canto da tela), o progresso e as marcações aparecem em todos os seus aparelhos. O backup é uma cópia extra.</small>";
     root.appendChild(bk);
     $("button", bk).onclick = function () {
       var a = document.createElement("a");

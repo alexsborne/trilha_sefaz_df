@@ -22,6 +22,7 @@ PAG = """<!doctype html>
 <link rel="stylesheet" href="../assets/app.css">
 </head><body><div class="wrap" id="app"></div>
 <script src="../assets/app.js"></script>
+<script src="../assets/nuvem.js"></script>
 <script src="data/{dados}.js"></script>
 <script>SEFAZ.renderBloco("{id}", "../");</script>
 </body></html>
@@ -46,6 +47,7 @@ for nome, chamada in (("index.html", 'SEFAZ.renderSemana("s01");'), ("erros.html
 <link rel="stylesheet" href="assets/app.css">
 </head><body><div class="wrap" id="app"></div>
 <script src="assets/app.js"></script>
+<script src="assets/nuvem.js"></script>
 <script src="s01/data/semana.js"></script>
 %s
 <script>%s</script>
