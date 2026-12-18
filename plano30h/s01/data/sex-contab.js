@@ -12,22 +12,22 @@ SEFAZ.add({
     "10 min · Caderno de erros e <b>Concluí este bloco</b>."
   ],
   resumo:
-    "<h3>Conta</h3><p>Nome técnico que identifica um componente patrimonial ou de resultado. Registra aumentos e diminuições. Representação didática: o <b>razonete</b> (T), com <b>débito à esquerda</b> e <b>crédito à direita</b>.</p>" +
+    "<h3>Conta</h3><p>Nome técnico que identifica um componente patrimonial ou de resultado. Registra aumentos e diminuições. Representação didática: o <b>razonete</b> (T), com <b>débito à esquerda</b> e <b>crédito à direita</b>.</p>" + "<div class='ex'><b>Exemplo:</b> no razonete da conta Caixa, uma venda à vista de R$ 300 entra no lado esquerdo (débito) e o pagamento da conta de luz de R$ 100 entra no lado direito (crédito). O saldo é devedor de R$ 200.</div>" +
     "<h3>Natureza do saldo (método das partidas dobradas)</h3><table><tr><th>Grupo</th><th>Aumenta com</th><th>Diminui com</th><th>Saldo normal</th></tr>" +
     "<tr><td>Ativo</td><td>Débito</td><td>Crédito</td><td>Devedor</td></tr>" +
     "<tr><td>Passivo</td><td>Crédito</td><td>Débito</td><td>Credor</td></tr>" +
     "<tr><td>Patrimônio Líquido</td><td>Crédito</td><td>Débito</td><td>Credor</td></tr>" +
     "<tr><td>Despesas (e custos, perdas)</td><td>Débito</td><td>Crédito</td><td>Devedor</td></tr>" +
-    "<tr><td>Receitas (e ganhos)</td><td>Crédito</td><td>Débito</td><td>Credor</td></tr></table>" +
-    "<p class='lei'><b>Partidas dobradas</b>: não há débito sem crédito correspondente de igual valor. A soma dos débitos é sempre igual à soma dos créditos.</p>" +
+    "<tr><td>Receitas (e ganhos)</td><td>Crédito</td><td>Débito</td><td>Credor</td></tr></table>" + "<div class='ex'><b>Exemplo:</b> <br><i>Compra de mercadoria a prazo, R$ 1.000</i>: débito em Estoques (ativo aumenta) e crédito em Fornecedores (passivo aumenta)<br><i>Aporte dos sócios, R$ 10.000</i>: débito em Caixa e crédito em Capital Social (PL aumenta)<br><i>Pagamento do aluguel, R$ 2.000</i>: débito em Despesa de Aluguel e crédito em Caixa<br><i>Serviço prestado à vista, R$ 5.000</i>: débito em Caixa e crédito em Receita de Serviços</div>" +
+    "<p class='lei'><b>Partidas dobradas</b>: não há débito sem crédito correspondente de igual valor. A soma dos débitos é sempre igual à soma dos créditos.</p>" + "<div class='ex'><b>Exemplo:</b> a empresa compra uma máquina de R$ 30 mil, paga R$ 10 mil à vista e financia R$ 20 mil. Lançamento: débito em Máquinas, R$ 30.000; crédito em Caixa, R$ 10.000; crédito em Financiamentos, R$ 20.000. Débitos (30 mil) = créditos (10 + 20 mil).</div>" +
     "<h3>Contas redutoras (retificadoras)</h3><table><tr><th>Conta</th><th>Grupo que reduz</th><th>Saldo</th></tr>" +
     "<tr><td>Depreciação / amortização acumulada</td><td>Ativo imobilizado / intangível</td><td>Credor</td></tr>" +
     "<tr><td>Perdas estimadas em créditos de liquidação duvidosa (PECLD)</td><td>Ativo (clientes)</td><td>Credor</td></tr>" +
     "<tr><td>Capital a realizar</td><td>PL</td><td>Devedor</td></tr>" +
     "<tr><td>Ações em tesouraria</td><td>PL</td><td>Devedor</td></tr>" +
-    "<tr><td>Prejuízos acumulados</td><td>PL</td><td>Devedor</td></tr></table>" +
-    "<h3>Teorias</h3><ul><li><b>Patrimonialista</b> (adotada no Brasil): contas <b>patrimoniais</b> (ativo, passivo, PL) e <b>de resultado</b> (receitas e despesas).</li><li>Contas de resultado são <b>encerradas</b> ao fim do exercício e transferidas para a apuração do resultado; as patrimoniais permanecem.</li></ul>" +
-    "<p class='dica'>Débito e crédito não significam \"bom\" ou \"ruim\". Debitar o caixa é <b>aumentá-lo</b>. Pegadinha clássica: \"o débito em conta de ativo reduz seu saldo\" está errado.</p>",
+    "<tr><td>Prejuízos acumulados</td><td>PL</td><td>Devedor</td></tr></table>" + "<div class='ex'><b>Exemplo:</b> um veículo de R$ 80 mil com R$ 20 mil de depreciação acumulada aparece no balanço por R$ 60 mil líquidos. Clientes de R$ 50 mil com PECLD de R$ 2 mil valem R$ 48 mil. E se a companhia recompra as próprias ações por R$ 5 mil, as ações em tesouraria reduzem o PL nesse valor.</div>" +
+    "<h3>Teorias</h3><ul><li><b>Patrimonialista</b> (adotada no Brasil): contas <b>patrimoniais</b> (ativo, passivo, PL) e <b>de resultado</b> (receitas e despesas).<div class='ex'><b>Exemplo:</b> Caixa, Fornecedores e Capital Social são contas patrimoniais; Receita de Vendas e Despesa de Salários são contas de resultado.</div></li><li>Contas de resultado são <b>encerradas</b> ao fim do exercício e transferidas para a apuração do resultado; as patrimoniais permanecem.<div class='ex'><b>Exemplo:</b> em 31/12, receitas de R$ 100 mil e despesas de R$ 70 mil são zeradas contra a conta de apuração do resultado, que mostra lucro de R$ 30 mil, levado ao PL. Em 1º de janeiro as receitas começam do zero, mas o Caixa continua com o saldo que tinha.</div></li></ul>" +
+    "<p class='dica'>Débito e crédito não significam \"bom\" ou \"ruim\". Debitar o caixa é <b>aumentá-lo</b>. Pegadinha clássica: \"o débito em conta de ativo reduz seu saldo\" está errado.</p>" + "<div class='ex'><b>Exemplo:</b> ao receber R$ 1.000 de um cliente, debita-se Caixa (que aumenta) e credita-se Clientes (que diminui). O débito aumentou o caixa, e o crédito reduziu um direito da empresa.</div>",
   questoes: [
     ["C", "Pelo método das partidas dobradas, a todo débito corresponde um crédito de igual valor.", "Princípio do método."],
     ["C", "As contas do ativo aumentam por débito e diminuem por crédito.", "Natureza devedora."],
