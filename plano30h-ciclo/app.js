@@ -131,7 +131,7 @@
   function roteiro(b) {
     if (b.tipo === "DISC") return ["<b>10 min:</b> escolha um tema de Legislação Tributária, Direito Tributário ou Auditoria visto na semana e monte o esqueleto.", "<b>40 min:</b> escreva até 20 linhas à mão, sem consulta.", "<b>10 min:</b> corrija pela lei seca e anote o que faltou."];
     if (b.tipo === "SIM") return ["<b>50 min:</b> 40 itens Certo/Errado de assuntos já estudados, 24 da P2 e 16 da P1.", "<b>10 min:</b> calcule a nota líquida (certas menos erradas) e registre cada erro no assunto dele."];
-    if (b.tipo === "REV") return ["<b>10 min:</b> flashcards vencidos.", "<b>30 min:</b> revisões vencidas, da mais antiga para a mais nova. Lembre primeiro, consulte depois.", "<b>20 min:</b> 10 a 15 questões dos assuntos de reforço abaixo."];
+    if (b.tipo === "REV") return ["<b>10 min:</b> flashcards vencidos.", "<b>30 min:</b> revisões vencidas, da mais antiga para a mais nova. Lembre primeiro, consulte depois.", "<b>20 min:</b> 10 a 15 questões, aqui na aba Questões ou no TEC, dos assuntos de reforço abaixo."];
     if (b.reforco) return ["<b>10 min:</b> lembre, sem consultar, o último bloco desta disciplina.", "<b>50 min:</b> 30 questões do assunto de reforço abaixo."];
     var t = b.a.blocos === 1 ? [20, 30, 15] : b.k === 1 ? [30, 20, 10] : [15, 35, 18];
     return [b.estreia ? "<b>5 min:</b> leia 3 questões já com o gabarito, para ver como o assunto é cobrado." : "<b>5 min:</b> lembre, sem consultar, o último bloco desta disciplina.",
@@ -182,14 +182,14 @@
     return c;
   }
 
-  /* ---------- questões de provas oficiais ---------- */
+  /* ---------- questões da página: autorais e reescritas de provas oficiais ---------- */
   function questao(Q) {
     var d = load(), x = d.pr[Q.id], a = A[Q.a], c = el("div", "q"), feita = !!x, acertou = feita && (Q.gab === "X" || x.r === Q.gab);
     if (feita) c.className = "q " + (x.r === "" ? "bl" : acertou ? "ok" : "er");
     var ops = Q.ops ? Q.ops.map(function (o, i) { return ["ABCDE"[i], "ABCDE"[i] + ") " + o]; }) : [["C", "Certo"], ["E", "Errado"]];
     var nome = { C: Q.ops ? "C" : "Certo", E: Q.ops ? "E" : "Errado", X: "anulada" }, gab = nome[Q.gab] || Q.gab;
-    c.innerHTML = "<div class='num'>" + Q.fonte + " · " + link(a) + "</div>" + (Q.texto ? "<div class='txt'>" + Q.texto + "</div>" : "") + "<div class='enun'>" + Q.enun + "</div>" +
-      (feita ? "<div class='com'><span class='res'>" + (x.r === "" ? "Em branco." : acertou ? "✔ Certa." : "✘ Errada.") + "</span> Gabarito oficial: <b>" + gab + "</b>.<p>" + Q.com + "</p><div class='resumo'><div class='ex'><b>Exemplo:</b> " + Q.ex + "</div></div><button class='btn' data-r='-'>Refazer</button></div>"
+    c.innerHTML = "<div class='num'>" + (Q.reescrita ? "Reescrita de: " : "") + Q.fonte + " · " + link(a) + "</div>" + (Q.texto ? "<div class='txt'>" + Q.texto + "</div>" : "") + "<div class='enun'>" + Q.enun + "</div>" +
+      (feita ? "<div class='com'><span class='res'>" + (x.r === "" ? "Em branco." : acertou ? "✔ Certa." : "✘ Errada.") + "</span> Gabarito" + (Q.autoral ? "" : Q.reescrita ? " da reescrita" : " oficial") + ": <b>" + gab + "</b>.<p>" + Q.com + "</p><div class='resumo'><div class='ex'><b>Exemplo:</b> " + Q.ex + "</div></div><button class='btn' data-r='-'>Refazer</button></div>"
         : "<div class='ops'" + (Q.ops ? " style='flex-direction:column;align-items:stretch'" : "") + ">" + ops.map(function (o) { return "<button class='btn' style='text-align:left' data-r='" + o[0] + "'>" + o[1] + "</button>"; }).join("") + "<button class='btn' data-r=''>Em branco</button></div>");
     c.querySelectorAll("[data-r]").forEach(function (b) { b.onclick = function () { var v = b.dataset.r; muda(function (dd) { if (v === "-") delete dd.pr[Q.id]; else dd.pr[Q.id] = { t: hoje(), r: v }; }); desenha(); }; });
     return c;
@@ -398,7 +398,7 @@
     var sair = el("button", "lk", "Encerrar rodada"); sair.onclick = function () { sessao = null; desenha(true); }; root.appendChild(el("p")).appendChild(sair);
   }
 
-  function errosLista(d) { return Object.keys(d.q).filter(function (k) { return !d.q[k].ok && A[d.q[k].a]; }).map(function (k) { return { id: k, x: d.q[k] }; }).sort(function (a, b) { return a.x.t < b.x.t ? 1 : a.x.t > b.x.t ? -1 : a.id < b.id ? 1 : -1; }); }
+  function errosLista(d) { return Object.keys(d.q).filter(function (k) { return !d.q[k].ok && A[d.q[k].a]; }).map(function (k) { return { id: k, x: d.q[k] }; }).concat(S.QUESTOES.filter(function (Q) { var x = d.pr[Q.id]; return x && x.r && Q.gab !== "X" && x.r !== Q.gab; }).map(function (Q) { return { id: Q.id, x: { t: d.pr[Q.id].t, a: Q.a, p: Q.ponto || "", m: "", n: "" }, Q: Q }; })).sort(function (a, b) { return a.x.t < b.x.t ? 1 : a.x.t > b.x.t ? -1 : a.id < b.id ? 1 : -1; }); }
   function abaErros(root, d, r) {
     var er = errosLista(d), rk = ranking(r);
     h2(root, "Proposta de revisão", "Ordem: peso da disciplina na prova × cobrança do assunto × sua taxa de erro. Entram assuntos com pelo menos 5 questões.");
@@ -411,7 +411,7 @@
     if (!er.length) { root.appendChild(el("div", "card", "<p class='sub' style='margin:0'>Nenhum erro registrado.</p>")); return; }
     er.slice(0, 60).forEach(function (e) {
       var a = A[e.x.a], p = ponto(a, e.x.p), m = MOTIVOS.filter(function (z) { return z[0] === e.x.m; })[0];
-      root.appendChild(el("details", "card", "<summary>" + br(e.x.t) + " · " + (p ? p[1] : a.nome) + "</summary><p class='small'>" + a.disc.nome + ": " + link(a) + (m ? " · " + m[1] : "") + (e.x.n ? " · <a href='https://www.tecconcursos.com.br/questoes/" + e.x.n + "' target='_blank' rel='noopener'>refazer a questão " + e.x.n + " no TEC</a>" : "") + "</p>" + (p ? "<div class='coment'>" + comentario(p) + "</div>" : "")));
+      root.appendChild(el("details", "card", "<summary>" + br(e.x.t) + " · " + (p ? p[1] : a.nome) + "</summary><p class='small'>" + a.disc.nome + ": " + link(a) + (m ? " · " + m[1] : "") + (e.x.n ? " · <a href='https://www.tecconcursos.com.br/questoes/" + e.x.n + "' target='_blank' rel='noopener'>refazer a questão " + e.x.n + " no TEC</a>" : "") + (e.Q ? " · " + e.Q.fonte : "") + "</p>" + (e.Q ? "<p>" + e.Q.enun + "</p><p>" + e.Q.com + "</p>" : "") + (p && !e.Q ? "<div class='coment'>" + comentario(p) + "</div>" : "")));
     });
   }
 
@@ -420,7 +420,7 @@
     var f = el("div", "row", [["novas", "Não resolvidas"], ["erradas", "Erradas"], ["todas", "Todas"]].map(function (x) { return "<button class='btn' data-f='" + x[0] + "' aria-pressed='" + (tela.filtro === x[0]) + "'>" + x[1] + "</button>"; }).join(""));
     f.onclick = function (e) { var b = e.target.closest("button"); if (b) { tela.filtro = b.dataset.f; desenha(); } }; root.appendChild(f);
     var l = S.QUESTOES.filter(function (Q) { var x = d.pr[Q.id]; return tela.filtro === "todas" || (tela.filtro === "novas" ? !x || x.t === hoje() : x && x.r !== Q.gab && Q.gab !== "X"); });
-    root.appendChild(el("p", "sub", l.length + " questões")); l.slice(0, 40).forEach(function (Q) { root.appendChild(questao(Q)); });
+    root.appendChild(el("p", "sub", l.length + " questões. Cada uma mostra a origem: item autoral ou reescrita de prova, com banca, órgão, cargo, ano e item.")); l.slice(0, 40).forEach(function (Q) { root.appendChild(questao(Q)); });
   }
 
   function resumoDisc(r) {
@@ -471,7 +471,7 @@
     T.push("", "QUESTÕES REGISTRADAS UMA A UMA (data | assunto | resultado | ponto | motivo | nº TEC)");
     Object.keys(d.q).filter(function (k) { return A[d.q[k].a]; }).sort().forEach(function (k) { var x = d.q[k], p = ponto(A[x.a], x.p), m = MOTIVOS.filter(function (z) { return z[0] === x.m; })[0]; T.push("- " + x.t + " | " + A[x.a].nome + " | " + (x.ok ? "certa" : "ERRADA") + " | " + (p ? p[1] : "-") + " | " + (m ? m[1] : "-") + " | " + (x.n || "-")); });
     var pr = S.QUESTOES.filter(function (Q) { return d.pr[Q.id]; });
-    if (pr.length) { T.push("", "PROVAS OFICIAIS (questão | assunto | resposta | gabarito)"); pr.forEach(function (Q) { T.push("- " + Q.fonte + " | " + A[Q.a].nome + " | " + (d.pr[Q.id].r || "branco") + " | " + Q.gab); }); }
+    if (pr.length) { T.push("", "QUESTÕES DA PÁGINA (origem | assunto | resposta | gabarito)"); pr.forEach(function (Q) { T.push("- " + (Q.autoral ? "autoral" : Q.fonte) + " | " + A[Q.a].nome + (Q.ponto ? " > " + (ponto(A[Q.a], Q.ponto) || [0, Q.ponto])[1] : "") + " | " + (d.pr[Q.id].r || "branco") + " | " + Q.gab); }); }
     var fr = CARTAS.filter(function (c) { var f = d.fc[c.id]; return f && f.e; }).sort(function (a, b) { return d.fc[b.id].e - d.fc[a.id].e; });
     T.push("", "FLASHCARDS MAIS ERRADOS (erros/vistos)"); fr.slice(0, 30).forEach(function (c) { T.push("- " + c.a.nome + ": " + c.p[1] + " | " + d.fc[c.id].e + "/" + d.fc[c.id].n); }); if (!fr.length) T.push("- nenhum");
     return T.join("\n");

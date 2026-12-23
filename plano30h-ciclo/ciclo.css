@@ -43,3 +43,4 @@ tr.vez td{background:var(--blbg)}
 #sigla-b{position:absolute;z-index:60;max-width:280px;background:var(--tx);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px}
 textarea.rel{width:100%;height:220px;font:13px/1.45 ui-monospace,monospace;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);padding:8px}
 @media (max-width:560px){.grid{font-size:13px}.flash{font-size:17px}}
+.row label{max-width:100%;min-width:0}.row select.num-in{display:block;width:100%}

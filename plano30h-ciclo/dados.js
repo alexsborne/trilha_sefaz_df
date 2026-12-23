@@ -256,8 +256,9 @@
     ["LT", "AUD", "MAT", "CC", "REV"],
     ["DA|DC", "SIM", "AP|AP|AP|CDF", "DISC", "REV"]
   ];
-  /* Questões de provas oficiais, em conteudo/provas-*.js. S.QUESTOES.push({
-       id: "seec2020-p2-51", a: "LT.ricms", ponto: "dentro" (opcional), fonte: "Cebraspe · SEEC-DF · Auditor-Fiscal · 2020 · P2, item 51",
+  /* Questões da página. Autorais: conteudo/s1-questoes.js. De prova oficial: reescritas, sem sair do assunto e com a mesma profundidade,
+     com a origem sempre citada e o gabarito conferido contra o texto reescrito. S.QUESTOES.push({
+       id: "seec2020-p2-51", a: "LT.ricms", ponto: "dentro" (opcional), reescrita: true, fonte: "Cebraspe · SEEC-DF · Auditor-Fiscal · 2020 · P2, item 51",
        texto: "" (opcional), enun: "...", ops: null (Certo/Errado) ou ["A...", "B..."], gab: "C" | "E" | "A".."E" | "X" (anulada), com: "explicação", ex: "exemplo" }) */
   S.QUESTOES = S.QUESTOES || [];
 })();
