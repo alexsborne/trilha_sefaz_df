@@ -75,6 +75,18 @@ As páginas de `plano30h/` e `plano30h-estrategia/` carregam `assets/nuvem.js` (
 - **Sincronização entre aparelhos:** botão ☁ no canto da tela. Com um token do GitHub de escopo `gist`, respostas, blocos concluídos, revisões e marcações vão para um Gist secreto ("Trilha SEFAZ-DF · sincronização do Plano 30h"), um arquivo por plano. A junção é item a item: vale a mudança mais recente, inclusive apagamentos.
 - **Marca-texto:** selecione um trecho e escolha amarelo, verde, azul ou rosa. Toque numa marcação para trocar a cor ou apagá-la. As marcações ficam por página e sincronizam junto.
 
-## Ciclo 30h: o que mais cai + revisão dos erros
+## SEFAZ - DF - Ciclo 30 h (TecConcursos)
 
-`plano30h-ciclo/` é um ciclo de 30 blocos de 1h por volta. `dados.js` guarda os pesos da prova de 2020 e a fila de assuntos por incidência nos cadernos do Tec Concursos; `app.js` monta as voltas, as revisões espaçadas e o ranking de erros. O histórico pessoal de acertos **não** fica no repositório: só no navegador e no Gist secreto da sincronização (`../plano30h/assets/nuvem.js`, chave `p30ciclo1`). O cartão em `planos.html` é inserido por `comCiclo()`, porque a lista em si é cifrada.
+`plano30h-ciclo/` é o plano completo, com início em 23/12/2026: 4h de segunda a sexta e 5h no sábado e no domingo.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `dados.js` | disciplinas, pesos da prova de 2020, assuntos por número de questões no Índice dos cadernos do TEC, grade da semana (`S.SEMANA`) e data de início (`S.INICIO`) |
+| `conteudo/s1-p2.js`, `conteudo/s1-p1.js` | teoria, mapa mental e pontos (flashcards e comentários) dos assuntos da semana 1. Não mude o id de um ponto publicado |
+| `app.js` | abas, registro de questões, revisões, flashcards, gráficos e relatório para o Claude |
+| `siglas.js` | glossário das siglas. Sigla nova: acrescente aqui |
+
+- **Questões do TEC:** o plano abre o caderno por link e registra o resultado. Enunciados e comentários do TEC não são copiados, porque os termos de uso deles proíbem.
+- **Questões de provas oficiais:** entram em `S.QUESTOES` (formato no fim de `dados.js`), sempre com banca, órgão, cargo, ano e item, mais explicação e exemplo próprios.
+- **Desempenho pessoal:** não fica no repositório. Só no navegador e no Gist secreto da sincronização (`../plano30h/assets/nuvem.js`, chave `p30ciclo1`). A aba "Claude e sincronização" gera o relatório para colar na conversa.
+- O cartão em `planos.html` é inserido por `comCiclo()`, porque a lista em si é cifrada.
