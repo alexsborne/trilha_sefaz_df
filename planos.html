@@ -51,7 +51,10 @@ async function derivar(senha){
 }
 /* só troca depois de terminar de ler esta tela; antes disso o document.write mistura as duas páginas */
 const pronto = new Promise(r => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", r) : r());
-async function escrever(html){ await pronto; document.open(); document.write(html); document.close(); }
+/* cartão do Ciclo 30h: acrescentado depois de abrir a lista, que fica cifrada em D.dados */
+const CICLO = '<a class="plano" style="--c:#0f8a5f" href="plano30h-ciclo/"><b>SEFAZ-DF · Ciclo 30h (o que mais cai + revisão dos erros)</b><span>30 blocos de 1h por semana, na ordem dos assuntos mais cobrados nos cadernos do Tec Concursos, com revisões e reforço dos pontos fracos.</span></a>';
+const comCiclo = html => html.includes('href="plano30h-ciclo/"') ? html : html.replace(/<a\b[^>]*href="plano30h\/"/, m => CICLO + "\n" + m);
+async function escrever(html){ await pronto; document.open(); document.write(comCiclo(html)); document.close(); }
 /* página inicial: depois da senha, escolhe entre SEFAZ e CGU (uma vez por aba; ?escolher mostra de novo) */
 const ESCOLHA = false, EK = "sefazdf_escolheu";
 const marcou = () => { try { sessionStorage.setItem(EK, "1"); } catch (e){} };
