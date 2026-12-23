@@ -1,0 +1,90 @@
+/* Glossário do Ciclo 30 h, derivado do que fica no fim de ../plano30h/assets/app.js. Sigla nova: acrescente aqui. */
+/* Siglas: ao passar o mouse, mostra o que cada sigla significa (title em <abbr>). */
+(function () {
+  var G = {
+    "RICMS": "Regulamento do ICMS (no DF, Decreto 18.955/1997)", "RISS": "Regulamento do ISS (no DF, Decreto 25.508/2005)", "ITCD": "Imposto sobre Transmissão Causa Mortis e Doação (nome usado no DF)",
+    "TLP": "Taxa de Limpeza Pública", "CIP": "Contribuição de Iluminação Pública", "CONFAZ": "Conselho Nacional de Política Fazendária, que reúne as fazendas dos estados e do DF",
+    "SINIEF": "Sistema Nacional Integrado de Informações Econômico-Fiscais", "NF-e": "Nota Fiscal eletrônica", "ECF": "Emissor de Cupom Fiscal", "EFD": "Escrituração Fiscal Digital",
+    "ADC": "Ação Declaratória de Constitucionalidade", "ADI": "Ação Direta de Inconstitucionalidade", "ADIs": "Ações Diretas de Inconstitucionalidade",
+    "PEPS": "Primeiro que Entra, Primeiro que Sai", "UEPS": "Último que Entra, Primeiro que Sai", "CMV": "Custo das Mercadorias Vendidas", "DLPA": "Demonstração dos Lucros ou Prejuízos Acumulados",
+    "ABC": "Custeio Baseado em Atividades (Activity-Based Costing)", "NFSP": "Necessidade de Financiamento do Setor Público", "SAC": "Sistema de Amortização Constante",
+    "TIR": "Taxa Interna de Retorno", "TMA": "Taxa Mínima de Atratividade", "PCASP": "Plano de Contas Aplicado ao Setor Público", "PMBOK": "Guia de boas práticas em gerenciamento de projetos",
+    "ITIL": "Biblioteca de boas práticas de gestão de serviços de TI", "BPM": "Gestão de Processos de Negócio (Business Process Management)", "BPMN": "Notação para desenhar processos de negócio",
+    "RIDE": "Região Integrada de Desenvolvimento do Distrito Federal e Entorno", "LINDB": "Lei de Introdução às Normas do Direito Brasileiro", "LODF": "Lei Orgânica do Distrito Federal",
+    "DASP": "Departamento Administrativo do Serviço Público, criado em 1938", "NBC PG": "Norma Brasileira de Contabilidade, Profissional Geral", "NBC TI 01": "Norma de auditoria interna do CFC",
+    "PA": "Profissional do Auditor independente", "PI": "Profissional do auditor Interno",
+    "EMPREGA": "Programa de incentivo fiscal do DF ligado à geração de emprego", "TEC": "Tec Concursos, site de questões", "P1": "Prova 1: conhecimentos básicos", "P2": "Prova 2: conhecimentos específicos, com peso três vezes maior em 2020", "MP": "Medida Provisória",
+    "SEEC": "Secretaria de Estado de Economia do DF, que organizou o concurso de 2020", "D+": "Dias depois do último estudo", "PDF": "Formato de documento",
+    "SOMASE": "Função que soma com condição", "PROCV": "Função Procura Vertical", "SIA": "Setor de Indústria e Abastecimento, em Brasília", "IA": "Inteligência Artificial", "ID": "Número que identifica a questão",
+    "CF": "Constituição Federal de 1988", "CTN": "Código Tributário Nacional (Lei 5.172/1966)", "ADCT": "Ato das Disposições Constitucionais Transitórias, a parte final da Constituição",
+    "EC": "Emenda Constitucional", "LC": "Lei Complementar", "MP": "Medida Provisória", "STF": "Supremo Tribunal Federal", "STJ": "Superior Tribunal de Justiça",
+    "SV": "Súmula Vinculante do STF", "TCU": "Tribunal de Contas da União", "TCDF": "Tribunal de Contas do Distrito Federal", "CGU": "Controladoria-Geral da União",
+    "SEFAZ": "Secretaria de Estado de Fazenda", "DF": "Distrito Federal", "ES": "Espírito Santo", "CN": "Congresso Nacional",
+    "ICMS": "Imposto sobre Circulação de Mercadorias e Serviços (estadual)", "ISS": "Imposto Sobre Serviços (municipal)", "IPI": "Imposto sobre Produtos Industrializados (federal)",
+    "IPVA": "Imposto sobre a Propriedade de Veículos Automotores (estadual)", "IPTU": "Imposto Predial e Territorial Urbano (municipal)",
+    "ITCMD": "Imposto sobre Transmissão Causa Mortis e Doação (estadual)", "ITBI": "Imposto sobre Transmissão de Bens Imóveis entre vivos (municipal)",
+    "IR": "Imposto de Renda (federal)", "IRPF": "Imposto de Renda da Pessoa Física", "IRPJ": "Imposto de Renda da Pessoa Jurídica", "IOF": "Imposto sobre Operações Financeiras (federal)",
+    "IE": "Imposto de Exportação (federal)", "IS": "Imposto Seletivo (federal, criado pela EC 132/2023)", "IGF": "Imposto sobre Grandes Fortunas (federal, ainda não instituído)",
+    "IBS": "Imposto sobre Bens e Serviços (estados, DF e municípios; Reforma Tributária)", "CBS": "Contribuição sobre Bens e Serviços (federal; Reforma Tributária)",
+    "IVA": "Imposto sobre Valor Agregado", "PIS": "Programa de Integração Social (contribuição federal)", "Cofins": "Contribuição para o Financiamento da Seguridade Social",
+    "COFINS": "Contribuição para o Financiamento da Seguridade Social", "CSLL": "Contribuição Social sobre o Lucro Líquido",
+    "CIDE": "Contribuição de Intervenção no Domínio Econômico", "Cide": "Contribuição de Intervenção no Domínio Econômico",
+    "COSIP": "Contribuição para o custeio do Serviço de Iluminação Pública (municipal)", "DIFAL": "Diferencial de alíquota do ICMS entre estados",
+    "ZFM": "Zona Franca de Manaus", "FPE": "Fundo de Participação dos Estados", "FPM": "Fundo de Participação dos Municípios",
+    "ARO": "Operação de crédito por Antecipação de Receita Orçamentária", "Fundeb": "Fundo de Manutenção e Desenvolvimento da Educação Básica",
+    "LRF": "Lei de Responsabilidade Fiscal (LC 101/2000)", "LOA": "Lei Orçamentária Anual", "LDO": "Lei de Diretrizes Orçamentárias", "PPA": "Plano Plurianual",
+    "RCL": "Receita Corrente Líquida", "NBC": "Norma Brasileira de Contabilidade", "NBC TA": "Norma Brasileira de Contabilidade, Técnica de Auditoria independente",
+    "NBC PA": "Norma Brasileira de Contabilidade, Profissional do Auditor independente", "NBC TI": "Norma Brasileira de Contabilidade, Técnica de auditoria Interna",
+    "NBC PI": "Norma Brasileira de Contabilidade, Profissional do auditor Interno", "NBC TR": "Norma Brasileira de Contabilidade, Técnica de Revisão",
+    "NBC TO": "Norma Brasileira de Contabilidade, Técnica de Outros trabalhos de asseguração", "NBC TSC": "Norma Brasileira de Contabilidade, Técnica de Serviços Correlatos",
+    "CFC": "Conselho Federal de Contabilidade", "CPC": "Comitê de Pronunciamentos Contábeis (ou um pronunciamento dele)", "CPCs": "Pronunciamentos do Comitê de Pronunciamentos Contábeis",
+    "PL": "Patrimônio Líquido (em contabilidade)", "DRE": "Demonstração do Resultado do Exercício", "DFC": "Demonstração dos Fluxos de Caixa",
+    "DMPL": "Demonstração das Mutações do Patrimônio Líquido", "DVA": "Demonstração do Valor Adicionado", "BP": "Balanço Patrimonial",
+    "PECLD": "Perdas Estimadas em Créditos de Liquidação Duvidosa", "RA": "Risco de Auditoria", "TI": "Tecnologia da Informação",
+    "LGPD": "Lei Geral de Proteção de Dados (Lei 13.709/2018)", "LAI": "Lei de Acesso à Informação (Lei 12.527/2011)", "SUS": "Sistema Único de Saúde",
+    "CEBRASPE": "Centro Brasileiro de Pesquisa em Avaliação e Seleção e de Promoção de Eventos, a banca", "Cebraspe": "Centro Brasileiro de Pesquisa em Avaliação e Seleção e de Promoção de Eventos, a banca"
+  };
+  var ks = Object.keys(G).sort(function (a, b) { return b.length - a.length; }).map(function (k) { return k.replace(/ /g, "\\s"); });
+  var L = "A-Za-zÀ-ÖØ-öø-ÿ0-9";
+  var RE = new RegExp("(^|[^" + L + "])(" + ks.join("|") + ")(?=$|[^" + L + "])", "g");
+  var FORA = "script,style,abbr,code,pre,input,textarea,select,option,#gate,#nuvem-btn,#nuvem-pnl,#hl-bar";
+  function marca(raiz) {
+    if (!raiz) return;
+    var w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, { acceptNode: function (t) {
+      var pe = t.parentElement; RE.lastIndex = 0;
+      return pe && !pe.closest(FORA) && RE.test(t.data) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    } }), nos = [], n;
+    while ((n = w.nextNode())) nos.push(n);
+    nos.forEach(function (t) {
+      var s = t.data, f = document.createDocumentFragment(), i = 0, m;
+      RE.lastIndex = 0;
+      while ((m = RE.exec(s))) {
+        var ini = m.index + m[1].length, sig = m[2];
+        if (ini > i) f.appendChild(document.createTextNode(s.slice(i, ini)));
+        var ab = document.createElement("abbr");
+        ab.title = G[sig] || G[sig.replace(/\s+/g, " ")] || ""; ab.textContent = sig; f.appendChild(ab);
+        i = ini + sig.length;
+      }
+      if (i < s.length) f.appendChild(document.createTextNode(s.slice(i)));
+      t.parentNode.replaceChild(f, t);
+    });
+  }
+  var app = null, fila = false;
+  function roda() { fila = false; marca(app); }
+  function inicia() {
+    app = document.getElementById("app"); if (!app) return;
+    roda();
+    new MutationObserver(function () { if (!fila) { fila = true; setTimeout(roda, 0); } }).observe(app, { childList: true, subtree: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", inicia); else inicia();
+  if (window.SEFAZ) window.SEFAZ.siglas = G;
+  /* No celular não existe passar o mouse: tocar na sigla mostra a explicação. */
+  document.addEventListener("click", function (e) {
+    var v = document.getElementById("sigla-b"); if (v) v.remove();
+    var ab = e.target.closest && e.target.closest("abbr[title]");
+    if (!ab || ab.closest("button,a,summary,[role=button]")) return;
+    var r = ab.getBoundingClientRect(), b = document.createElement("div");
+    b.id = "sigla-b"; b.setAttribute("role", "status"); b.textContent = ab.textContent + ": " + ab.title; document.body.appendChild(b);
+    b.style.top = (window.scrollY + r.bottom + 6) + "px"; b.style.left = Math.max(8, Math.min(r.left, innerWidth - b.offsetWidth - 8)) + "px";
+  });
+})();
