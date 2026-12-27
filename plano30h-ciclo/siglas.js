@@ -52,6 +52,8 @@
     "NBASP": "Normas Brasileiras de Auditoria do Setor Público", "ISSAI": "Normas Internacionais das Entidades Fiscalizadoras Superiores", "INTOSAI": "Organização Internacional das Entidades Fiscalizadoras Superiores",
     "CDA": "Certidão de Dívida Ativa", "SGBD": "Sistema Gerenciador de Banco de Dados", "ACID": "Atomicidade, Consistência, Isolamento e Durabilidade",
     "ANEEL": "Agência Nacional de Energia Elétrica", "BCNF": "Boyce-Codd Normal Form, forma normal mais rígida que a 3ª", "DDL": "Data Definition Language, comandos de estrutura", "DML": "Data Manipulation Language, comandos de dados", "DCL": "Data Control Language, comandos de permissão",
+    "NTFS": "New Technology File System, sistema de arquivos do Windows", "RAM": "Random Access Memory, memória de trabalho", "GPL": "General Public License, licença de software livre",
+    "ABM": "Activity-Based Management, gestão baseada em atividades", "PGR": "Procurador-Geral da República",
     "DMPL": "Demonstração das Mutações do Patrimônio Líquido", "DVA": "Demonstração do Valor Adicionado", "BP": "Balanço Patrimonial",
     "PECLD": "Perdas Estimadas em Créditos de Liquidação Duvidosa", "RA": "Risco de Auditoria", "TI": "Tecnologia da Informação",
     "LGPD": "Lei Geral de Proteção de Dados (Lei 13.709/2018)", "LAI": "Lei de Acesso à Informação (Lei 12.527/2011)", "SUS": "Sistema Único de Saúde",
