@@ -246,6 +246,13 @@
   S.DISC.forEach(function (d) { d.fila.sort(function (a, b) { return b[2] - a[2]; }); });
   /* 4 blocos de 1h de segunda a sexta (5 a partir de S.DESDE_5H, com a bateria mista que app.js acrescenta) e 5 no sábado e no domingo. "A|B" alterna a disciplina a cada semana.
      Índice 0 = segunda. Mudar esta grade ou o início muda o assunto de cada dia; o que já foi registrado continua valendo. */
+  /* em qual caderno de S.DISC[].tec está cada assunto (posição na lista); sem linha aqui, é o primeiro */
+  S.TEC_DE = {
+    "LT.lc116": [1], "LT.sn": [1], "LT.kandir": [1], "LT.confaz": [1, 0], "AUD.efd": [1], "DA.improb": [1],
+    "ECO.falhas": [1, 0], "ECO.deficit": [1, 0], "ECO.func": [1, 0], "ECO.pol": [0, 1],
+    "CEP.tit": [1], "CEP.emp": [1], "CEP.soc": [1], "CEP.sa": [1], "CEP.fal": [1], "CEP.cmerc": [1],
+    "CEP.crime": [2], "CEP.func": [2], "CEP.lei": [2], "CEP.fe": [2], "CEP.8137": [2], "CEP.part": [2]
+  };
   S.INICIO = "2026-12-23";
   S.DESDE_5H = "2026-12-28"; /* a partir daqui, cinco blocos em todos os dias */
   S.META = 200; S.META_BLOCO = 40; /* questões por dia e por bloco */

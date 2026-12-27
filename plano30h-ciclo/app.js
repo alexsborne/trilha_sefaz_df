@@ -118,14 +118,43 @@
     return { q: q, c: c };
   }
   function meta(b) { return b.tipo === "DISC" ? 0 : b.tipo === "REV" && diaSem(b.dt) === 6 ? 2 * S.META_BLOCO : S.META_BLOCO; }
+  /* quanto já foi feito de cada assunto: tec = questões lançadas do TEC; pag = questões desta página ainda sem resposta */
+  function estoque(d) {
+    var st = {};
+    Object.keys(A).forEach(function (id) { st[id] = { tec: 0, pag: 0, tot: 0 }; });
+    S.QUESTOES.forEach(function (Q) { var x = st[Q.a]; if (x) { x.tot++; if (!d.pr[Q.id]) x.pag++; } });
+    Object.keys(d.q).forEach(function (k) { var x = st[d.q[k].a]; if (x) x.tec++; });
+    ["b2", "blk", "lote"].forEach(function (s) { Object.keys(d[s]).forEach(function (k) { var b = d[s][k], x = st[b.a]; if (x) x.tec += b.q || 0; }); });
+    return st;
+  }
+  /* Diz quais questões do TEC cabem a cada bloco, de hoje até a data pedida, sem repetir: o número é a posição da questão
+     na lista do assunto. Parte do que estava lançado no começo do dia, para a indicação não mudar enquanto se resolve. */
+  function planoTec(ate, d, atrasado) {
+    var h = hoje(), ini = h < S.DESDE_5H && ate >= S.DESDE_5H ? S.DESDE_5H : h < S.INICIO ? S.INICIO : h, fim = ate < ini ? ini : ate, d0 = Object.assign({}, d), out = {};
+    ["b2", "blk", "lote", "q", "pr"].forEach(function (s) { d0[s] = {}; Object.keys(d[s]).forEach(function (k) { if (d[s][k].t !== h) d0[s][k] = d[s][k]; }); });
+    var r = estat(d0), st = estoque(d0);
+    function faz(b) {
+      out[b.key] = divide(b, d0, r, st).map(function (x) {
+        var e = st[x.a.id], cabe = x.a === b.a ? Math.max(0, Math.min(e.tot, b.k * Math.ceil(e.tot / x.a.blocos)) - (e.tot - e.pag)) : e.pag, aqui = Math.min(x.n, cabe), falta = x.n - aqui, resta = Math.max(0, (x.a.n || 0) - e.tec), n = Math.min(falta, resta);
+        var y = { a: x.a, n: x.n, aqui: aqui, tec: n, de: e.tec + 1, ate: e.tec + n, refaz: falta - n };
+        e.pag -= aqui; e.tec += n; return y;
+      });
+    }
+    for (var t = ini; t <= fim; t = addDias(t, 1)) dia(t).forEach(faz);
+    if (atrasado) { for (var u = S.INICIO; u < h; u = addDias(u, 1)) dia(u).forEach(function (b) { if (b.key !== atrasado.key && d.b2[b.key] && d.b2[b.key].t === h) faz(b); }); if (!out[atrasado.key]) faz(atrasado); }
+    return out;
+  }
+  function divisao(b, d) { return planoTec(b.dt, d, b.dt < hoje() ? b : null)[b.key] || []; }
   /* Reparte as questões do bloco. Primeiro o assunto do dia, sem passar do que ainda resta dele nos cadernos do TEC;
      depois assuntos que já passaram pela grade, por peso na prova × taxa de erro, com preferência para a mesma disciplina. */
-  function divide(b, d, r) {
-    var falta = meta(b), out = [], saldo = function (a) { return Math.max(0, (a.n || 0) - r[a.id].q); };
+  function divide(b, d, r, st) {
+    st = st || estoque(d);
+    var falta = meta(b), out = [], saldo = function (a) { return Math.max(0, (a.n || 0) - st[a.id].tec) + st[a.id].pag; };
     function poe(a, n) { n = Math.min(n, falta); if (n > 0) { out.push({ a: a, n: n }); falta -= n; } }
     if (!falta) return out;
     var vistos = Object.keys(A).map(function (k) { return A[k]; }).filter(function (a) { return a !== b.a && a.dia && a.dia < b.dt && saldo(a) >= 5; });
-    var nota = function (a) { return peso(a) * r[a.id].taxa * (b.disc && a.disc === b.disc ? 100 : 1); };
+    /* quanto mais já se gastou do assunto, menor a vez dele: assim as questões rodam e o assunto forte dura mais semanas */
+    var nota = function (a) { return peso(a) * r[a.id].taxa * (b.disc && a.disc === b.disc ? 100 : 1) * (0.1 + saldo(a) / ((a.n || 0) + st[a.id].tot + 1)); };
     vistos.sort(function (x, y) { return nota(y) - nota(x); });
     if (b.a) {
       var parte = Math.ceil(saldo(b.a) / (b.a.blocos - b.k + 1));
@@ -138,20 +167,42 @@
       if (b.reforco) fila = vistos.filter(function (a) { return a.disc === b.disc; });
       fila.concat(vistos).filter(function (a, i, l) { return l.indexOf(a) === i; }).slice(0, falta / 10).forEach(function (a) { poe(a, 10); });
     }
+    if (falta && !out.length) { /* acabaram as inéditas: repete as do assunto mais importante já visto */
+      var velho = Object.keys(A).map(function (k) { return A[k]; }).filter(function (a) { return a.n && a.dia && a.dia < b.dt; }).sort(function (x, y) { return nota(y) - nota(x); })[0];
+      if (velho) poe(velho, falta);
+    }
     if (falta && out.length) { out[0].n += falta; }
     return out;
   }
-  function tabelaDivisao(b, d, r) {
-    var l = divide(b, d, r), c = el("div", "card"), tot = meta(b); if (!l.length) return null;
-    c.innerHTML = "<h3 style='margin-top:0'>As " + tot + " questões deste bloco</h3><p class='sub'>Resolva primeiro as desta página, que têm a explicação completa. O restante vem dos seus cadernos do TEC. Ao terminar cada linha, lance o total e as certas.</p>";
+  function tabelaDivisao(b, d) {
+    var l = divisao(b, d), c = el("div", "card"), tot = meta(b); if (!l.length) return null;
+    c.innerHTML = "<h3 style='margin-top:0'>As " + tot + " questões deste bloco</h3><p class='sub'>Resolva primeiro as desta página, que têm a explicação completa. Depois faça no TEC exatamente as indicadas em cada linha. Ao terminar, lance o total e as certas.</p>";
     l.forEach(function (x) {
-      var novas = questoesDe(x.a).filter(function (Q) { return !d.pr[Q.id]; }).length, aqui = Math.min(novas, x.n), f = feitasNoDia(d, hoje(), x.a.id);
-      var li = el("div", "cota", "<div><b>" + x.n + "</b> " + link(x.a) + "<br><small>" + x.a.disc.nome + " · " + (aqui ? aqui + " nesta página" + (x.n > aqui ? " e " + (x.n - aqui) + " no " : "") : "no ") + (x.n > aqui ? tec(x.a.disc) : "") + (f.q ? " · hoje: " + f.c + " certas de " + f.q : "") + "</small></div>" +
+      var f = feitasNoDia(d, hoje(), x.a.id);
+      var li = el("div", "cota", "<div><b>" + x.n + "</b> " + link(x.a) + "<br><small>" + x.a.disc.nome + (f.q ? " · hoje: " + f.c + " certas de " + f.q : "") + "</small>" + (x.aqui ? "<br><b>" + x.aqui + "</b> nesta página, logo abaixo" : "") + indica(x) + "</div>" +
         "<div class='row'><label>Feitas <input class='num-in' type='number' min='1' max='300' data-i='q' aria-label='Feitas no TEC em " + esc(x.a.nome) + "'></label><label>Certas <input class='num-in' type='number' min='0' max='300' data-i='c' aria-label='Certas no TEC em " + esc(x.a.nome) + "'></label><button class='btn'>Lançar</button><span class='er-t' role='alert'></span></div>");
       ligaLote(li, x.a); c.appendChild(li);
     });
-    c.appendChild(el("p", "sub", "Lance só o que fez no TEC: as respostas dadas nesta página já entram sozinhas na conta."));
+    c.appendChild(el("p", "sub", "Lance só o que fez no TEC: as respostas dadas nesta página já entram sozinhas na conta, e o próximo dia continua da questão seguinte."));
+    c.appendChild(comoAchar());
     return c;
+  }
+  function faixa(x) { return x.tec === 1 ? "questão " + x.de : "questões " + x.de + " a " + x.ate; }
+  function indica(x) {
+    return (x.tec ? "<br><b>" + x.tec + "</b> no " + tec(x.a) + ", assunto “" + x.a.nome + "”: <b>" + faixa(x) + "</b>" : "") +
+      (x.refaz ? "<br><b>" + x.refaz + "</b> de repetição: refaça as que errou neste assunto" : "");
+  }
+  function comoAchar() {
+    return el("details", "small", "<summary>Como achar estas questões no TEC</summary><ol><li>Abra o caderno pelo link.</li><li>Entre na aba <b>Índice</b> e abra o assunto indicado. O nome pode estar um pouco diferente ou dividido em subitens; nesse caso, siga os subitens na ordem.</li><li>Conte pela ordem em que o caderno mostra: “questões 31 a 60” são da 31ª à 60ª daquele assunto. Não é o número de identificação da questão.</li><li>Não mude a ordem nem o filtro do caderno, para a contagem continuar no dia seguinte.</li></ol><p>Se já tiver feito alguma, passe à seguinte.</p>");
+  }
+  /* lista do dia: um quadro por bloco com o que resolver nesta página e no TEC */
+  function listaTec(dt, plano) {
+    var tb = el("table", "grid med", "<tr><th>Bloco</th><th>O que resolver</th></tr>");
+    dia(dt).forEach(function (b) {
+      var l = plano[b.key] || []; if (!l.length) return;
+      tb.appendChild(el("tr", null, "<td><b>" + b.n + "</b></td><td>" + l.map(function (x) { return "<div style='margin-bottom:8px'>" + link(x.a) + (x.aqui ? "<br><b>" + x.aqui + "</b> nesta página" : "") + indica(x) + "</div>"; }).join("") + "</td>"));
+    });
+    return tb;
   }
   function ligaLote(cx, a) {
     cx.querySelector("button").onclick = function () {
@@ -174,7 +225,9 @@
   function abreSessao(lista, a) { sessao = { fila: lista.slice(), i: 0, vira: false, ac: 0, er: 0, a: a || null }; }
 
   /* ---------- textos ---------- */
-  function tec(disc) { return disc.tec.map(function (t) { return "<a href='" + t[1] + "' target='_blank' rel='noopener'>TEC: " + t[0] + "</a>"; }).join(" · "); }
+  function tecLink(t) { return "<a href='" + t[1] + "' target='_blank' rel='noopener'>TEC: " + t[0] + "</a>"; }
+  /* da disciplina: todos os cadernos; do assunto: o caderno dele (S.TEC_DE), com o segundo só quando há dúvida */
+  function tec(x) { return x.disc ? (S.TEC_DE[x.id] || [0]).map(function (i) { return tecLink(x.disc.tec[i]); }).join(" (se não estiver lá, ") + ((S.TEC_DE[x.id] || []).length > 1 ? ")" : "") : x.tec.map(tecLink).join(" · "); }
   function link(a, txt) { return "<a href='#assunto/" + a.id + "'>" + (txt || a.nome) + "</a>"; }
   function nomeBloco(b) { return b.tipo === "SIM" ? "Simulado de 40 itens" : b.tipo === "DISC" ? "Discursiva" : b.tipo === "REV" ? "Revisão e reforço dos erros" : b.tipo === "BAT" ? "Bateria mista" : b.disc.nome; }
   function detalhe(b) {
@@ -201,7 +254,7 @@
   function registro(a) {
     var c = el("div", "card"), d = load(), id = aberto[a.id], x = id && d.q[id];
     var hj = Object.keys(d.q).filter(function (k) { return d.q[k].a === a.id && d.q[k].t === hoje(); }), ok = hj.filter(function (k) { return d.q[k].ok; }).length;
-    c.innerHTML = "<h3 style='margin-top:0'>Registrar questão</h3><p class='sub'>Resolva no TEC (" + tec(a.disc) + "; na aba Índice, abra “" + a.nome + "”) e marque aqui. O comentário com exemplo aparece em seguida.</p>" +
+    c.innerHTML = "<h3 style='margin-top:0'>Registrar questão</h3><p class='sub'>Resolva no TEC (" + tec(a) + "; na aba Índice, abra “" + a.nome + "”) e marque aqui. O comentário com exemplo aparece em seguida.</p>" +
       "<div class='row'>" + (a.c ? "<label>Ponto cobrado <select class='num-in' data-i='p'><option value=''>escolher depois</option>" + a.c.pontos.map(function (p) { return "<option value='" + p[0] + "'>" + p[1] + "</option>"; }).join("") + "</select></label>" : "") +
       "<label>Nº no TEC <input class='num-in lg' data-i='n' inputmode='numeric' placeholder='opcional'></label></div>" +
       "<div class='row' style='margin-top:10px'><button class='btn sim' data-ok='1'>✔ Acertei</button><button class='btn nao' data-ok='0'>✘ Errei</button><small>Hoje neste assunto: " + ok + " certas de " + hj.length + "</small></div>";
@@ -255,7 +308,7 @@
     return l.filter(function (Q, i) { var x = d.pr[Q.id]; return (i >= ini && i < ini + por) || (i < ini && !x) || (x && x.t === hoje()); });
   }
   function questoesMistas(div, d) {
-    var out = []; div.forEach(function (z) { out = out.concat(questoesDe(z.a).filter(function (Q) { var x = d.pr[Q.id]; return !x || x.t === hoje(); }).slice(0, z.n)); });
+    var out = []; div.forEach(function (z) { out = out.concat(questoesDe(z.a).filter(function (Q) { var x = d.pr[Q.id]; return !x || x.t === hoje(); }).slice(0, z.aqui)); });
     return out;
   }
   function questoesDe(a) { return S.QUESTOES.filter(function (Q) { return Q.a === a.id; }); }
@@ -366,9 +419,10 @@
     root.appendChild(el("div", "placar", "<span><b>" + DIAS[diaSem(h)] + ", " + br(h) + "</b></span><span>Blocos <b>" + lista.filter(function (x) { return d.b2[x.key]; }).length + "/" + lista.length + "</b></span><span>Questões <b>" + fd.q + "/" + S.META + "</b>" + (fd.q ? " · " + pct(fd.c / fd.q) : "") + "</span><span><a href='#cartoes'>Flashcards</a> <b>" + cart.length + "</b></span><span>Revisões vencidas <b>" + venc.length + "</b></span>"));
     root.appendChild(el("div", "barra meta", "<i style='width:" + Math.min(100, 100 * fd.q / S.META) + "%'></i>"));
     var c = el("div", "card"), tb = el("table", "grid"); lista.forEach(function (x) { tb.appendChild(linhaBloco(x, d, b && x.key === b.key)); }); c.appendChild(tb); root.appendChild(c);
+    var lt = el("details", "card", "<summary>O que resolver hoje, com os números do TEC</summary>"); lt.appendChild(listaTec(h, planoTec(h, d))); lt.appendChild(comoAchar()); root.appendChild(lt);
     if (!b) { root.appendChild(el("div", "card", "<b class='ok-t'>Dia concluído.</b> Feche com os <a href='#cartoes'>flashcards</a>.")); }
     else {
-      var f = d.b2[b.key], rk = ranking(r), ref = b.tipo === "REV" || b.reforco ? rk.filter(function (x) { return !b.disc || x.a.disc === b.disc; }).slice(0, 3) : [], tv = tabelaDivisao(b, d, r), fa = b.a ? feitasNoDia(d, hoje(), b.a.id) : null;
+      var f = d.b2[b.key], rk = ranking(r), ref = b.tipo === "REV" || b.reforco ? rk.filter(function (x) { return !b.disc || x.a.disc === b.disc; }).slice(0, 3) : [], tv = tabelaDivisao(b, d), fa = b.a ? feitasNoDia(d, hoje(), b.a.id) : null;
       h2(root, nomeBloco(b));
       var k = el("div", "card");
       k.innerHTML = "<span class='pill ac'>" + DIAS[diaSem(b.dt)] + " " + br(b.dt) + " · bloco " + b.n + "</span>" + (b.disc ? "<span class='pill'>" + b.disc.prova + "</span>" : "") + (b.a && b.a.n ? "<span class='pill'>" + b.a.pos + "º mais cobrado · " + b.a.n + " questões</span>" : "") +
@@ -378,8 +432,9 @@
       if (b.a) { root.appendChild(el("h3", null, "1. Teoria")); root.appendChild(teoria(b.a, b.k)); if (b.a.c) root.appendChild(el("p", null, "<a href='#assunto/" + b.a.id + "'>Mapa mental e flashcards deste assunto</a>")); root.appendChild(el("h3", null, "2. Questões")); }
       if (fa && fa.q >= 20 && fa.c / fa.q < 0.7) root.appendChild(el("div", "card aviso", "<b>Pare e volte à teoria.</b> Você acertou " + pct(fa.c / fa.q) + " das " + fa.q + " questões de hoje neste assunto. Releia as partes abertas acima e o ponto de cada erro antes de continuar."));
       if (tv) root.appendChild(tv);
-      if (b.a) { questoesDoBloco(b, d).forEach(function (Q) { root.appendChild(questao(Q)); }); root.appendChild(registro(b.a)); }
-      else if (tv) { var mis = questoesMistas(divide(b, d, r), d); mis.forEach(function (Q) { root.appendChild(questao(Q)); }); }
+      if (b.a) questoesDoBloco(b, d).forEach(function (Q) { root.appendChild(questao(Q)); });
+      if (tv) questoesMistas(divisao(b, d).filter(function (x) { return x.a !== b.a && x.aqui; }), d).forEach(function (Q) { root.appendChild(questao(Q)); });
+      if (b.a) root.appendChild(registro(b.a));
       var g = el("div", "row"); g.innerHTML = f ? "<span class='ok-t'>Concluído em " + br(f.t) + "</span><button class='btn'>Desmarcar</button>" : "<button class='btn pri'>Concluir bloco</button>";
       g.querySelector("button").onclick = function () { muda(function (dd) { if (f) delete dd.b2[b.key]; else dd.b2[b.key] = { t: hoje(), a: b.a ? b.a.id : null }; }); if (!f) tela.bloco = null; desenha(!f); };
       if (tela.bloco && prox && tela.bloco !== prox.key) { var v = el("button", "btn", "Ir ao próximo bloco de hoje"); v.onclick = function () { tela.bloco = null; desenha(true); }; g.appendChild(v); }
@@ -401,9 +456,13 @@
     var ini = addDias(S.INICIO, tela.semana * 7), nav = el("div", "row", "<button class='btn'>← Anterior</button><b>Semana " + (tela.semana + 1) + " · " + br(ini) + " a " + br(addDias(ini, 6)) + "</b><button class='btn'>Seguinte →</button>"), bn = nav.querySelectorAll("button");
     bn[0].disabled = tela.semana < 1; bn[0].onclick = function () { tela.semana--; desenha(); }; bn[1].onclick = function () { tela.semana++; desenha(); };
     root.appendChild(nav);
+    var plano = planoTec(addDias(ini, 6), d);
+    root.appendChild(el("p", "sub", "Abra “O que resolver” em cada dia para ver o caderno, o assunto e a posição das questões no TEC. Os dias futuros contam com os anteriores cumpridos; se você fizer mais ou menos, eles se ajustam sozinhos."));
     for (var i = 0; i < 7; i++) {
       var s = addDias(ini, i), l = dia(s), c = el("div", "card", "<b>" + DIAS[diaSem(s)] + ", " + br(s) + "</b> <small>" + l.length + "h" + (s >= S.DESDE_5H ? " · " + S.META + " questões" : "") + (s === hoje() ? " · hoje" : "") + "</small>"), t = el("table", "grid");
-      l.forEach(function (b) { t.appendChild(linhaBloco(b, d)); }); c.appendChild(t); root.appendChild(c);
+      l.forEach(function (b) { t.appendChild(linhaBloco(b, d)); }); c.appendChild(t);
+      if (l.some(function (b) { return (plano[b.key] || []).length; })) { var q = el("details", null, "<summary class='small' style='margin-top:10px'>O que resolver, com os números do TEC</summary>"); q.appendChild(listaTec(s, plano)); c.appendChild(q); }
+      root.appendChild(c);
     }
   }
 
@@ -601,5 +660,5 @@
   }
   window.addEventListener("hashchange", function () { if (location.hash !== "#cartoes" && sessao) sessao = null; desenha(true); });
   S.renderSemana = function () { desenha(); };
-  S._t = { dia: dia, estat: estat, ranking: ranking, revisoes: revisoes, relatorio: relatorio, divide: divide, meta: meta, A: A, CARTAS: CARTAS, cartasDoDia: cartasDoDia };
+  S._t = { dia: dia, estat: estat, ranking: ranking, revisoes: revisoes, relatorio: relatorio, divide: divide, planoTec: planoTec, meta: meta, A: A, CARTAS: CARTAS, cartasDoDia: cartasDoDia };
 })();
