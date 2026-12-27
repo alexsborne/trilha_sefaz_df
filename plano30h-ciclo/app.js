@@ -190,7 +190,7 @@
   function faixa(x) { return x.tec === 1 ? "questão " + x.de : "questões " + x.de + " a " + x.ate; }
   function indica(x) {
     if (!x.tec && !x.refaz) return "";
-    return "<div class='tec-i'><b>" + (x.tec ? "No TEC: " + x.tec + (x.tec === 1 ? " questão" : " questões") : "No TEC: repetição") + "</b><dl><dt>Disciplina</dt><dd>" + x.a.disc.nome + "</dd><dt>Caderno</dt><dd>" + cadernos(x.a).map(function (t) { return t[2] || t[0]; }).join("; se não estiver lá, ") + "</dd>" + (S.TEC_MAT[x.a.id] ? "<dt>Matéria</dt><dd>" + S.TEC_MAT[x.a.id] + "</dd>" : "") + "<dt>Assunto</dt><dd>" + x.a.nome + "</dd>" + ondeAchar(x.a) +
+    return "<div class='tec-i'><b>" + (x.tec ? "No TEC: " + x.tec + (x.tec === 1 ? " questão" : " questões") : "No TEC: repetição") + "</b><dl><dt>Disciplina</dt><dd>" + x.a.disc.nome + "</dd><dt>Caderno</dt><dd>" + cadernos(x.a).map(function (t) { return "<b>" + t[0] + "</b>" + (t[2] ? "" : " <small>(nome provável, ainda não conferido)</small>"); }).join("; se não estiver lá, ") + "</dd>" + (S.TEC_MAT[x.a.id] ? "<dt>Matéria</dt><dd>" + S.TEC_MAT[x.a.id] + "</dd>" : "") + "<dt>Assunto</dt><dd>" + x.a.nome + "</dd>" + ondeAchar(x.a) +
       (x.tec ? "<dt>Resolver</dt><dd><b>" + faixa(x) + "</b> deste assunto</dd>" : "") + (x.refaz ? "<dt>Refazer</dt><dd><b>" + x.refaz + "</b> das que você errou neste assunto</dd>" : "") + "</dl>" + tec(x.a) + "</div>";
   }
   /* a árvore do Índice abre recolhida: expandir tudo e buscar acha o assunto em qualquer matéria */
