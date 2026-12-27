@@ -184,7 +184,7 @@
         dica("a exceção do IPVA e do IPTU é só para a <b>base de cálculo</b>. Aumento de <b>alíquota</b> respeita as duas. E mudar o prazo de pagamento não se sujeita à anterioridade (Súmula Vinculante 50).") +
         "<p><b>Medida provisória</b> que aumenta imposto só vale no ano seguinte se for convertida em lei até 31/12, exceto <abbr title='Imposto de Importação (federal)'>II</abbr>, IE, IPI, IOF e imposto de guerra.</p>" + ex("MP de outubro sobe o IR e só é convertida em fevereiro: o aumento vale apenas no exercício seguinte ao da conversão.")],
       ["Não confisco, liberdade de tráfego e demais princípios",
-        "<p><b>Não confisco</b> (art. 150, IV) proíbe tributo que consuma o patrimônio ou a renda. Vale também para multas.</p>" + ex("multa punitiva de 200% do imposto é confiscatória. O STF admite, na multa qualificada por sonegação, até 100%, ou 150% na reincidência (Tema 863), e limita a moratória a 20% (Tema 816).") +
+        "<p><b>Não confisco</b> (art. 150, IV) proíbe tributo que consuma o patrimônio ou a renda. Vale também para multas.</p>" + ex("multa punitiva de 200% do imposto é confiscatória. O CTN (art. 113-A, incluído pela LC 236/2026) limita a multa a 75% do tributo em regra, 100% com dolo, fraude, sonegação ou conluio e 150% na reincidência. O STF limita a moratória a 20% (Tema 816).") +
         "<p><b>Liberdade de tráfego</b> (art. 150, V) proíbe tributo que limite a circulação entre estados ou municípios, ressalvado o pedágio.</p>" + ex("o DF não pode cobrar uma taxa de entrada de quem vem de Goiás. O pedágio da rodovia é permitido e tem natureza de preço público.") +
         "<p><b>Uniformidade geográfica</b> (art. 151, I): tributo federal é igual em todo o país, salvo incentivo para reduzir desigualdades regionais.</p>" + ex("IPI menor na Zona Franca de Manaus é válido. IR maior só para moradores do Sul não é.") +
         "<p><b>Isenção heterônoma</b> é a dada por um ente sobre tributo de outro. A União não pode concedê-la (art. 151, III).</p>" + ex("lei federal não pode isentar do ISS uma empresa de Brasília. Tratado internacional pode, porque quem o firma é a República.") +
@@ -199,7 +199,7 @@
       ["ipi", "O IPI respeita qual anterioridade?", "Só a noventena.", "Decreto de 1º/6 aumenta o IPI: cobra a partir de 30/8."],
       ["ir", "O IR respeita qual anterioridade?", "Só a anual.", "Lei de 30/12 aumenta o IR: vale para fatos a partir de 1º/1."],
       ["ipva", "IPVA e noventena: qual a regra?", "Base de cálculo não respeita a noventena. Alíquota respeita.", "Lei de 15/12: nova base vale em 1º/1, nova alíquota só em 15/3."],
-      ["multa", "O não confisco vale para multa?", "Sim. A qualificada vai até 100%, ou 150% na reincidência, e a moratória até 20%.", "Multa de 200% sobre o ICMS sonegado é reduzida."],
+      ["multa", "O não confisco vale para multa?", "Sim. Pelo CTN (art. 113-A), até 75% em regra, 100% com fraude e 150% na reincidência. A moratória vai até 20% (Tema 816).", "Multa de 200% sobre o ICMS sonegado é reduzida."],
       ["isonomia", "Pode haver isenção por profissão?", "Não. A Constituição proíbe distinção por ocupação profissional ou função.", "Isentar só juízes do IR é inconstitucional."],
       ["heter", "A União pode isentar tributo distrital?", "Não por lei. Tratado internacional pode, pois é firmado pela República.", "Lei federal não isenta ISS do DF. Acordo internacional pode afastar o ICMS de um produto."],
       ["mp", "MP pode aumentar imposto?", "Pode, se o tributo não exigir lei complementar. O efeito no ano seguinte exige conversão em lei até 31/12, salvo exceções.", "MP de outubro convertida em fevereiro: só no exercício seguinte ao da conversão."],
@@ -210,7 +210,7 @@
       ["Isonomia", [["Sem privilégio por profissão"], ["Capacidade contributiva"], ["ITCD progressivo"]]],
       ["Irretroatividade", [["Só fatos após a vigência"]]],
       ["Anterioridade", [["Nenhuma: <abbr title='Imposto de Importação (federal)'>II</abbr>, IE, IOF, guerra"], ["Só noventena: IPI e seguridade"], ["Só anual: IR; base de IPTU e IPVA"], ["As duas: ICMS, ISS, taxas"], ["Prazo de pagamento está fora"]]],
-      ["Não confisco", [["Multa qualificada: 100% ou 150%"], ["Multa moratória: 20%"]]],
+      ["Não confisco", [["Multa: 75%, 100% com fraude, 150% na reincidência"], ["Multa moratória: 20%"]]],
       ["Liberdade de tráfego", [["Pedágio permitido"]]],
       ["Limites da União", [["Uniformidade geográfica"], ["Sem isenção heterônoma", [["Tratado pode"]]]]],
       ["EC 132/2023", [["Simplicidade"], ["Transparência"], ["Justiça tributária"], ["Cooperação"], ["Meio ambiente"]]]

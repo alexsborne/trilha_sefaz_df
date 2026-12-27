@@ -2,6 +2,7 @@
 /* Siglas: ao passar o mouse, mostra o que cada sigla significa (title em <abbr>). */
 (function () {
   var G = {
+    "EAP": "Estrutura Analítica do Projeto", "VA": "Valor Agregado", "VP": "Valor Planejado", "CR": "Custo Real", "CPF": "Cadastro de Pessoas Físicas", "CNPJ": "Cadastro Nacional da Pessoa Jurídica", "CLT": "Consolidação das Leis do Trabalho", "ADPF": "Arguição de Descumprimento de Preceito Fundamental", "OAB": "Ordem dos Advogados do Brasil", "INSS": "Instituto Nacional do Seguro Social", "ONG": "Organização Não Governamental", "PMO": "Escritório de projetos", "PIB": "Produto Interno Bruto", "IFRS": "Normas internacionais de contabilidade", "LIMPE": "Legalidade, Impessoalidade, Moralidade, Publicidade e Eficiência",
     "RICMS": "Regulamento do ICMS (no DF, Decreto 18.955/1997)", "RISS": "Regulamento do ISS (no DF, Decreto 25.508/2005)", "ITCD": "Imposto sobre Transmissão Causa Mortis e Doação (nome usado no DF)",
     "TLP": "Taxa de Limpeza Pública", "CIP": "Contribuição de Iluminação Pública", "CONFAZ": "Conselho Nacional de Política Fazendária, que reúne as fazendas dos estados e do DF",
     "SINIEF": "Sistema Nacional Integrado de Informações Econômico-Fiscais", "NF-e": "Nota Fiscal eletrônica", "ECF": "Emissor de Cupom Fiscal", "EFD": "Escrituração Fiscal Digital",

@@ -244,9 +244,11 @@
     ] }
   ];
   S.DISC.forEach(function (d) { d.fila.sort(function (a, b) { return b[2] - a[2]; }); });
-  /* Semana de 30h: 4 blocos de 1h de segunda a sexta e 5 no sábado e no domingo. "A|B" alterna a disciplina a cada semana.
+  /* 4 blocos de 1h de segunda a sexta (5 a partir de S.DESDE_5H, com a bateria mista que app.js acrescenta) e 5 no sábado e no domingo. "A|B" alterna a disciplina a cada semana.
      Índice 0 = segunda. Mudar esta grade ou o início muda o assunto de cada dia; o que já foi registrado continua valendo. */
   S.INICIO = "2026-12-23";
+  S.DESDE_5H = "2026-12-28"; /* a partir daqui, cinco blocos em todos os dias */
+  S.META = 200; S.META_BLOCO = 40; /* questões por dia e por bloco */
   S.SEMANA = [
     ["LT", "CG", "PT", "AUD"],
     ["DT", "LT", "ECO", "REV"],
@@ -256,7 +258,7 @@
     ["LT", "AUD", "MAT", "CC", "REV"],
     ["DA|DC", "SIM", "AP|AP|AP|CDF", "DISC", "REV"]
   ];
-  /* Questões da página. Autorais: conteudo/s1-questoes.js. De prova oficial: reescritas, sem sair do assunto e com a mesma profundidade,
+  /* Questões da página. Autorais: conteudo/*-questoes.js e s1-mais.js. De prova oficial: reescritas, sem sair do assunto e com a mesma profundidade,
      com a origem sempre citada e o gabarito conferido contra o texto reescrito. S.QUESTOES.push({
        id: "seec2020-p2-51", a: "LT.ricms", ponto: "dentro" (opcional), reescrita: true, fonte: "Cebraspe · SEEC-DF · Auditor-Fiscal · 2020 · P2, item 51",
        texto: "" (opcional), enun: "...", ops: null (Certo/Errado) ou ["A...", "B..."], gab: "C" | "E" | "A".."E" | "X" (anulada), com: "explicação", ex: "exemplo" }) */

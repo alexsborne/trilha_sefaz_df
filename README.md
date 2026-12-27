@@ -77,12 +77,15 @@ As páginas de `plano30h/` e `plano30h-estrategia/` carregam `assets/nuvem.js` (
 
 ## SEFAZ - DF - Ciclo 30 h (TecConcursos)
 
-`plano30h-ciclo/` é o plano completo, com início em 23/12/2026: 4h de segunda a sexta e 5h no sábado e no domingo.
+`plano30h-ciclo/` é o plano completo, com início em 23/12/2026. Desde 28/12/2026 são 5h e 200 questões por dia (`S.DESDE_5H`, `S.META` e `S.META_BLOCO` em `dados.js`).
 
 | Arquivo | Conteúdo |
 |---|---|
 | `dados.js` | disciplinas, pesos da prova de 2020, assuntos por número de questões no Índice dos cadernos do TEC, grade da semana (`S.SEMANA`) e data de início (`S.INICIO`) |
 | `conteudo/s1-p2.js`, `conteudo/s1-p1.js` | teoria, mapa mental e pontos (flashcards e comentários) dos assuntos da semana 1. Não mude o id de um ponto publicado |
+| `conteudo/ajuda.js` | funções que os demais arquivos de conteúdo usam. Carregar antes deles |
+| `conteudo/s1-mais.js`, `conteudo/s2-*.js` e seguintes | partes novas da semana 1 e teoria, mapa, pontos e questões das outras semanas |
+| `conteudo/fixar.js` | comparação do dia a dia e frase para fixar de cada questão |
 | `app.js` | abas, registro de questões, revisões, flashcards, gráficos e relatório para o Claude |
 | `siglas.js` | glossário das siglas. Sigla nova: acrescente aqui |
 
