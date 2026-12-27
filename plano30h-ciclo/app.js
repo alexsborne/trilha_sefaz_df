@@ -234,7 +234,7 @@
 
   /* ---------- questões da página: autorais e reescritas de provas oficiais ---------- */
   function explicacao(Q, a) {
-    var i = Q.id.lastIndexOf("/"), f = S.FIXAR && (S.FIXAR[Q.id.slice(0, i)] || [])[Q.id.slice(i + 1) - 1], p = ponto(a, Q.ponto);
+    var i = Q.id.lastIndexOf("/"), f = Q.fixa ? [Q.dia, Q.fixa] : S.FIXAR && (S.FIXAR[Q.id.slice(0, i)] || [])[Q.id.slice(i + 1) - 1], p = ponto(a, Q.ponto);
     return "<div class='resumo'><p><b>Por quê, passo a passo:</b> " + Q.com + "</p><div class='ex'><b>Exemplo:</b> " + Q.ex + "</div>" + (f ? "<p><b>No dia a dia:</b> " + f[0] + "</p>" : "") + (Q.erro ? "<div class='dica'><b>Onde a banca engana:</b> " + Q.erro + "</div>" : "") + (f ? "<p class='fixar'><b>Para fixar:</b> " + f[1] + "</p>" : "") + "</div>" +
       (p ? "<details class='regra'><summary>Regra completa deste ponto</summary>" + comentario(p) + "<p>" + link(a, "Abrir a teoria do assunto") + "</p></details>" : "");
   }
