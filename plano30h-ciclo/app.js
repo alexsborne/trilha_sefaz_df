@@ -190,11 +190,16 @@
   function faixa(x) { return x.tec === 1 ? "questão " + x.de : "questões " + x.de + " a " + x.ate; }
   function indica(x) {
     if (!x.tec && !x.refaz) return "";
-    return "<div class='tec-i'><b>" + (x.tec ? "No TEC: " + x.tec + (x.tec === 1 ? " questão" : " questões") : "No TEC: repetição") + "</b><dl><dt>Disciplina</dt><dd>" + x.a.disc.nome + "</dd><dt>Caderno</dt><dd>" + cadernos(x.a).map(function (t) { return t[0]; }).join("; se não estiver lá, ") + "</dd><dt>Assunto</dt><dd>" + x.a.nome + "</dd>" +
+    return "<div class='tec-i'><b>" + (x.tec ? "No TEC: " + x.tec + (x.tec === 1 ? " questão" : " questões") : "No TEC: repetição") + "</b><dl><dt>Disciplina</dt><dd>" + x.a.disc.nome + "</dd><dt>Caderno</dt><dd>" + cadernos(x.a).map(function (t) { return t[2] || t[0]; }).join("; se não estiver lá, ") + "</dd>" + (S.TEC_MAT[x.a.id] ? "<dt>Matéria</dt><dd>" + S.TEC_MAT[x.a.id] + "</dd>" : "") + "<dt>Assunto</dt><dd>" + x.a.nome + "</dd>" + ondeAchar(x.a) +
       (x.tec ? "<dt>Resolver</dt><dd><b>" + faixa(x) + "</b> deste assunto</dd>" : "") + (x.refaz ? "<dt>Refazer</dt><dd><b>" + x.refaz + "</b> das que você errou neste assunto</dd>" : "") + "</dl>" + tec(x.a) + "</div>";
   }
+  /* a árvore do Índice abre recolhida: expandir tudo e buscar acha o assunto em qualquer matéria */
+  function ondeAchar(a) {
+    var b = (S.TEC_BUSCA[a.disc.id] || {})[a.id.split(".")[1]]; if (!b) return "";
+    return "<dt>Como achar</dt><dd>Na aba <b>Índice</b>, clique em <b>Expandir</b>, aperte <b>Ctrl+F</b> e digite " + b.split(" | ").map(function (w) { return "<b class='tec-b'>" + w + "</b>"; }).join(" ou ") + "</dd>";
+  }
   function comoAchar() {
-    return el("details", "small", "<summary>Como achar estas questões no TEC</summary><ol><li>Entre na sua conta do TEC e toque em “Abrir no TEC”. Se não abrir, use “copiar endereço” e cole no navegador em que você já está conectado, ou abra a <a class='tec-a' href='https://www.tecconcursos.com.br/questoes/pastas/7101829' target='_blank' rel='noopener'>pasta com todos os cadernos</a>.</li><li>Entre na aba <b>Índice</b> e abra o assunto indicado. O nome pode estar um pouco diferente ou dividido em subitens; nesse caso, siga os subitens na ordem.</li><li>Conte pela ordem em que o caderno mostra: “questões 31 a 60” são da 31ª à 60ª daquele assunto. Não é o número de identificação da questão.</li><li>Não mude a ordem nem o filtro do caderno, para a contagem continuar no dia seguinte.</li></ol><p>Se já tiver feito alguma, passe à seguinte.</p>");
+    return el("details", "small", "<summary>Como achar estas questões no TEC</summary><ol><li>Entre na sua conta do TEC e toque em “Abrir no TEC”. Se não abrir, use “copiar endereço” e cole no navegador em que você já está conectado, ou abra a <a class='tec-a' href='https://www.tecconcursos.com.br/questoes/pastas/7101829' target='_blank' rel='noopener'>pasta com todos os cadernos</a>.</li><li>Entre na aba <b>Índice</b> e clique em <b>Expandir</b>: as matérias vêm fechadas, e os assuntos ficam dentro delas.</li><li>Aperte <b>Ctrl+F</b> e digite a palavra ou o número indicado em “Como achar”. O nome do assunto pode estar um pouco diferente ou dividido em subitens; nesse caso, siga os subitens na ordem.</li><li>Abra o assunto encontrado e siga a ordem das questões dele.</li><li>Conte pela ordem em que o caderno mostra: “questões 31 a 60” são da 31ª à 60ª daquele assunto. Não é o número de identificação da questão.</li><li>Não mude a ordem nem o filtro do caderno, para a contagem continuar no dia seguinte.</li></ol><p>Se já tiver feito alguma, passe à seguinte.</p>");
   }
   /* lista do dia: um quadro por bloco com o que resolver nesta página e no TEC */
   function listaTec(dt, plano) {

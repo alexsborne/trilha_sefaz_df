@@ -6,7 +6,7 @@
   var S = (window.SEFAZ = window.SEFAZ || {});
   var T = function (n) { return "https://www.tecconcursos.com.br/questoes/cadernos/971194" + n; };
   S.DISC = [
-    { id: "LT", nome: "Legislação Tributária", itens: 25, prova: "P2", tec: [["Legislação Tributária do DF e decretos", T(48)], ["Legislação Tributária Federal", T(49)]], fila: [
+    { id: "LT", nome: "Legislação Tributária", itens: 25, prova: "P2", tec: [["Legislação Tributária do DF e decretos", T(48), "Legislação Tributária do DF e Decretos Distritais para Auditor - Sefaz DF - 2020"], ["Legislação Tributária Federal", T(49)]], fila: [
       ["ricms", "RICMS-DF (Decreto 18.955/1997)", 145, 5, "Leia a LC 87/1996 (Lei Kandir) como base antes do decreto."],
       ["riss", "RISS-DF (Decreto 25.508/2005)", 89, 3],
       ["lc116", "ISS: LC 116/2003", 62, 2],
@@ -252,6 +252,42 @@
     "ECO.falhas": [1, 0], "ECO.deficit": [1, 0], "ECO.func": [1, 0], "ECO.pol": [0, 1],
     "CEP.tit": [1], "CEP.emp": [1], "CEP.soc": [1], "CEP.sa": [1], "CEP.fal": [1], "CEP.cmerc": [1],
     "CEP.crime": [2], "CEP.func": [2], "CEP.lei": [2], "CEP.fe": [2], "CEP.8137": [2], "CEP.part": [2]
+  };
+  /* O que digitar na busca do navegador (Ctrl+F), com o Índice do caderno todo expandido. Palavras prováveis no nome do assunto no TEC; "|" separa a segunda tentativa. */
+  S.TEC_BUSCA = {
+    "LT": {"ricms": "18.955", "riss": "25.508", "lc116": "116", "sn": "123 | Simples Nacional", "pat": "4.567 | 33.269", "ctdf": "Código Tributário | nº 4", "etica": "845 | 4.717", "tlp": "16.090 | 23.499 | TLP", "itbi": "3.830 | 27.576 | ITBI", "iptu": "28.445 | IPTU", "itcd": "3.804 | 34.982 | ITCD", "ipva": "7.431 | 34.024 | IPVA", "lodf": "Tributação | Orçamento", "dl82": "82/1966 | 833", "confaz": "CONFAZ | 24/1975", "benef": "39.753 | 39.803", "kandir": "87/1996 | Kandir"},
+    "AUD": {"normas": "NBC TA | NBC PA | Normas", "testes": "Testes | Procedimentos", "interna": "Auditoria Interna | TI 01", "amostra": "Amostragem", "planej": "Planejamento", "evid": "Evidência", "fraude": "Fraude", "areas": "Áreas específicas | Testes", "intind": "Interna e | Independente", "efd": "SINIEF | EFD | NF-e", "gov": "Governamental"},
+    "CG": {"bp": "Balanço Patrimonial", "dre": "DRE | Resultado do Exercício", "escr": "Escrituração | Partidas", "dfc": "Fluxos de Caixa | DFC", "estoq": "Estoques | PEPS", "merc": "Mercadorias | CMV", "dva": "Valor Adicionado | DVA", "fatos": "Fatos Contábeis", "princ": "Princípios", "conc": "Conceito | Equação", "dmpl": "DMPL | Mutações", "regime": "Regime | Competência"},
+    "DT": {"princ": "Princípios | Limitações", "obrig": "Obrigação", "ext": "Extinção", "comp": "Competência", "especies": "Conceito de Tributo | Espécies", "resp": "Responsabilidade", "legis": "Legislação Tributária | Vigência", "imun": "Imunidade", "est": "Impostos Estaduais | Estados", "lanc": "Lançamento", "taxas": "Taxas", "adm": "Administração Tributária | Dívida Ativa", "fed": "Impostos Federais | Repartição", "garant": "Garantias", "juris": "Jurisprudência | Súmula", "mun": "Impostos Municipais | Municípios", "susp": "Suspensão", "excl": "Exclusão | Isenção"},
+    "CC": {"class": "Classificação | Gastos", "abs": "Absorção", "cvl": "Ponto de Equilíbrio | Volume", "mc": "Margem de Contribuição", "var": "Custeio Variável", "abc": "ABC | Atividades", "padrao": "Padrão", "equiv": "Equivalente | Departamentalização", "alav": "Alavancagem | Markup", "compara": "Comparação | Sistemas"},
+    "DF": {"ppa": "PPA | LDO", "divida": "Dívida | 29 a", "princ": "Princípios", "rec": "Receita", "desp": "Despesa", "cred": "Créditos Adicionais", "lrfplan": "Planejamento | 3º a", "lrfrec": "Disposições Preliminares | 11 a", "lrftransp": "Transparência | 48", "orc": "Orçamento | Tipos", "lrfdesp": "Pessoal | 15 a", "intro": "Normas Gerais | Funções"},
+    "PT": {"interp": "Interpretação | Compreensão", "reesc": "Reescrita | Reescritura", "coes": "Coesão | Coerência", "pont": "Pontuação", "morf": "Classes de Palavras | Morfologia", "sint": "Sintaxe | Funções Sintáticas", "reg": "Regência | Crase", "conc": "Concordância", "tipo": "Tipologia | Gênero", "coloc": "Colocação", "orto": "Ortografia"},
+    "ECO": {"merc": "Estruturas de Mercado | Monopólio", "pol": "Política Fiscal | Política Monetária", "prod": "Produção", "moeda": "Moeda | Inflação", "falhas": "Falhas de Mercado | Externalidades", "contas": "Contas Nacionais", "deficit": "NFSP | Déficit", "dem": "Demanda | Oferta", "bpag": "Balanço de Pagamentos", "elast": "Elasticidade", "efic": "Eficiência | Equilíbrio Geral", "func": "Bem-Estar | Funções", "cambio": "Câmbio | Cambial", "custos": "Custos"},
+    "MAT": {"tab": "Tabela | Conectivos", "arg": "Argumentação", "equiv": "Equivalência | Negação", "comb": "Combinatória", "jcomp": "Compostos | Equivalentes", "prob": "Probabilidade", "desc": "Dispersão | Média", "amort": "Amortização | SAC", "prop": "Porcentagem | Regra de Três", "inv": "TIR | Investimentos", "jsimp": "Simples", "rendas": "Rendas", "amos": "Amostragem", "geo": "Geometria"},
+    "CPU": {"rec": "Receita", "desp": "Despesa", "demo": "Balanço Orçamentário | Balanço Financeiro", "dvp": "Variações Patrimoniais", "supr": "Suprimento | Exercícios Anteriores", "divida": "Dívida", "pcasp": "PCASP | Plano de Contas", "estd": "Estágios | Empenho", "conc": "Conceito | Regime", "prog": "Programação | Descentralização", "estr": "Estágios | Dívida Ativa", "patr": "Depreciação | Provisões", "custos": "Custos"},
+    "CEP": {"crime": "Crime | Tipicidade", "tit": "Títulos de Crédito", "emp": "Empresário | Estabelecimento", "coisas": "Posse | Propriedade", "contr": "Contratos", "pess": "Pessoas | Domicílio", "obr": "Obrigações", "soc": "Sociedade | Limitada", "fatos": "Negócio Jurídico | Prescrição", "sa": "Anônima | 6.404", "fal": "Falência | 11.101", "func": "Funcionário | Peculato", "lindb": "LINDB | Introdução", "lei": "Lei Penal", "cmerc": "Mercantis | Bancários", "suc": "Sucessões", "bens": "Bens", "fe": "Fé Pública", "8137": "8.137 | Ordem Tributária", "part": "Particular"},
+    "TI": {"office": "Office | Word | Excel", "pmbok": "PMBOK", "itil": "ITIL", "cripto": "Criptografia | Certificado", "net": "Navegadores | Internet", "dw": "Data Warehouse | Mart", "bd": "Relacional | Entidade", "so": "Sistemas Operacionais | Windows", "gp": "Projetos", "bpm": "BPM", "cont": "Continuidade | 27001", "seg": "Segurança da Informação", "min": "Mineração | Data Mining", "hw": "Hardware", "aud": "Auditoria"},
+    "DA": {"improb": "8.429 | Improbidade", "licit": "14.133 | Licitações", "lc840": "840", "contr": "Contratos", "atos": "Atos Administrativos", "org": "Organização | Autarquias", "pod": "Poderes", "resp": "Responsabilidade Civil", "ctrl": "Controle", "regime": "Regime Jurídico | Princípios", "serv": "Serviços Públicos | Concessões", "proc": "9.784", "agent": "Agentes"},
+    "DC": {"art5": "Individuais e Coletivos | 5º", "ctrl": "Controle de Constitucionalidade", "efic": "Eficácia | Aplicabilidade", "rem": "Remédios | Habeas", "conc": "Conceito | Classificação", "fund": "Princípios Fundamentais | 1º a", "polit": "Políticos", "lodf": "Lei Orgânica", "soc": "Sociais", "nac": "Nacionalidade", "leg": "Legislativo", "metod": "Interpretação | Hermenêutica", "econ": "Ordem Econômica"},
+    "AP": {"evol": "Evolução | Reformas", "art37": "37", "comp": "Competências | União", "modelos": "Modelos | Burocrático", "mun": "Municípios | Estados", "org": "Político-Administrativa | 18", "interv": "Intervenção", "acc": "Accountability | Eletrônico"},
+    "CDF": {"real": "Realidade | RIDE", "geo": "Geografia"}
+  };
+  /* Matéria (primeiro nível do Índice) com o nome exato do TEC, conferida só no caderno de Legislação Tributária do DF (captura de tela enviada em 27/12/2026).
+     A distribuição dos assuntos entre as matérias foi deduzida pelo tema e pela quantidade de questões. */
+  S.TEC_MAT = {
+    "LT.ricms": "Legislação Tributária dos Estados e do Distrito Federal",
+    "LT.riss": "Legislação Tributária dos Estados e do Distrito Federal",
+    "LT.pat": "Legislação Tributária dos Estados e do Distrito Federal",
+    "LT.ctdf": "Legislação Tributária dos Estados e do Distrito Federal",
+    "LT.tlp": "Legislação Tributária dos Estados e do Distrito Federal",
+    "LT.itbi": "Legislação Tributária dos Estados e do Distrito Federal",
+    "LT.iptu": "Legislação Tributária dos Estados e do Distrito Federal",
+    "LT.itcd": "Legislação Tributária dos Estados e do Distrito Federal",
+    "LT.ipva": "Legislação Tributária dos Estados e do Distrito Federal",
+    "LT.dl82": "Legislação Tributária dos Estados e do Distrito Federal",
+    "LT.benef": "Legislação Tributária dos Estados e do Distrito Federal",
+    "LT.lodf": "Direito Constitucional Estadual e Distrital",
+    "LT.etica": "Ética no Serviço Público e, depois, Legislação Geral Estadual e do DF"
   };
   S.INICIO = "2026-12-23";
   S.DESDE_5H = "2026-12-28"; /* a partir daqui, cinco blocos em todos os dias */
