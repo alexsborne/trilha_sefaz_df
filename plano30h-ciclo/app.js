@@ -189,11 +189,12 @@
   }
   function faixa(x) { return x.tec === 1 ? "questão " + x.de : "questões " + x.de + " a " + x.ate; }
   function indica(x) {
-    return (x.tec ? "<br><b>" + x.tec + "</b> no " + tec(x.a) + ", assunto “" + x.a.nome + "”: <b>" + faixa(x) + "</b>" : "") +
-      (x.refaz ? "<br><b>" + x.refaz + "</b> de repetição: refaça as que errou neste assunto" : "");
+    if (!x.tec && !x.refaz) return "";
+    return "<div class='tec-i'><b>" + (x.tec ? "No TEC: " + x.tec + (x.tec === 1 ? " questão" : " questões") : "No TEC: repetição") + "</b><dl><dt>Disciplina</dt><dd>" + x.a.disc.nome + "</dd><dt>Caderno</dt><dd>" + cadernos(x.a).map(function (t) { return t[0]; }).join("; se não estiver lá, ") + "</dd><dt>Assunto</dt><dd>" + x.a.nome + "</dd>" +
+      (x.tec ? "<dt>Resolver</dt><dd><b>" + faixa(x) + "</b> deste assunto</dd>" : "") + (x.refaz ? "<dt>Refazer</dt><dd><b>" + x.refaz + "</b> das que você errou neste assunto</dd>" : "") + "</dl>" + tec(x.a) + "</div>";
   }
   function comoAchar() {
-    return el("details", "small", "<summary>Como achar estas questões no TEC</summary><ol><li>Abra o caderno pelo link.</li><li>Entre na aba <b>Índice</b> e abra o assunto indicado. O nome pode estar um pouco diferente ou dividido em subitens; nesse caso, siga os subitens na ordem.</li><li>Conte pela ordem em que o caderno mostra: “questões 31 a 60” são da 31ª à 60ª daquele assunto. Não é o número de identificação da questão.</li><li>Não mude a ordem nem o filtro do caderno, para a contagem continuar no dia seguinte.</li></ol><p>Se já tiver feito alguma, passe à seguinte.</p>");
+    return el("details", "small", "<summary>Como achar estas questões no TEC</summary><ol><li>Entre na sua conta do TEC e toque em “Abrir no TEC”. Se não abrir, use “copiar endereço” e cole no navegador em que você já está conectado, ou abra a <a class='tec-a' href='https://www.tecconcursos.com.br/questoes/pastas/7101829' target='_blank' rel='noopener'>pasta com todos os cadernos</a>.</li><li>Entre na aba <b>Índice</b> e abra o assunto indicado. O nome pode estar um pouco diferente ou dividido em subitens; nesse caso, siga os subitens na ordem.</li><li>Conte pela ordem em que o caderno mostra: “questões 31 a 60” são da 31ª à 60ª daquele assunto. Não é o número de identificação da questão.</li><li>Não mude a ordem nem o filtro do caderno, para a contagem continuar no dia seguinte.</li></ol><p>Se já tiver feito alguma, passe à seguinte.</p>");
   }
   /* lista do dia: um quadro por bloco com o que resolver nesta página e no TEC */
   function listaTec(dt, plano) {
@@ -225,9 +226,23 @@
   function abreSessao(lista, a) { sessao = { fila: lista.slice(), i: 0, vira: false, ac: 0, er: 0, a: a || null }; }
 
   /* ---------- textos ---------- */
-  function tecLink(t) { return "<a href='" + t[1] + "' target='_blank' rel='noopener'>TEC: " + t[0] + "</a>"; }
+  function tecLink(t) { return "<span class='tec-l'><a class='tec-a' href='" + t[1] + "' target='_blank' rel='noopener'>Abrir no TEC: " + t[0] + " ↗</a> <button class='lk tec-c' type='button' data-url='" + t[1] + "'>copiar endereço</button></span>"; }
+  function cadernos(a) { return (S.TEC_DE[a.id] || [0]).map(function (i) { return a.disc.tec[i]; }); }
+  /* Abre em aba nova; onde o programa bloqueia abas novas (navegador embutido em aplicativo), abre nesta mesma aba. */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href*='tecconcursos.com.br']"), c = e.target.closest && e.target.closest(".tec-c");
+    if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      e.preventDefault(); var w = null;
+      try { w = window.open(a.href, "_blank"); if (w) w.opener = null; } catch (x) { /* a aba já abriu ou foi bloqueada: w diz qual */ }
+      if (!w) location.href = a.href;
+    }
+    if (c) {
+      var u = c.dataset.url, mostra = function () { c.textContent = u; }, ok = function () { c.textContent = "endereço copiado"; };
+      if (navigator.clipboard) navigator.clipboard.writeText(u).then(ok, mostra); else mostra();
+    }
+  });
   /* da disciplina: todos os cadernos; do assunto: o caderno dele (S.TEC_DE), com o segundo só quando há dúvida */
-  function tec(x) { return x.disc ? (S.TEC_DE[x.id] || [0]).map(function (i) { return tecLink(x.disc.tec[i]); }).join(" (se não estiver lá, ") + ((S.TEC_DE[x.id] || []).length > 1 ? ")" : "") : x.tec.map(tecLink).join(" · "); }
+  function tec(x) { return (x.disc ? cadernos(x) : x.tec).map(tecLink).join(" "); }
   function link(a, txt) { return "<a href='#assunto/" + a.id + "'>" + (txt || a.nome) + "</a>"; }
   function nomeBloco(b) { return b.tipo === "SIM" ? "Simulado de 40 itens" : b.tipo === "DISC" ? "Discursiva" : b.tipo === "REV" ? "Revisão e reforço dos erros" : b.tipo === "BAT" ? "Bateria mista" : b.disc.nome; }
   function detalhe(b) {
@@ -254,7 +269,7 @@
   function registro(a) {
     var c = el("div", "card"), d = load(), id = aberto[a.id], x = id && d.q[id];
     var hj = Object.keys(d.q).filter(function (k) { return d.q[k].a === a.id && d.q[k].t === hoje(); }), ok = hj.filter(function (k) { return d.q[k].ok; }).length;
-    c.innerHTML = "<h3 style='margin-top:0'>Registrar questão</h3><p class='sub'>Resolva no TEC (" + tec(a) + "; na aba Índice, abra “" + a.nome + "”) e marque aqui. O comentário com exemplo aparece em seguida.</p>" +
+    c.innerHTML = "<h3 style='margin-top:0'>Registrar questão</h3><p class='sub'>Resolva no TEC, no caderno de " + cadernos(a).map(function (t) { return t[0]; }).join(" ou de ") + ": na aba Índice, abra “" + a.nome + "” e marque aqui. O comentário com exemplo aparece em seguida.</p><p>" + tec(a) + "</p>" +
       "<div class='row'>" + (a.c ? "<label>Ponto cobrado <select class='num-in' data-i='p'><option value=''>escolher depois</option>" + a.c.pontos.map(function (p) { return "<option value='" + p[0] + "'>" + p[1] + "</option>"; }).join("") + "</select></label>" : "") +
       "<label>Nº no TEC <input class='num-in lg' data-i='n' inputmode='numeric' placeholder='opcional'></label></div>" +
       "<div class='row' style='margin-top:10px'><button class='btn sim' data-ok='1'>✔ Acertei</button><button class='btn nao' data-ok='0'>✘ Errei</button><small>Hoje neste assunto: " + ok + " certas de " + hj.length + "</small></div>";

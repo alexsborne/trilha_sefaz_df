@@ -62,7 +62,7 @@
   var ks = Object.keys(G).sort(function (a, b) { return b.length - a.length; }).map(function (k) { return k.replace(/ /g, "\\s"); });
   var L = "A-Za-zÀ-ÖØ-öø-ÿ0-9";
   var RE = new RegExp("(^|[^" + L + "])(" + ks.join("|") + ")(?=$|[^" + L + "])", "g");
-  var FORA = "script,style,abbr,code,pre,input,textarea,select,option,#gate,#nuvem-btn,#nuvem-pnl,#hl-bar";
+  var FORA = "script,style,abbr,code,pre,input,textarea,select,option,#gate,#nuvem-btn,#nuvem-pnl,#hl-bar,.tec-l,.tec-a";
   function marca(raiz) {
     if (!raiz) return;
     var w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, { acceptNode: function (t) {
