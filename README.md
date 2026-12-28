@@ -77,22 +77,25 @@ As páginas de `plano30h/` e `plano30h-estrategia/` carregam `assets/nuvem.js` (
 
 ## SEFAZ - DF - Ciclo 30 h (TecConcursos)
 
-`plano30h-ciclo/` é o plano completo, com início em 23/12/2026. Desde 28/12/2026 são 5h e 200 questões por dia (`S.DESDE_5H`, `S.META` e `S.META_BLOCO` em `dados.js`).
+`plano30h-ciclo/` é o plano completo, com início em 23/12/2026. Desde 28/12/2026 não há calendário: é uma fila de blocos de 1h com 40 questões (`S.META_BLOCO`), em dias de 1h, 3h ou 5h escolhidos na própria página.
 
 | Arquivo | Conteúdo |
 |---|---|
-| `dados.js` | disciplinas, pesos da prova de 2020, assuntos do mais ao menos cobrado, grade da semana (`S.SEMANA`) e data de início (`S.INICIO`) |
+| `dados.js` | disciplinas, pesos da prova de 2020, assuntos com a contagem de cobrança, ordem de estudo (`S.ORDEM`), pré-requisitos (`S.PRE`), assuntos em formato curto (`S.CURTOS`, `S.BASE`) e data de início (`S.INICIO`) |
 | `conteudo/s1-p2.js`, `conteudo/s1-p1.js` | teoria, mapa mental e pontos (flashcards e comentários) dos assuntos da semana 1. Não mude o id de um ponto publicado |
 | `conteudo/ajuda.js` | funções que os demais arquivos de conteúdo usam. Carregar antes deles |
 | `conteudo/s1-mais.js`, `conteudo/s2-*.js` e seguintes | partes novas da semana 1 e teoria, mapa, pontos e questões das outras semanas (até `s15c.js`: os 204 assuntos) |
 | `conteudo/prova2020a.js`, `conteudo/prova2020b.js` | os 160 itens da prova de Auditor-Fiscal de 2020 (Cebraspe), reescritos, com número do item e gabarito conferido |
 | `conteudo/prova2021ce*.js` | itens das provas da SEFAZ-CE de 2021 (Cebraspe) que servem ao edital do DF, reescritos, com gabarito definitivo conferido |
+| `conteudo/mais1.js` | itens autorais extras dos primeiros assuntos |
 | `conteudo/fixar.js` | comparação do dia a dia e frase para fixar de cada questão |
-| `app.js` | abas, escolha das questões do dia, revisões, flashcards, gráficos e relatório para o Claude |
+| `app.js` | abas, fila, teste antes da teoria, escolha das questões, revisões, flashcards, gráficos e relatório para o Claude |
 | `siglas.js` | glossário das siglas. Sigla nova: acrescente aqui |
 
-- **TEC opcional:** desde 28/12/2026 as 200 questões do dia saem da página. O TEC fica como opção em cada bloco e assunto, com link, caderno (`S.DISC[].tec`, 1 se o nome foi conferido e 0 se provável), matéria (`S.TEC_MAT`) e palavras para o Ctrl+F (`S.TEC_BUSCA`). Nada do TEC é copiado, porque os termos de uso deles proíbem.
-- **Questões de cada bloco (`planoDe` em `app.js`):** inéditas do assunto do dia, revisões vencidas (errada volta em 2 dias; certa, em 7, 21 e 45), inéditas de assuntos já vistos e, para completar, revisões adiantadas. As tentativas anteriores ficam em `pr[id].h`.
+- **Fila (`estadoFila`, `estudo`, `prox` em `app.js`):** a posição é calculada pelo que já foi concluído (`b2`), sem guardar ponteiro, para todos os aparelhos chegarem ao mesmo bloco. 1ª volta: base e o que mais cai. 2ª: aprofundamento do que está abaixo de 85% e assuntos em formato curto. 3ª: misturado, com simulados. Blocos do calendário antigo (chaves `data-número`) contam como blocos do assunto.
+- **Teste antes da teoria (`tst`):** até 10 questões; 85% ou mais, só revisão; de 70% a 84%, só questões; abaixo, teoria.
+- **TEC opcional:** desde 28/12/2026 as questões do dia saem da página. O TEC fica como opção em cada bloco e assunto, com link, caderno (`S.DISC[].tec`, 1 se o nome foi conferido e 0 se provável), matéria (`S.TEC_MAT`) e palavras para o Ctrl+F (`S.TEC_BUSCA`). Nada do TEC é copiado, porque os termos de uso deles proíbem.
+- **Questões de cada bloco (`planoDe` em `app.js`):** teste e inéditas do assunto, revisões vencidas (errada volta em 2 dias; certa, em 7, 21 e 45), inéditas de assuntos já vistos (nível 3 só com 70% de acerto), testes adiantados dos próximos assuntos e revisões antes do prazo. A lista é fixada na primeira resposta (`lst`). O nível de 1 a 3 é estimado por regra automática. As tentativas anteriores ficam em `pr[id].h`.
 - **Questões da página (`S.QUESTOES`):** `conteudo/s1-questoes.js` traz itens autorais, identificados como tal. As de prova oficial entram reescritas, com banca, órgão, cargo, ano e item de origem, mais explicação e exemplo próprios (formato no fim de `dados.js`).
 - **Desempenho pessoal:** não fica no repositório. Só no navegador e no Gist secreto da sincronização (`../plano30h/assets/nuvem.js`, chave `p30ciclo1`). A aba "Claude e sincronização" gera o relatório para colar na conversa.
 - O cartão em `planos.html` é inserido por `comCiclo()`, porque a lista em si é cifrada.

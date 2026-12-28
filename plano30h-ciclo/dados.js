@@ -245,8 +245,6 @@
     ] }
   ];
   S.DISC.forEach(function (d) { d.fila.sort(function (a, b) { return b[2] - a[2]; }); });
-  /* 4 blocos de 1h de segunda a sexta (5 a partir de S.DESDE_5H, com a bateria mista que app.js acrescenta) e 5 no sábado e no domingo. "A|B" alterna a disciplina a cada semana.
-     Índice 0 = segunda. Mudar esta grade ou o início muda o assunto de cada dia; o que já foi registrado continua valendo. */
   /* em qual caderno de S.DISC[].tec está cada assunto (posição na lista); sem linha aqui, é o primeiro */
   S.TEC_DE = {
     "LT.lc116": [1], "LT.sn": [1], "LT.kandir": [1], "LT.confaz": [1, 0], "AUD.efd": [1], "DA.improb": [1],
@@ -291,17 +289,48 @@
     "LT.etica": "Ética no Serviço Público e, depois, Legislação Geral Estadual e do DF"
   };
   S.INICIO = "2026-12-23";
-  S.DESDE_5H = "2026-12-28"; /* a partir daqui, cinco blocos em todos os dias */
-  S.META = 200; S.META_BLOCO = 40; /* questões por dia e por bloco */
-  S.SEMANA = [
-    ["LT", "CG", "PT", "AUD"],
-    ["DT", "LT", "ECO", "REV"],
-    ["LT", "AUD", "CG", "DT"],
-    ["AUD", "LT", "DF", "CEP"],
-    ["DT", "CG", "TI", "CPU"],
-    ["LT", "AUD", "MAT", "CC", "REV"],
-    ["DA|DC", "SIM", "AP|AP|AP|CDF", "DISC", "REV"]
-  ];
+  S.META_BLOCO = 40; /* questões por bloco de 1h; a meta do dia é horas × 40 */
+  /* ---------- fila de estudo (app.js: estadoFila) ----------
+     ORDEM: ordem dos assuntos dentro da disciplina, do que serve de base ao que depende dele e, entre equivalentes, do que mais cai ao que menos cai.
+     PRE: pré-requisitos de outra disciplina ou que não podem ser pulados. O assunto só entra na fila com eles vencidos.
+     CURTOS: fora dos 80% da contagem do TEC na disciplina e sem item na prova de 2020. Ficam na 2ª volta, em meio bloco. Nenhum assunto sai do plano.
+     BASE: curtos que outros assuntos usam; continuam em meio bloco, mas entram na 1ª volta.
+     Mudar estas listas muda só o que ainda não foi estudado. */
+  S.ORDEM = {
+    LT: "kandir ricms lc116 riss ctdf pat sn reforma iptu ipva itbi itcd lodf tlp etica dl82 confaz benef",
+    AUD: "normas planej evid testes fraude amostra areas interna efd intind gov",
+    CG: "conc princ fatos regime escr bp estoq merc dre dfc dva dmpl",
+    DT: "especies princ comp obrig resp legis lanc ext adm garant imun taxas est fed susp excl mun juris",
+    CC: "class abs var mc cvl abc padrao equiv compara alav",
+    DF: "princ ppa rec desp cred lrfplan lrfrec divida lrftransp orc lrfdesp intro",
+    PT: "interp morf sint reg conc pont coes reesc tipo coloc orto",
+    ECO: "dem elast prod custos merc falhas contas moeda deficit pol cambio bpag efic func",
+    MAT: "tab equiv arg prop jsimp jcomp desc comb prob amort inv rendas amos geo",
+    CPU: "conc rec desp estd pcasp supr dvp demo divida prog patr custos estr",
+    CEP: "lindb pess emp crime fatos soc tit obr func contr sa fal coisas 8137 fe suc cmerc lei bens part",
+    TI: "net so office seg cripto bd dw gp pmbok itil bpm hw aud cont min",
+    DA: "regime org atos improb proc licit contr pod lc840 resp serv ctrl agent",
+    DC: "conc fund efic art5 rem ctrl lodf polit econ soc leg nac metod",
+    AP: "modelos evol art37 comp mun acc org interv",
+    CDF: "real geo"
+  };
+  S.PRE = {
+    "LT.kandir": ["DT.especies"], "LT.ricms": ["LT.kandir"], "LT.lc116": ["DT.especies"], "LT.riss": ["LT.lc116"], "LT.ctdf": ["DT.obrig"], "LT.pat": ["DT.lanc"],
+    "LT.reforma": ["LT.kandir", "LT.lc116"], "LT.confaz": ["LT.kandir"], "LT.benef": ["LT.ricms"], "LT.lodf": ["DF.ppa"],
+    "AUD.testes": ["AUD.evid"], "AUD.areas": ["CG.bp"], "AUD.efd": ["LT.ricms"], "AUD.intind": ["AUD.interna"],
+    "CG.princ": ["CG.conc"], "CG.escr": ["CG.fatos", "CG.regime"], "CG.bp": ["CG.escr"], "CG.dre": ["CG.regime", "CG.merc"], "CG.dfc": ["CG.dre"], "CG.dva": ["CG.dre"], "CG.dmpl": ["CG.bp"],
+    "DT.imun": ["DT.comp"], "DT.resp": ["DT.obrig"], "DT.ext": ["DT.lanc"], "DT.susp": ["DT.lanc"], "DT.excl": ["DT.lanc"],
+    "CC.abs": ["CC.class"], "CC.cvl": ["CC.mc"], "CC.compara": ["CC.abs", "CC.var", "CC.abc"], "CC.alav": ["CC.cvl"],
+    "DF.cred": ["DF.desp"], "PT.reesc": ["PT.sint", "PT.pont"], "PT.reg": ["PT.sint"], "PT.conc": ["PT.sint"],
+    "ECO.elast": ["ECO.dem"], "ECO.merc": ["ECO.custos", "ECO.elast"], "ECO.pol": ["ECO.moeda", "ECO.contas"], "ECO.efic": ["ECO.merc"],
+    "MAT.equiv": ["MAT.tab"], "MAT.arg": ["MAT.equiv"], "MAT.jcomp": ["MAT.jsimp"], "MAT.amort": ["MAT.jcomp"], "MAT.inv": ["MAT.jcomp"], "MAT.rendas": ["MAT.jcomp"], "MAT.prob": ["MAT.comb"], "MAT.amos": ["MAT.desc"],
+    "CPU.rec": ["DF.rec"], "CPU.desp": ["DF.desp"], "CPU.pcasp": ["CG.escr"], "CPU.demo": ["CPU.pcasp"],
+    "CEP.sa": ["CEP.soc"], "CEP.tit": ["CEP.emp"], "CEP.func": ["CEP.crime"], "CEP.fe": ["CEP.crime"], "CEP.8137": ["CEP.crime"], "CEP.part": ["CEP.func"], "CEP.contr": ["CEP.obr"], "CEP.obr": ["CEP.fatos"],
+    "TI.cripto": ["TI.seg"], "TI.dw": ["TI.bd"], "TI.min": ["TI.dw"], "TI.pmbok": ["TI.gp"],
+    "DA.atos": ["DA.regime"], "DA.contr": ["DA.licit"], "DC.ctrl": ["DC.conc"], "DC.rem": ["DC.art5"], "AP.evol": ["AP.modelos"]
+  };
+  S.CURTOS = "LT.confaz LT.benef AUD.intind AUD.gov CG.conc CG.dmpl CG.regime DT.juris DT.mun DT.susp DT.excl CC.alav DF.lrfdesp DF.intro PT.coloc PT.orto ECO.efic ECO.func ECO.custos MAT.rendas MAT.amos MAT.geo CPU.estr CEP.lei CEP.cmerc CEP.bens CEP.part TI.cont TI.seg TI.min DA.ctrl DA.regime DA.agent DC.soc DC.nac DC.leg DC.metod AP.org AP.interv".split(" ");
+  S.BASE = ["CG.conc", "CG.regime", "ECO.custos", "TI.seg", "DA.regime"];
   /* Questões da página. Autorais: conteudo/*-questoes.js e s1-mais.js. De prova oficial: reescritas, sem sair do assunto e com a mesma profundidade,
      com a origem sempre citada e o gabarito conferido contra o texto reescrito. S.QUESTOES.push({
        id: "seec2020-p2-51", a: "LT.ricms", ponto: "dentro" (opcional), reescrita: true, fonte: "Cebraspe · SEEC-DF · Auditor-Fiscal · 2020 · P2, item 51",
