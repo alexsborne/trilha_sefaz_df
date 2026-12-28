@@ -89,7 +89,7 @@ As páginas de `plano30h/` e `plano30h-estrategia/` carregam `assets/nuvem.js` (
 | `app.js` | abas, escolha das questões do dia, revisões, flashcards, gráficos e relatório para o Claude |
 | `siglas.js` | glossário das siglas. Sigla nova: acrescente aqui |
 
-- **Sem TEC:** desde 28/12/2026 todas as questões são resolvidas na página. `n`, em `dados.js`, só ordena os assuntos. Nada do TEC é copiado, porque os termos de uso deles proíbem.
+- **TEC opcional:** desde 28/12/2026 as 200 questões do dia saem da página. O TEC fica como opção em cada bloco e assunto, com link, caderno (`S.DISC[].tec`, 1 se o nome foi conferido e 0 se provável), matéria (`S.TEC_MAT`) e palavras para o Ctrl+F (`S.TEC_BUSCA`). Nada do TEC é copiado, porque os termos de uso deles proíbem.
 - **Questões de cada bloco (`planoDe` em `app.js`):** inéditas do assunto do dia, revisões vencidas (errada volta em 2 dias; certa, em 7, 21 e 45), inéditas de assuntos já vistos e, para completar, revisões adiantadas. As tentativas anteriores ficam em `pr[id].h`.
 - **Questões da página (`S.QUESTOES`):** `conteudo/s1-questoes.js` traz itens autorais, identificados como tal. As de prova oficial entram reescritas, com banca, órgão, cargo, ano e item de origem, mais explicação e exemplo próprios (formato no fim de `dados.js`).
 - **Desempenho pessoal:** não fica no repositório. Só no navegador e no Gist secreto da sincronização (`../plano30h/assets/nuvem.js`, chave `p30ciclo1`). A aba "Claude e sincronização" gera o relatório para colar na conversa.

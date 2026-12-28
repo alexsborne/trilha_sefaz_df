@@ -1,8 +1,8 @@
 /* SEFAZ - DF - Ciclo 30 h (TecConcursos), hoje com 5 h e 200 questões por dia. Uma página só, com abas pelo endereço (#hoje, #semana, #assunto/LT.ricms...).
    Estado em localStorage[S.KEY], sincronizado item a item por ../plano30h/assets/nuvem.js:
    b2["2026-12-23-1"] = {t, a}                    bloco concluído (data da grade + número)
-   q[id]    = {t, a, ok, p, n, m}                 questão registrada: ponto cobrado, número, motivo do erro (só dados antigos)
-   lote[id] = {t, a, q, c}                        várias questões de uma vez (só dados antigos)
+   q[id]    = {t, a, ok, p, n, m}                 questão registrada: ponto cobrado, número, motivo do erro (marcada no quadro do TEC)
+   lote[id] = {t, a, q, c}                        várias questões de uma vez
    pr[id]   = {t, r, m, h}                        resposta a questão da página: data, resposta, motivo do erro, tentativas anteriores
    fc["LT.ricms/st"] = {c, em, t, n, e}           flashcard: caixa, próxima data, vistos, errados
    rev["LT.ricms|2026-12-23|7"] = data            revisão feita
@@ -183,6 +183,33 @@
     return tb;
   }
 
+  /* ---------- TEC: opcional. O dia se completa com as questões da página; aqui fica onde achar mais no TEC ---------- */
+  function feitasTec(a, d) {
+    var n = 0; Object.keys(d.q).forEach(function (k) { if (d.q[k].a === a.id) n++; });
+    ["b2", "blk", "lote"].forEach(function (s) { Object.keys(d[s]).forEach(function (k) { if (d[s][k].a === a.id) n += d[s][k].q || 0; }); });
+    return n;
+  }
+  function indica(a, d) {
+    var f = feitasTec(a, d);
+    return "<div class='tec-i'><dl><dt>Disciplina</dt><dd>" + a.disc.nome + "</dd><dt>Caderno</dt><dd>" + cadernos(a).map(function (t) { return "<b>" + t[0] + "</b>" + (t[2] ? "" : " <small>(nome provável, ainda não conferido)</small>"); }).join("; se não estiver lá, ") + "</dd>" + (S.TEC_MAT[a.id] ? "<dt>Matéria</dt><dd>" + S.TEC_MAT[a.id] + "</dd>" : "") + "<dt>Assunto</dt><dd>" + a.nome + "</dd>" + ondeAchar(a) +
+      (a.n ? "<dt>Resolver</dt><dd>" + (f < a.n ? "a partir da <b>questão " + (f + 1) + "</b>, de cerca de " + a.n + " deste assunto" : "refaça as que você errou, porque já passou pelas cerca de " + a.n + " deste assunto") + "</dd>" : "") + "</dl>" + tec(a) + "</div>";
+  }
+  /* a árvore do Índice abre recolhida: expandir tudo e buscar acha o assunto em qualquer matéria */
+  function ondeAchar(a) {
+    var b = (S.TEC_BUSCA[a.disc.id] || {})[a.id.split(".")[1]]; if (!b) return "";
+    return "<dt>Como achar</dt><dd>Na aba <b>Índice</b>, clique em <b>Expandir</b>, aperte <b>Ctrl+F</b> e digite " + b.split(" | ").map(function (w) { return "<b class='tec-b'>" + w + "</b>"; }).join(" ou ") + "</dd>";
+  }
+  function comoAchar() {
+    return el("details", "small", "<summary>Como achar estas questões no TEC</summary><ol><li>Entre na sua conta do TEC e toque em “Abrir no TEC”. Se não abrir, use “copiar endereço” e cole no navegador em que você já está conectado, ou abra a <a class='tec-a' href='https://www.tecconcursos.com.br/questoes/pastas/7101829' target='_blank' rel='noopener'>pasta com todos os cadernos</a>.</li><li>Entre na aba <b>Índice</b> e clique em <b>Expandir</b>: as matérias vêm fechadas, e os assuntos ficam dentro delas.</li><li>Aperte <b>Ctrl+F</b> e digite a palavra ou o número indicado em “Como achar”. O nome do assunto pode estar um pouco diferente ou dividido em subitens; nesse caso, siga os subitens na ordem.</li><li>Abra o assunto encontrado e siga a ordem das questões dele.</li><li>Conte pela ordem em que o caderno mostra: “questões 31 a 60” são da 31ª à 60ª daquele assunto. Não é o número de identificação da questão.</li><li>Não mude a ordem nem o filtro do caderno, para a contagem continuar no dia seguinte.</li></ol><p>Se já tiver feito alguma, passe à seguinte.</p>");
+  }
+  function ligaLote(cx, a) {
+    cx.querySelector("button").onclick = function () {
+      var q = parseInt(cx.querySelector("[data-i=q]").value, 10) || 0, ce = parseInt(cx.querySelector("[data-i=c]").value, 10) || 0;
+      if (q < 1 || ce < 0 || ce > q) { cx.querySelector(".er-t").textContent = "Confira os números: certas não pode passar do total."; return; }
+      muda(function (dd) { dd.lote[novoId()] = { t: hoje(), a: a.id, q: q, c: ce }; }); desenha();
+    };
+  }
+
   /* ---------- flashcards: caixas de Leitner ---------- */
   var CAIXAS = [1, 3, 7, 15, 30, 60], NOVAS = 20;
   function liberada(c, r) { return r[c.a.id].h > 0 || r[c.a.id].base > 0 || (c.a.dia && c.a.dia <= hoje()); }
@@ -196,6 +223,23 @@
   function abreSessao(lista, a) { sessao = { fila: lista.slice(), i: 0, vira: false, ac: 0, er: 0, a: a || null }; }
 
   /* ---------- textos ---------- */
+  function tecLink(t) { return "<span class='tec-l'><a class='tec-a' href='" + t[1] + "' target='_blank' rel='noopener'>Abrir no TEC: " + t[0] + " ↗</a> <button class='lk tec-c' type='button' data-url='" + t[1] + "'>copiar endereço</button></span>"; }
+  function cadernos(a) { return (S.TEC_DE[a.id] || [0]).map(function (i) { return a.disc.tec[i]; }); }
+  /* Abre em aba nova; onde o programa bloqueia abas novas (navegador embutido em aplicativo), abre nesta mesma aba. */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href*='tecconcursos.com.br']"), c = e.target.closest && e.target.closest(".tec-c");
+    if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      e.preventDefault(); var w = null;
+      try { w = window.open(a.href, "_blank"); if (w) w.opener = null; } catch (x) { /* a aba já abriu ou foi bloqueada: w diz qual */ }
+      if (!w) location.href = a.href;
+    }
+    if (c) {
+      var u = c.dataset.url, mostra = function () { c.textContent = u; }, ok = function () { c.textContent = "endereço copiado"; };
+      if (navigator.clipboard) navigator.clipboard.writeText(u).then(ok, mostra); else mostra();
+    }
+  });
+  /* da disciplina: todos os cadernos; do assunto: o caderno dele (S.TEC_DE), com o segundo só quando há dúvida */
+  function tec(x) { return (x.disc ? cadernos(x) : x.tec).map(tecLink).join(" "); }
   function link(a, txt) { return "<a href='#assunto/" + a.id + "'>" + (txt || a.nome) + "</a>"; }
   function nomeBloco(b) { return b.tipo === "SIM" ? "Simulado de 40 itens" : b.tipo === "DISC" ? "Discursiva" : b.tipo === "REV" ? "Revisão e reforço dos erros" : b.tipo === "BAT" ? "Bateria mista" : b.disc.nome; }
   function detalhe(b) {
@@ -217,7 +261,44 @@
 
   /* ---------- motivo do erro e comentário ---------- */
   var MOTIVOS = [["conteudo", "Não sabia o conteúdo"], ["confusao", "Confundi conceitos"], ["leitura", "Li mal o item"], ["lei", "Esqueci a lei seca"], ["conta", "Errei a conta"], ["chute", "Chutei"]];
+  var aberto = {}; /* última questão registrada em cada assunto, para manter o comentário na tela */
   function comentario(p) { return "<p><b>" + p[1] + "</b></p><p>" + p[2] + "</p><div class='ex'><b>Exemplo:</b> " + p[3] + "</div>"; }
+  var tecAberto = {};
+  function registro(a) {
+    var c = el("details", "card"), d = load(), id = aberto[a.id], x = id && d.q[id];
+    var hj = Object.keys(d.q).filter(function (k) { return d.q[k].a === a.id && d.q[k].t === hoje(); }), ok = hj.filter(function (k) { return d.q[k].ok; }).length;
+    c.open = !!tecAberto[a.id]; c.ontoggle = function () { tecAberto[a.id] = c.open; };
+    c.innerHTML = "<summary>Opcional: mais questões deste assunto no TEC</summary>" + indica(a, d) + "<p class='sub'>Se resolver alguma lá, marque aqui: ela entra no seu acerto, e o comentário com exemplo aparece em seguida.</p>" +
+      "<div class='row'>" + (a.c ? "<label>Ponto cobrado <select class='num-in' data-i='p'><option value=''>escolher depois</option>" + a.c.pontos.map(function (p) { return "<option value='" + p[0] + "'>" + p[1] + "</option>"; }).join("") + "</select></label>" : "") +
+      "<label>Nº no TEC <input class='num-in lg' data-i='n' inputmode='numeric' placeholder='opcional'></label></div>" +
+      "<div class='row' style='margin-top:10px'><button class='btn sim' data-ok='1'>✔ Acertei</button><button class='btn nao' data-ok='0'>✘ Errei</button><small>Hoje neste assunto: " + ok + " certas de " + hj.length + "</small></div>";
+    c.querySelectorAll("[data-ok]").forEach(function (bt) {
+      bt.onclick = function () {
+        var nid = novoId(), sel = c.querySelector("[data-i=p]"), num = c.querySelector("[data-i=n]").value.replace(/\D/g, "").slice(0, 10);
+        muda(function (dd) { dd.q[nid] = { t: hoje(), a: a.id, ok: +bt.dataset.ok, p: sel ? sel.value : "", n: num, m: "" }; });
+        aberto[a.id] = nid; desenha();
+      };
+    });
+    if (x) {
+      var k = el("div", "coment"), p = ponto(a, x.p);
+      k.innerHTML = "<p><b class='" + (x.ok ? "ok-t'>✔ Certa" : "er-t'>✘ Errada") + " registrada.</b> <button class='lk' data-des='1'>Desfazer</button></p>";
+      if (!x.ok) k.innerHTML += "<p class='sub' style='margin:0'>Por que errou?</p><div class='chips'>" + MOTIVOS.map(function (m) { return "<button class='btn' data-m='" + m[0] + "' aria-pressed='" + (x.m === m[0]) + "'>" + m[1] + "</button>"; }).join("") + "</div>";
+      if (p) k.innerHTML += comentario(p);
+      else if (a.c) k.innerHTML += "<p class='sub' style='margin:0'>Qual ponto a questão cobrou? Toque para ver a explicação e um exemplo.</p><div class='chips'>" + a.c.pontos.map(function (z) { return "<button class='btn' data-p='" + z[0] + "'>" + z[1] + "</button>"; }).join("") + "</div>";
+      else k.innerHTML += "<p class='sub'>O comentário deste assunto ainda não foi escrito.</p>";
+      k.onclick = function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        muda(function (dd) { if (b.dataset.des) delete dd.q[id]; else if (dd.q[id]) { if (b.dataset.m) dd.q[id].m = b.dataset.m; if (b.dataset.p) dd.q[id].p = b.dataset.p; } });
+        desenha();
+      };
+      c.appendChild(k);
+    }
+    var l = el("details", null, "<summary class='small' style='margin-top:12px'>Lançar várias de uma vez</summary><div class='row' style='margin-top:8px'><label>Questões <input class='num-in' type='number' min='1' max='300' data-i='q'></label><label>Certas <input class='num-in' type='number' min='0' max='300' data-i='c'></label><button class='btn'>Lançar</button><span class='er-t' role='alert'></span></div>");
+    ligaLote(l, a);
+    c.appendChild(l); c.appendChild(comoAchar());
+    return c;
+  }
+
   /* ---------- questões da página: autorais e reescritas de provas oficiais ---------- */
   function explicacao(Q, a) {
     var i = Q.id.lastIndexOf("/"), f = Q.fixa ? [Q.dia, Q.fixa] : S.FIXAR && (S.FIXAR[Q.id.slice(0, i)] || [])[Q.id.slice(i + 1) - 1], p = ponto(a, Q.ponto);
@@ -375,6 +456,7 @@
         if (tv.rev.length) root.appendChild(el("h3", null, "Revisão (" + tv.rev.length + ")"));
         tv.rev.forEach(function (Q) { root.appendChild(questao(Q, true)); });
       }
+      if (b.a) root.appendChild(registro(b.a));
       var g = el("div", "row"); g.innerHTML = f ? "<span class='ok-t'>Concluído em " + br(f.t) + "</span><button class='btn'>Desmarcar</button>" : "<button class='btn pri'>Concluir bloco</button>";
       g.querySelector("button").onclick = function () { muda(function (dd) { if (f) delete dd.b2[b.key]; else dd.b2[b.key] = { t: hoje(), a: b.a ? b.a.id : null }; }); if (!f) tela.bloco = null; desenha(!f); };
       if (tela.bloco && prox && tela.bloco !== prox.key) { var v = el("button", "btn", "Ir ao próximo bloco de hoje"); v.onclick = function () { tela.bloco = null; desenha(true); }; g.appendChild(v); }
@@ -411,9 +493,9 @@
     return "<tr><td>" + link(a) + (a.c ? "" : " <small>(teoria a escrever)</small>") + "<br><small>" + FASE[x.fase] + "</small></td><td>" + x.vis + "/" + x.tot + "<div class='barra'><i style='width:" + (x.tot ? 100 * x.vis / x.tot : 0) + "%'></i></div></td><td>" + Math.min(x.h, a.blocos) + "/" + a.blocos + "h<div class='barra'><i style='width:" + 100 * x.est + "%'></i></div></td><td>" + (x.base ? pct(x.ac) + " <small>de " + x.base + "</small>" : "—") + "<div class='barra'><i style='width:" + (x.base ? 100 * x.ac : 0) + "%'></i></div></td></tr>";
   }
   function abaAssuntos(root, d, r) {
-    root.appendChild(el("p", "sub", "Assuntos do mais cobrado para o menos cobrado em cada disciplina, pela contagem de 22/12/2026. Cada um tem teoria, mapa mental, flashcards e questões aqui na página."));
+    root.appendChild(el("p", "sub", "Assuntos do mais cobrado para o menos cobrado em cada disciplina, pela contagem de 22/12/2026. Cada um tem teoria, mapa mental, flashcards e questões aqui na página. Os <a href='https://www.tecconcursos.com.br/questoes/pastas/7101829' target='_blank' rel='noopener'>seus cadernos do TEC</a> ficam como opção para resolver mais."));
     S.DISC.forEach(function (x) {
-      var dt = el("details", "card", "<summary>" + x.nome + " <small>" + x.prova + " · " + x.fila.length + " assuntos</small></summary><div class='rolar'><table class='grid med'><tr><th>Assunto</th><th>Questões feitas</th><th>Estudado</th><th>Acerto</th></tr>" + x.fila.map(function (t) { return linhaAssunto(r[x.id + "." + t[0]]); }).join("") + "</table></div>");
+      var dt = el("details", "card", "<summary>" + x.nome + " <small>" + x.prova + " · " + x.fila.length + " assuntos</small></summary><p class='small'>" + tec(x) + "</p><div class='rolar'><table class='grid med'><tr><th>Assunto</th><th>Questões feitas</th><th>Estudado</th><th>Acerto</th></tr>" + x.fila.map(function (t) { return linhaAssunto(r[x.id + "." + t[0]]); }).join("") + "</table></div>");
       if (tela.disc === x.id) dt.open = true; dt.ontoggle = function () { if (dt.open) tela.disc = x.id; };
       root.appendChild(dt);
     });
@@ -429,7 +511,7 @@
       root.appendChild(el("h3", null, "Flashcards")); var f = el("button", "btn pri", "Treinar os " + a.c.pontos.length + " cartões deste assunto");
       f.onclick = function () { abreSessao(CARTAS.filter(function (c) { return c.a === a; }), a); location.hash = "cartoes"; }; root.appendChild(f);
     }
-    root.appendChild(el("h3", null, "Questões")); questoesDe(a).forEach(function (Q) { root.appendChild(questao(Q)); });
+    root.appendChild(el("h3", null, "Questões")); questoesDe(a).forEach(function (Q) { root.appendChild(questao(Q)); }); root.appendChild(registro(a));
     if (mp) mp.monta();
   }
 
@@ -482,7 +564,7 @@
     if (!er.length) { root.appendChild(el("div", "card", "<p class='sub' style='margin:0'>Nenhum erro registrado.</p>")); return; }
     er.slice(0, 60).forEach(function (e) {
       var a = A[e.x.a], p = ponto(a, e.x.p), m = MOTIVOS.filter(function (z) { return z[0] === e.x.m; })[0];
-      root.appendChild(el("details", "card", "<summary>" + br(e.x.t) + " · " + (p ? p[1] : a.nome) + "</summary><p class='small'>" + a.disc.nome + ": " + link(a) + (m ? " · " + m[1] : "") + (e.x.n ? " · questão " + e.x.n : "") + (e.Q ? " · " + e.Q.fonte : "") + "</p>" + (e.Q ? "<p>" + e.Q.enun + "</p><p>" + e.Q.com + "</p>" : "") + (p && !e.Q ? "<div class='coment'>" + comentario(p) + "</div>" : "")));
+      root.appendChild(el("details", "card", "<summary>" + br(e.x.t) + " · " + (p ? p[1] : a.nome) + "</summary><p class='small'>" + a.disc.nome + ": " + link(a) + (m ? " · " + m[1] : "") + (e.x.n ? " · <a href='https://www.tecconcursos.com.br/questoes/" + e.x.n + "' target='_blank' rel='noopener'>refazer a questão " + e.x.n + " no TEC</a>" : "") + (e.Q ? " · " + e.Q.fonte : "") + "</p>" + (e.Q ? "<p>" + e.Q.enun + "</p><p>" + e.Q.com + "</p>" : "") + (p && !e.Q ? "<div class='coment'>" + comentario(p) + "</div>" : "")));
     });
   }
 
@@ -569,7 +651,7 @@
       "<li><b>Ciclo de estudos</b> é uma sequência fixa de matérias que se repete, com mais tempo para as de maior peso. Exemplo: em uma semana, Legislação Tributária aparece 5 vezes e Português, 1.</li>" +
       "<li><b>5h por dia, todos os dias:</b> são cinco blocos de cerca de 1h, a partir de 28/12. As matérias da P2 ficam com a maior parte, porque ela valeu três vezes a P1 em 2020.</li>" +
       "<li><b>200 questões por dia:</b> 40 por bloco. No domingo, a discursiva não tem questões e o bloco de revisão tem 80. O ritmo é de 1 minuto por item. Contabilidade e Matemática pedem mais tempo: se precisar, tire alguns itens da bateria mista, não a leitura da explicação.</li>" +
-      "<li><b>De onde vêm:</b> todas estão nesta página, com explicação completa: itens de provas do Cebraspe reescritos, com a origem indicada, e itens autorais. São " + S.QUESTOES.length + " no total.</li>" +
+      "<li><b>De onde vêm:</b> todas estão nesta página, com explicação completa: itens de provas do Cebraspe reescritos, com a origem indicada, e itens autorais. São " + S.QUESTOES.length + " no total. O TEC é opcional: cada bloco e cada assunto mostram o caderno, o assunto e o link para resolver mais.</li>" +
       "<li><b>Inéditas e revisão:</b> cada bloco traz primeiro as inéditas do assunto do dia e completa com revisão. A questão errada volta em 2 dias; a certa volta em 7, 21 e 45 dias. Exemplo: errou hoje, ela reaparece depois de amanhã, fechada, para você responder de novo.</li>" +
       "<li><b>Teoria antes, questão depois:</b> cada bloco abre só as partes da teoria daquele dia. Exemplo: RICMS está repartido em cinco dias.</li>" +
       "<li><b>Ordem de cobrança:</b> dentro de cada matéria, vem primeiro o assunto mais cobrado, pela contagem de 22/12/2026. Exemplo: em Direito Administrativo, improbidade vem antes de licitações.</li>" +
