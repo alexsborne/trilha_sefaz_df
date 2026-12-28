@@ -18,6 +18,10 @@
     }
   };
   S.novo = function (id, o) { C[id] = o; };
+  /* S.mapaX: explicação e exemplo de cada conceito do mapa mental, um por linha ("explicação | exemplo"),
+     na ordem em que os conceitos aparecem: o nó, depois os filhos dele. Mudou o mapa do assunto, mude aqui também. */
+  S.MAPAX = {};
+  S.mapaX = function (id, txt) { S.MAPAX[id] = txt.trim().split("\n").map(function (l) { return l.trim().split(" | "); }); };
   /* S.assunto cria o assunto e as questões dele de uma vez (semana 3 em diante) */
   S.assunto = function (prefixo, id, o) {
     var l = {}; l[id] = o.itens; S.itens(prefixo, l);

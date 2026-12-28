@@ -88,6 +88,7 @@ As páginas de `plano30h/` e `plano30h-estrategia/` carregam `assets/nuvem.js` (
 | `conteudo/prova2020a.js`, `conteudo/prova2020b.js` | os 160 itens da prova de Auditor-Fiscal de 2020 (Cebraspe), reescritos, com número do item e gabarito conferido |
 | `conteudo/prova2021ce*.js` | itens das provas da SEFAZ-CE de 2021 (Cebraspe) que servem ao edital do DF, reescritos, com gabarito definitivo conferido |
 | `conteudo/mais1.js`, `mais2.js`, `mais3.js`, `mais4.js`, `mais5.js`, `mais6.js`, `mais7.js`, `mais8.js`, `mais9.js` | itens autorais extras, na ordem da fila |
+| `conteudo/mapa*.js` | explicação e exemplo de cada conceito dos mapas mentais, na ordem do mapa. Mudou o mapa de um assunto, mude aqui também |
 | `conteudo/fixar.js` | comparação do dia a dia e frase para fixar de cada questão |
 | `app.js` | abas, fila, teste antes da teoria, escolha das questões, revisões, flashcards, gráficos e relatório para o Claude |
 | `siglas.js` | glossário das siglas. Sigla nova: acrescente aqui |

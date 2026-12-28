@@ -469,16 +469,19 @@
   /* ---------- mapa mental ---------- */
   var mapas = {}, CORES = ["#2f6fde", "#1f8a4c", "#b7791f", "#a23bb0", "#c2513b", "#0f8a8a", "#6b5bd2", "#8a6d3b"];
   function mapa(a) {
-    var st = mapas[a.id] = mapas[a.id] || { ab: { "0": 1 }, teste: false, vis: {}, z: 1 }, cx = el("div");
+    var st = mapas[a.id] = mapas[a.id] || { ab: { "0": 1 }, teste: false, vis: {}, z: 1, txt: true }, X = (S.MAPAX || {})[a.id], cx = el("div");
     var barra = el("div", "row"), mm = el("div", "mm"), pal = el("div", "pal"); mm.appendChild(pal); mm.tabIndex = 0; mm.setAttribute("aria-label", "Mapa mental de " + a.nome);
     barra.style.margin = "8px 0";
-    barra.innerHTML = "<button class='btn' data-f='t'>Abrir tudo</button><button class='btn' data-f='f'>Fechar</button><button class='btn' data-f='q' aria-pressed='" + st.teste + "'>Modo teste</button><button class='btn' data-f='-' aria-label='Diminuir'>−</button><button class='btn' data-f='+' aria-label='Aumentar'>+</button>";
+    barra.innerHTML = "<button class='btn' data-f='t'>Abrir tudo</button><button class='btn' data-f='f'>Fechar</button><button class='btn' data-f='q' aria-pressed='" + st.teste + "'>Modo teste</button>" + (X ? "<button class='btn' data-f='x' aria-pressed='" + !st.txt + "'>Só as palavras</button>" : "") + "<button class='btn' data-f='-' aria-label='Diminuir'>−</button><button class='btn' data-f='+' aria-label='Aumentar'>+</button>";
     function todos(n, id, f) { f(n, id); (n[1] || []).forEach(function (x, i) { todos(x, id + "." + i, f); }); }
     function monta(foco) {
-      pal.innerHTML = ""; var nos = [], larg = [];
+      /* no celular o mapa vira uma lista em degraus, para a explicação caber na largura */
+      var lista = mm.clientWidth < 640, cheio = !!X && st.txt, vao = cheio ? 32 : 46, rol = window.scrollY, k = 0; mm.style.minHeight = mm.offsetHeight + "px"; mm.classList.toggle("lista", lista);
+      pal.innerHTML = ""; pal.style.cssText = ""; var nos = [], larg = [], ordem = {}; todos(a.c.mapa, "0", function (n, id) { ordem[id] = k++; });
       (function cria(n, id, nv, cor, pai) {
-        var fil = n[1] || [], ab = st.ab[id], oculto = st.teste && nv > 1 && !st.vis[id], e = el("div", "no" + (nv === 0 ? " raiz" : " n" + nv));
-        e.innerHTML = (oculto ? "?" : n[0]) + (fil.length ? "<span class='mais'>" + (ab ? "−" : "+" + fil.length) + "</span>" : "");
+        var fil = n[1] || [], ab = st.ab[id], oculto = st.teste && (nv > 1 || !!X) && !st.vis[id], x = X && st.txt && X[ordem[id]], e = el("div", "no" + (nv === 0 ? " raiz" : " n" + nv));
+        e.innerHTML = "<div class='tit'>" + (oculto && nv > 1 ? "?" : n[0]) + (fil.length ? "<span class='mais'>" + (ab ? "−" : "+" + fil.length) + "</span>" : "") + "</div>" + (oculto ? (nv > 1 ? "" : "<div class='x'>? Explique e dê um exemplo</div>") : x ? "<div class='x'>" + x[0] + "</div><div class='x xe'><b>Exemplo:</b> " + x[1] + "</div>" : "");
+        if (lista) e.style.marginLeft = nv * 12 + "px"; else if (cheio) e.style.width = Math.max(220, Math.min(290, Math.floor((mm.clientWidth - 30 - 2 * vao) / 3))) + "px";
         if (cor) e.style.setProperty("--c", cor);
         if (fil.length || oculto) {
           e.setAttribute("role", "button"); e.tabIndex = 0; if (fil.length) e.setAttribute("aria-expanded", !!ab); if (oculto) e.setAttribute("aria-label", "Mostrar resposta");
@@ -490,26 +493,28 @@
         larg[nv] = Math.max(larg[nv] || 0, e.offsetWidth); o.h = e.offsetHeight; o.w = e.offsetWidth;
         if (ab) fil.forEach(function (x, i) { cria(x, id + "." + i, nv + 1, cor || CORES[i % CORES.length], o); });
       })(a.c.mapa, "0", 0, null, null);
+      if (lista) { pal.style.zoom = st.z; mm.style.minHeight = ""; window.scrollTo(0, rol); nos.forEach(function (o) { if (o.id === foco) o.e.focus({ preventScroll: true }); }); return; }
       var y = 14, alt = 0;
       (function pos(o) {
-        if (!o.f.length) { o.y = y; y += o.h + 10; } else { var y0 = y; o.f.forEach(pos); var u = o.f[o.f.length - 1]; o.y = (o.f[0].y + o.f[0].h / 2 + u.y + u.h / 2) / 2 - o.h / 2; if (o.y < y0) { o.y = y0; } y = Math.max(y, o.y + o.h + 10); }
+        if (!o.f.length) { o.y = y; y += o.h + 10; } else { var y0 = y; o.f.forEach(pos); var u = o.f[o.f.length - 1]; o.y = (o.f[0].y + o.f[0].h / 2 + u.y + u.h / 2) / 2 - o.h / 2; if (cheio || o.y < y0) { o.y = y0; } y = Math.max(y, o.y + o.h + 10); }
         alt = Math.max(alt, o.y + o.h);
       })(nos[0]);
-      var xs = [14]; larg.forEach(function (w, i) { xs[i + 1] = xs[i] + w + 46; });
-      var L = xs[larg.length], H = alt + 14, linhas = "";
+      var xs = [14]; larg.forEach(function (w, i) { xs[i + 1] = xs[i] + w + vao; });
+      var L = xs[larg.length] - vao + 14, H = alt + 14, linhas = "";
       nos.forEach(function (o) {
         o.e.style.left = xs[o.nv] + "px"; o.e.style.top = o.y + "px";
-        if (o.pai) { var x1 = xs[o.nv - 1] + o.pai.w, y1 = o.pai.y + o.pai.h / 2, x2 = xs[o.nv], y2 = o.y + o.h / 2, m = (x1 + x2) / 2; linhas += "<path d='M" + x1 + " " + y1 + "C" + m + " " + y1 + " " + m + " " + y2 + " " + x2 + " " + y2 + "' fill='none' stroke='" + o.cor + "' stroke-width='2' opacity='.65'/>"; }
+        if (o.pai) { var x1 = xs[o.nv - 1] + o.pai.w, y1 = o.pai.y + (cheio ? 17 : o.pai.h / 2), x2 = xs[o.nv], y2 = o.y + (cheio ? 17 : o.h / 2), m = (x1 + x2) / 2; linhas += "<path d='M" + x1 + " " + y1 + "C" + m + " " + y1 + " " + m + " " + y2 + " " + x2 + " " + y2 + "' fill='none' stroke='" + o.cor + "' stroke-width='2' opacity='.65'/>"; }
         if (o.id === foco) o.e.focus({ preventScroll: true });
       });
       pal.insertAdjacentHTML("afterbegin", "<svg width='" + L + "' height='" + H + "' aria-hidden='true'>" + linhas + "</svg>");
-      pal.style.width = L * st.z + "px"; pal.style.height = H * st.z + "px"; pal.style.transform = "scale(" + st.z + ")";
+      pal.style.width = L * st.z + "px"; pal.style.height = H * st.z + "px"; pal.style.transform = "scale(" + st.z + ")"; mm.style.minHeight = ""; window.scrollTo(0, rol);
     }
     barra.onclick = function (e) {
       var b = e.target.closest("button"); if (!b) return; var f = b.dataset.f;
       if (f === "t") todos(a.c.mapa, "0", function (n, id) { if (n[1]) st.ab[id] = 1; });
       if (f === "f") st.ab = { "0": 1 };
       if (f === "q") { st.teste = !st.teste; st.vis = {}; b.setAttribute("aria-pressed", st.teste); if (st.teste) todos(a.c.mapa, "0", function (n, id) { if (n[1]) st.ab[id] = 1; }); }
+      if (f === "x") { st.txt = !st.txt; b.setAttribute("aria-pressed", !st.txt); }
       if (f === "+") st.z = Math.min(1.6, st.z + 0.15); if (f === "-") st.z = Math.max(0.5, st.z - 0.15);
       monta();
     };
@@ -684,7 +689,7 @@
     root.appendChild(el("p", null, "<span class='pill'>" + a.disc.nome + "</span><span class='pill'>" + a.pos + "º mais cobrado na disciplina</span><span class='pill'>" + FASE[x.fase] + (x.base ? " · " + pct(x.ac) + " de acerto" : "") + "</span>"));
     var ag = el("p", null, "<button class='btn'>Estudar agora</button> <small>" + (x.cam ? CAM[x.cam][0] + (d.tst[id] && d.tst[id].n ? ": " + d.tst[id].c + " de " + d.tst[id].n + " no teste" : "") : "Começa pelo teste de 10 questões") + "</small>"); ag.firstChild.onclick = function () { tela.forca = id; tela.bloco = null; if (tamanhoFeito(d) >= tamanho(d).h) muda(function (dd) { dd.cfg.dia = { t: hoje(), h: tamanhoFeito(d) + 1 }; }); location.hash = "hoje"; }; root.appendChild(ag);
     var mp;
-    if (a.c) { root.appendChild(el("h3", null, "Mapa mental")); root.appendChild(el("p", "sub", "Toque em um ramo para abrir ou fechar. No modo teste os itens viram “?”: diga a resposta em voz alta e toque para conferir.")); mp = mapa(a); root.appendChild(mp); }
+    if (a.c) { root.appendChild(el("h3", null, "Mapa mental")); root.appendChild(el("p", "sub", "Toque em um ramo para abrir ou fechar. Cada conceito traz a explicação e um exemplo. No modo teste eles ficam escondidos: explique em voz alta, dê um exemplo e toque para conferir.")); mp = mapa(a); root.appendChild(mp); }
     root.appendChild(el("h3", null, "Teoria")); root.appendChild(teoria(a));
     if (a.c) {
       root.appendChild(el("h3", null, "Flashcards")); var f = el("button", "btn pri", "Treinar os " + a.c.pontos.length + " cartões deste assunto");

@@ -37,6 +37,15 @@ tr.vez td{background:var(--blbg)}
 .mm .no[role=button]{cursor:pointer}
 .mm .no.raiz{font-weight:700;font-size:15px;background:var(--ac);color:#fff;border-color:var(--ac)}
 .mm .no.n1{font-weight:600}
+.mm .no{box-sizing:border-box}
+.mm .no:has(.x){max-width:290px}
+.mm .no .x{font-weight:400;font-size:13px;margin-top:4px}
+.mm .no .xe{border-top:1px dashed var(--bd);padding-top:4px}
+.mm .no.raiz .xe{border-color:rgba(255,255,255,.5)}
+.mm .no .tit{font-weight:600}
+.mm.lista{max-height:none;padding:8px;overflow:visible}
+.mm.lista .no,.mm.lista .no:has(.x){position:static;width:auto;max-width:none;margin:0 0 8px}
+.mm.lista .no .x{font-size:14px}
 .mm .no .mais{color:var(--tx2);font-weight:400;font-size:12px;margin-left:6px;white-space:nowrap}
 .mm .no.raiz .mais{color:#fff}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
