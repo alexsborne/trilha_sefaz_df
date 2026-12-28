@@ -60,10 +60,10 @@
   }
 
   /* ---------- questões ---------- */
-  function cardQuestao(q, textos, onAnswer, numero) {
+  function cardQuestao(q, textos, onAnswer, numero, total) {
     var d = load(), r = d.resp[q.id];
     var el = h("div", { class: "q", id: "q-" + q.id });
-    var html = "<div class='num'>Item " + (numero || q.n) + (q.disc ? " · " + q.disc : "") + "</div>";
+    var html = "<div class='num'>Questão " + (numero || q.n) + (total ? " de " + total : "") + (q.disc ? " · " + q.disc : "") + "</div>";
     if (q.t && textos && textos[q.t]) html += "<details class='txt'><summary>Texto de apoio</summary>" + textos[q.t] + "</details>";
     html += "<div class='enun'>" + q.e + "</div>";
     html += "<div class='ops'><button class='btn' data-r='C'>Certo</button><button class='btn' data-r='E'>Errado</button><button class='btn' data-r='B'>Em branco</button>" +
@@ -95,7 +95,7 @@
     var box = h("div", { class: "placar" });
     root.appendChild(box);
     var atual = function () { desenhaPlacar(box, qs); };
-    qs.forEach(function (q, i) { root.appendChild(cardQuestao(q, textosDe(q), atual, i + 1)); });
+    qs.forEach(function (q, i) { root.appendChild(cardQuestao(q, textosDe(q), atual, i + 1, qs.length)); });
     atual();
     var bar = h("div", { class: "row" });
     var bt = h("button", { class: "btn" }, "Apagar respostas desta lista e refazer");

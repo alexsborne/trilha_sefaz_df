@@ -376,10 +376,10 @@
   function roteiro(b, cam, falta) {
     var n = meta(b);
     if (b.tipo === "DISC") return ["<b>10 min:</b> escolha um tema de Legislação Tributária, Direito Tributário ou Auditoria visto na semana e monte o esqueleto.", "<b>40 min:</b> escreva até 20 linhas à mão, sem consulta.", "<b>10 min:</b> corrija pela lei seca e anote o que faltou. As questões deste bloco passam para a revisão seguinte, que tem 80."];
-    if (b.tipo === "SIM") return ["<b>45 min:</b> os itens abaixo, seguidos e sem consulta. O gabarito só aparece no fim.", "<b>15 min:</b> veja a nota líquida (certas menos erradas) e leia a explicação de cada erro."];
+    if (b.tipo === "SIM") return ["<b>45 min:</b> os itens abaixo, seguidos e sem consulta. A correção e o comentário aparecem assim que você responde.", "<b>15 min:</b> veja a nota líquida (certas menos erradas) e releia o comentário de cada erro."];
     if (b.tipo === "APR") return ["<b>45 min:</b> questões deste assunto, das mais difíceis para as mais fáceis, e as que você errou.", "<b>15 min:</b> abra a teoria só nos pontos que errou."];
     if (!b.a) return ["<b>10 min:</b> <a href='#cartoes'>flashcards</a> do dia.", "<b>" + (n > 40 ? 80 : n) + " min:</b> as questões abaixo, começando pelas erradas e vencidas.", "<b>10 min:</b> releia a explicação das que errou."];
-    if (!cam) return ["<b>" + (b.a.curto ? 8 : 10) + " min:</b> responda ao teste abaixo sem consultar nada. As respostas aparecem quando você terminar.", "O resultado decide o resto do bloco: teoria completa, só questões ou só revisão."];
+    if (!cam) return ["<b>" + (b.a.curto ? 8 : 10) + " min:</b> responda ao teste abaixo sem consultar nada. A correção e o comentário aparecem assim que você responde, e vale a primeira resposta.", "O resultado decide o resto do bloco: teoria completa, só questões ou só revisão."];
     if (cam === "teo") return ["<b>" + (b.a.curto ? 10 : 20) + " min:</b> leia as partes abertas da teoria. Pare em cada exemplo e refaça a conta ou o caso.", "<b>" + (b.a.curto ? 15 : 35) + " min:</b> as questões, lendo a explicação das que errar ou chutar.", "<b>5 min:</b> refaça o <a href='#assunto/" + b.a.id + "'>mapa mental</a> de memória, no modo teste."];
     return ["Faça as questões abaixo e leia a explicação das que errar.", "Abra a teoria apenas no ponto que errou."];
   }
@@ -431,14 +431,13 @@
       (p ? "<details class='regra'><summary>Regra completa deste ponto</summary>" + comentario(p) + "<p>" + link(a, "Abrir a teoria do assunto") + "</p></details>" : "");
   }
   var refazer = {}; /* questões já respondidas em outro dia e reabertas agora */
-  /* A primeira resposta de um bloco fixa a lista dele (congela); troca = muda a resposta ainda oculta, sem contar nova tentativa. */
+  /* A primeira resposta de um bloco fixa a lista dele (congela). */
   var congela = null;
-  function responde(Q, v, troca) {
+  function responde(Q, v) {
     var fixa = congela;
     muda(function (dd) {
       if (fixa) fixa(dd);
       var x = dd.pr[Q.id], h = x ? x.h || [] : [];
-      if (troca) { x.r = v; return; }
       if (v === "-") { if (h.length) dd.pr[Q.id] = { t: h[h.length - 1][0], r: h[h.length - 1][1], h: h.slice(0, -1) }; else delete dd.pr[Q.id]; }
       else { if (x) h = h.concat([[x.t, x.r]]); dd.pr[Q.id] = { t: hoje(), r: v }; if (h.length) dd.pr[Q.id].h = h.slice(-8); }
       var T = dd.tst[Q.a]; if (T && !T.n && T.ids.length) { var rs = T.ids.map(function (i) { return resposta(dd, i, T.t); }); if (rs.every(function (z) { return z; })) { T.n = rs.length; T.c = rs.filter(function (z) { return z.ok; }).length; } }
@@ -449,21 +448,17 @@
     var x = d.pr[qid], z = x && tentativas(x).filter(function (y) { return y.t >= desde; }).pop(), Q = z && S.QUESTOES.filter(function (y) { return y.id === qid; })[0];
     return Q ? { r: z.r, ok: z.r === Q.gab || Q.gab === "X" } : null;
   }
-  /* desde: a questão está em um bloco que começou nesta data, então aparece fechada se a última resposta for anterior. oculta: sem gabarito por enquanto */
-  function questao(Q, desde, oculta) {
+  /* desde: a questão está em um bloco que começou nesta data, então aparece fechada se a última resposta for anterior.
+     num: posição na lista, só para mostrar; o identificador salvo continua sendo Q.id. trava: sem “Refazer”, porque no teste e no simulado vale a primeira resposta */
+  function questao(Q, desde, num, trava) {
     var d = load(), x = d.pr[Q.id], a = A[Q.a], c = el("div", "q"), velha = x && x.t < (desde || hoje()), feita = !!x && !(velha && (desde || refazer[Q.id])), acertou = feita && (Q.gab === "X" || x.r === Q.gab);
-    if (feita && oculta) {
-      c.innerHTML = "<div class='num'>" + link(a) + "</div>" + (Q.texto ? "<div class='txt'>" + Q.texto + "</div>" : "") + "<div class='enun'>" + Q.enun + "</div><div class='ops'>" + [["C", "Certo"], ["E", "Errado"], ["", "Em branco"]].map(function (o) { return "<button class='btn' data-r='" + o[0] + "' aria-pressed='" + (x.r === o[0]) + "'>" + o[1] + "</button>"; }).join("") + "<small>Registrada. O gabarito aparece no fim.</small></div>";
-      c.querySelectorAll("[data-r]").forEach(function (b) { b.onclick = function () { responde(Q, b.dataset.r, true); desenha(); }; });
-      return c;
-    }
     if (feita) c.className = "q " + (x.r === "" ? "bl" : acertou ? "ok" : "er");
     var ops = Q.ops ? Q.ops.map(function (o, i) { return ["ABCDE"[i], "ABCDE"[i] + ") " + o]; }) : [["C", "Certo"], ["E", "Errado"]];
     var nome = { C: Q.ops ? "C" : "Certo", E: Q.ops ? "E" : "Errado", X: "anulada" }, gab = nome[Q.gab] || Q.gab;
     var antes = x && !feita ? "<span class='pill'>Revisão · em " + br(x.t) + " você " + (x.r === "" ? "deixou em branco" : x.r === Q.gab ? "acertou" : "errou") + "</span>" : "";
-    c.innerHTML = "<div class='num'>" + antes + (Q.reescrita ? "Reescrita de: " : "") + Q.fonte + " · " + link(a) + " · <span title='Dificuldade dentro do assunto, estimada por regra automática'>nível " + Q.nivel + " de 3</span></div>" + (Q.texto ? "<div class='txt'>" + Q.texto + "</div>" : "") + "<div class='enun'>" + Q.enun + "</div>" +
+    c.innerHTML = (num ? "<div class='nq'>Questão " + num + "</div>" : "") + "<div class='num'>" + antes + (Q.reescrita ? "Reescrita de: " : "") + Q.fonte + " · " + link(a) + " · <span title='Dificuldade dentro do assunto, estimada por regra automática'>nível " + Q.nivel + " de 3</span></div>" + (Q.texto ? "<div class='txt'>" + Q.texto + "</div>" : "") + "<div class='enun'>" + Q.enun + "</div>" +
       (feita ? "<div class='com'><span class='res'>" + (x.r === "" ? "Em branco." : acertou ? "✔ Certa." : "✘ Errada.") + "</span> Gabarito" + (Q.autoral ? "" : Q.reescrita ? " da reescrita" : " oficial") + ": <b>" + gab + "</b>." + explicacao(Q, a) +
-        (acertou ? "" : "<p class='sub' style='margin:8px 0 0'>Por que errou?</p><div class='chips'>" + MOTIVOS.map(function (m) { return "<button class='btn' data-m='" + m[0] + "' aria-pressed='" + (x.m === m[0]) + "'>" + m[1] + "</button>"; }).join("") + "</div>") + "<button class='btn' data-r='-'>Refazer</button></div>"
+        (acertou ? "" : "<p class='sub' style='margin:8px 0 0'>Por que errou?</p><div class='chips'>" + MOTIVOS.map(function (m) { return "<button class='btn' data-m='" + m[0] + "' aria-pressed='" + (x.m === m[0]) + "'>" + m[1] + "</button>"; }).join("") + "</div>") + (trava ? "" : "<button class='btn' data-r='-'>Refazer</button>") + "</div>"
         : "<div class='ops'" + (Q.ops ? " style='flex-direction:column;align-items:stretch'" : "") + ">" + ops.map(function (o) { return "<button class='btn' style='text-align:left' data-r='" + o[0] + "'>" + o[1] + "</button>"; }).join("") + "<button class='btn' data-r=''>Em branco</button></div>");
     c.querySelectorAll("[data-r]").forEach(function (b) { b.onclick = function () { var v = b.dataset.r; if (v === "-" && velha) refazer[Q.id] = 1; else { if (v !== "-") delete refazer[Q.id]; responde(Q, v); } desenha(); }; });
     c.querySelectorAll("[data-m]").forEach(function (b) { b.onclick = function () { muda(function (dd) { if (dd.pr[Q.id]) dd.pr[Q.id].m = b.dataset.m; }); desenha(); }; });
@@ -523,7 +518,7 @@
   }
 
   /* ---------- pedaços comuns ---------- */
-  var tela = { bloco: null, forca: null, filtro: "novas", disc: "" }, relogio = { fim: 0, iv: null };
+  var tela = { bloco: null, forca: null, filtro: "novas", disc: "", visto: {} }, relogio = { fim: 0, iv: null };
   function restante() { if (!relogio.iv) return "60:00"; var s = Math.max(0, Math.round((relogio.fim - Date.now()) / 1000)); return pad(Math.floor(s / 60)) + ":" + pad(s % 60); }
   function timer() {
     var t = el("div", "row", "<span class='timer'>" + restante() + "</span><button class='btn'>" + (relogio.iv ? "Zerar" : "Iniciar 60 min") + "</button>");
@@ -571,7 +566,9 @@
     c.querySelectorAll("[data-h]").forEach(function (b) { b.onchange = function () { var n = Math.round(+b.value); if (n >= 1 && n <= 10) muda(function (dd) { dd.cfg["h" + b.dataset.h] = n; }); desenha(); }; });
     return c;
   }
-  function grupo(root, titulo, l, desde, oculta) { if (!l.length) return; root.appendChild(el("h3", null, titulo + " (" + l.length + ")")); l.forEach(function (q) { root.appendChild(questao(q.Q, desde, oculta)); }); }
+  function de(i, n) { return (i + 1) + " de " + n; }
+  /* n = {i, tot}: a numeração segue de um grupo para o outro dentro do bloco */
+  function grupo(root, titulo, l, desde, n, trava) { if (!l.length) return; root.appendChild(el("h3", null, titulo + " (" + l.length + ")")); l.forEach(function (q) { root.appendChild(questao(q.Q, desde, de(n.i++, n.tot), trava)); }); }
   function abaHoje(root, d, r) {
     var P = planoDe(1, d, tela.forca)[0], lista = P.lista, fd = feitasNoDia(d, hoje()), M = metaDia(d), cart = cartasDoDia(d, r), revs = revisoes(d, r), venc = revs.filter(function (x) { return x.em <= hoje(); });
     var pend = lista.filter(function (b) { return !b.feito; }), acha = function (f) { return pend.filter(f)[0]; }, b = acha(function (x) { return x.key === tela.bloco; }) || acha(function (x) { return tela.forca && x.a && x.a.id === tela.forca; }) || pend[0];
@@ -601,7 +598,7 @@
       var ini = T ? T.t : hoje(), ja = x.tst.filter(function (q) { return resposta(d, q.Q.id, ini); }).length;
       root.appendChild(el("h3", null, "Teste antes da teoria: " + ja + " de " + x.tst.length));
       root.appendChild(el("p", "sub", "85% ou mais: o assunto vai para revisão. De 70% a 84%: só questões. Abaixo de 70%: teoria completa." + (x.tst.length < 10 ? " Este assunto tem " + x.tst.length + " questões no teste, porque ainda não há 10 disponíveis." : "")));
-      x.tst.forEach(function (q) { root.appendChild(questao(q.Q, ini, true)); });
+      x.tst.forEach(function (q, i) { root.appendChild(questao(q.Q, ini, de(i, x.tst.length), true)); });
       var pu = el("p", null, "<button class='lk'>Não conheço o assunto: pular o teste e ir para a teoria</button>"); pu.firstChild.onclick = function () { muda(function (dd) { dd.tst[a.id] = { t: hoje(), ids: [], pula: 1, b: b.key }; }); desenha(true); }; root.appendChild(pu);
       return;
     }
@@ -610,8 +607,11 @@
       Object.keys(L.adi).forEach(function (id) { if (!dd.tst[id]) dd.tst[id] = { t: hoje(), ids: L.adi[id] }; });
     };
     if (T && T.n && T.b === b.key) {
-      var rc = el("div", "card aviso", "<b>Teste: " + T.c + " de " + T.n + " (" + pct(T.c / T.n) + "). " + CAM[cam][0] + ".</b><p style='margin:6px 0'>" + CAM[cam][1] + "</p>"), dq = el("details", null, "<summary>Ver as questões do teste com as explicações</summary>");
-      T.ids.forEach(function (i) { var Q = S.QUESTOES.filter(function (y) { return y.id === i; })[0]; if (Q) dq.appendChild(questao(Q)); }); dq.open = T.c < T.n; rc.appendChild(dq); root.appendChild(rc);
+      var rc = el("div", "card aviso", "<b>Teste: " + T.c + " de " + T.n + " (" + pct(T.c / T.n) + "). " + CAM[cam][0] + ".</b><p style='margin:6px 0'>" + CAM[cam][1] + "</p>"), dq = el("details", null, "<summary>As " + T.n + " questões do teste, com a correção e o comentário</summary>"), seg = el("p", null, "<button class='btn pri'>Continuar o bloco</button>");
+      T.ids.forEach(function (i, n) { var Q = S.QUESTOES.filter(function (y) { return y.id === i; })[0]; if (Q) dq.appendChild(questao(Q, null, de(n, T.n), true)); });
+      dq.open = !tela.visto[a.id]; dq.ontoggle = function () { tela.visto[a.id] = !dq.open; };
+      seg.firstChild.onclick = function () { dq.open = false; tela.visto[a.id] = true; rc.scrollIntoView(); };
+      rc.appendChild(dq); dq.appendChild(seg); root.appendChild(rc);
     }
     if (a) {
       var teo = teoria(a, b.tipo === "EST" ? Math.min(b.k, a.blocos) : 0), mapaL = "<p><a href='#assunto/" + a.id + "'>Mapa mental e flashcards deste assunto</a></p>";
@@ -620,20 +620,20 @@
       var fa = feitasNoDia(d, hoje(), a.id);
       if (fa.q >= 20 && fa.c / fa.q < 0.7) root.appendChild(el("div", "card aviso", "<b>Pare e volte à teoria.</b> Você acertou " + pct(fa.c / fa.q) + " das " + fa.q + " questões de hoje neste assunto. Releia o ponto de cada erro antes de continuar."));
     }
-    var todas = x.nov.concat(x.rev), rs = todas.map(function (q) { return resposta(d, q.Q.id, desde); }), feitas = rs.filter(Boolean).length, s = soma([x]);
+    var todas = x.nov.concat(x.rev), rs = todas.map(function (q) { return resposta(d, q.Q.id, desde); }), feitas = rs.filter(Boolean).length, s = soma([x]), num = { i: 0, tot: todas.length + x.adi.reduce(function (n, z) { return n + z.qs.length; }, 0) };
     if (b.tipo !== "DISC") {
       var qb = el("div", "card"); qb.innerHTML = "<h3 style='margin-top:0'>As " + s.tot + " questões deste bloco</h3><p>" + conta(s) + "</p>" + detalhaQuestoes(x) + (s.tot < (T && T.b === b.key ? x.meta - (T.n || 0) : x.meta) ? "<p class='sub'>Ainda não há mais questões dos assuntos que você já viu. Use o tempo que sobrar nos <a href='#cartoes'>flashcards</a>.</p>" : ""); root.appendChild(qb);
     }
     if (b.tipo === "SIM") {
-      var fim = todas.length && feitas === todas.length || tela.corrige === b.key, ok = rs.filter(function (z) { return z && z.ok; }).length, er = rs.filter(function (z) { return z && !z.ok && z.r; }).length;
+      var fim = todas.length && feitas === todas.length || tela.nota === b.key, ok = rs.filter(function (z) { return z && z.ok; }).length, er = rs.filter(function (z) { return z && !z.ok && z.r; }).length;
       if (fim) root.appendChild(el("div", "card aviso", "<b>Nota líquida: " + (ok - er) + " de " + todas.length + "</b><p style='margin:6px 0'>" + ok + " certas, " + er + " erradas e " + (todas.length - ok - er) + " em branco. Na prova do Cebraspe, cada erro anula um acerto.</p>"));
-      grupo(root, "Itens do simulado", todas, desde, !fim);
-      if (!fim) { var cg = el("button", "btn", "Corrigir agora"); cg.onclick = function () { tela.corrige = b.key; desenha(true); }; root.appendChild(cg); }
+      grupo(root, "Itens do simulado", todas, desde, num, true);
+      if (!fim) { var cg = el("button", "btn", "Ver a nota agora"); cg.onclick = function () { tela.nota = b.key; desenha(true); }; root.appendChild(cg); }
     } else {
-      grupo(root, "Inéditas", x.nov, desde);
-      grupo(root, "Revisão", x.rev, desde);
+      grupo(root, "Inéditas", x.nov, desde, num);
+      grupo(root, "Revisão", x.rev, desde, num);
       x.adi.forEach(function (z) {
-        var t = d.tst[z.a.id]; grupo(root, "Teste adiantado: " + z.a.nome, z.qs, desde, !(t && t.n));
+        var t = d.tst[z.a.id]; grupo(root, "Teste adiantado: " + z.a.nome, z.qs, desde, num, true);
         if (t && t.n) root.appendChild(el("div", "card aviso", "<b>" + z.a.nome + ": " + t.c + " de " + t.n + ". " + CAM[faixa(t.c / t.n)][0] + ".</b> <small>É o que vai valer quando o assunto chegar na fila.</small>"));
       });
     }
@@ -690,7 +690,7 @@
       root.appendChild(el("h3", null, "Flashcards")); var f = el("button", "btn pri", "Treinar os " + a.c.pontos.length + " cartões deste assunto");
       f.onclick = function () { abreSessao(CARTAS.filter(function (c) { return c.a === a; }), a); location.hash = "cartoes"; }; root.appendChild(f);
     }
-    root.appendChild(el("h3", null, "Questões")); questoesDe(a).forEach(function (Q) { root.appendChild(questao(Q)); }); root.appendChild(registro(a));
+    root.appendChild(el("h3", null, "Questões")); questoesDe(a).forEach(function (Q, i, l) { root.appendChild(questao(Q, null, de(i, l.length))); }); root.appendChild(registro(a));
     if (mp) mp.monta();
   }
 
@@ -741,9 +741,9 @@
     }).join("") + "</table>") : el("div", "card", "<p class='sub' style='margin:0'>Responda às questões dos blocos e a proposta aparece aqui.</p>"));
     h2(root, "Caderno de erros");
     if (!er.length) { root.appendChild(el("div", "card", "<p class='sub' style='margin:0'>Nenhum erro registrado.</p>")); return; }
-    er.slice(0, 60).forEach(function (e) {
+    er.slice(0, 60).forEach(function (e, i) {
       var a = A[e.x.a], p = ponto(a, e.x.p), m = MOTIVOS.filter(function (z) { return z[0] === e.x.m; })[0];
-      root.appendChild(el("details", "card", "<summary>" + br(e.x.t) + " · " + (p ? p[1] : a.nome) + "</summary><p class='small'>" + a.disc.nome + ": " + link(a) + (m ? " · " + m[1] : "") + (e.x.n ? " · <a href='https://www.tecconcursos.com.br/questoes/" + e.x.n + "' target='_blank' rel='noopener'>refazer a questão " + e.x.n + " no TEC</a>" : "") + (e.Q ? " · " + e.Q.fonte : "") + "</p>" + (e.Q ? "<p>" + e.Q.enun + "</p><p>" + e.Q.com + "</p>" : "") + (p && !e.Q ? "<div class='coment'>" + comentario(p) + "</div>" : "")));
+      root.appendChild(el("details", "card", "<summary>" + de(i, er.length) + " · " + br(e.x.t) + " · " + (p ? p[1] : a.nome) + "</summary><p class='small'>" + a.disc.nome + ": " + link(a) + (m ? " · " + m[1] : "") + (e.x.n ? " · <a href='https://www.tecconcursos.com.br/questoes/" + e.x.n + "' target='_blank' rel='noopener'>refazer a questão " + e.x.n + " no TEC</a>" : "") + (e.Q ? " · " + e.Q.fonte : "") + "</p>" + (e.Q ? "<p>" + e.Q.enun + "</p><p>Gabarito: <b>" + ({ C: e.Q.ops ? "C" : "Certo", E: e.Q.ops ? "E" : "Errado" }[e.Q.gab] || e.Q.gab) + "</b>.</p>" + explicacao(e.Q, a) : "") + (p && !e.Q ? "<div class='coment'>" + comentario(p) + "</div>" : "")));
     });
   }
 
@@ -751,8 +751,8 @@
     var f = el("div", "row", [["novas", "Não resolvidas"], ["erradas", "Erradas"], ["prova", "De prova oficial"], ["todas", "Todas"]].map(function (x) { return "<button class='btn' data-f='" + x[0] + "' aria-pressed='" + (tela.filtro === x[0]) + "'>" + x[1] + "</button>"; }).join("") +
       "<select class='num-in' style='width:auto;max-width:100%' aria-label='Disciplina'><option value=''>Todas as disciplinas</option>" + S.DISC.map(function (x) { return "<option value='" + x.id + "'" + (tela.qdisc === x.id ? " selected" : "") + ">" + x.nome + "</option>"; }).join("") + "</select>");
     f.onclick = function (e) { var b = e.target.closest("button"); if (b) { tela.filtro = b.dataset.f; tela.qmax = 40; desenha(); } }; f.querySelector("select").onchange = function () { tela.qdisc = this.value; tela.qmax = 40; desenha(); }; root.appendChild(f);
-    var l = S.QUESTOES.filter(function (Q) { var x = d.pr[Q.id]; if (tela.qdisc && A[Q.a].disc.id !== tela.qdisc) return false; return tela.filtro === "todas" || (tela.filtro === "prova" ? !Q.autoral : tela.filtro === "novas" ? !x || x.t === hoje() : x && x.r !== Q.gab && Q.gab !== "X"); }), max = tela.qmax || 40;
-    root.appendChild(el("p", "sub", l.length + " questões. Cada uma mostra a origem: item autoral ou reescrita de prova, com banca, órgão, cargo, ano e item.")); l.slice(0, max).forEach(function (Q) { root.appendChild(questao(Q)); });
+    var l = S.QUESTOES.filter(function (Q) { var x = d.pr[Q.id]; if (tela.qdisc && A[Q.a].disc.id !== tela.qdisc) return false; return tela.filtro === "todas" || (tela.filtro === "prova" ? !Q.autoral : tela.filtro === "novas" ? !x || x.t === hoje() : x && Q.gab !== "X" && (x.r !== Q.gab || x.t === hoje() && tentativas(x).some(function (z) { return z.r !== Q.gab; }))); }), max = tela.qmax || 40;
+    root.appendChild(el("p", "sub", l.length + " questões. Cada uma mostra a origem: item autoral ou reescrita de prova, com banca, órgão, cargo, ano e item.")); l.slice(0, max).forEach(function (Q, i) { root.appendChild(questao(Q, null, de(i, l.length))); });
     if (l.length > max) { var v = el("button", "btn", "Mostrar mais 40"); v.onclick = function () { tela.qmax = max + 40; desenha(); }; root.appendChild(v); }
   }
 
