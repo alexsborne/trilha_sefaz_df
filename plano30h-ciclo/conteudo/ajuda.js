@@ -34,4 +34,11 @@
       });
     });
   };
+  /* S.prova cadastra itens de prova oficial reescritos com palavras próprias:
+     [item, assunto, ponto, gabarito da reescrita, enunciado, passo a passo, exemplo, onde a banca engana, no dia a dia, para fixar, texto de apoio] */
+  S.prova = function (prefixo, fonte, lista) {
+    lista.forEach(function (q) {
+      S.QUESTOES.push({ id: prefixo + "/" + q[0], a: q[1], ponto: q[2], reescrita: true, fonte: fonte + " · item " + q[0], gab: q[3], enun: q[4], com: q[5], ex: q[6], erro: q[7], dia: q[8], fixa: q[9], texto: q[10] || "" });
+    });
+  };
 })();

@@ -569,10 +569,12 @@
   }
 
   function abaQuestoes(root, d) {
-    var f = el("div", "row", [["novas", "Não resolvidas"], ["erradas", "Erradas"], ["todas", "Todas"]].map(function (x) { return "<button class='btn' data-f='" + x[0] + "' aria-pressed='" + (tela.filtro === x[0]) + "'>" + x[1] + "</button>"; }).join(""));
-    f.onclick = function (e) { var b = e.target.closest("button"); if (b) { tela.filtro = b.dataset.f; desenha(); } }; root.appendChild(f);
-    var l = S.QUESTOES.filter(function (Q) { var x = d.pr[Q.id]; return tela.filtro === "todas" || (tela.filtro === "novas" ? !x || x.t === hoje() : x && x.r !== Q.gab && Q.gab !== "X"); });
-    root.appendChild(el("p", "sub", l.length + " questões. Cada uma mostra a origem: item autoral ou reescrita de prova, com banca, órgão, cargo, ano e item.")); l.slice(0, 40).forEach(function (Q) { root.appendChild(questao(Q)); });
+    var f = el("div", "row", [["novas", "Não resolvidas"], ["erradas", "Erradas"], ["prova", "De prova oficial"], ["todas", "Todas"]].map(function (x) { return "<button class='btn' data-f='" + x[0] + "' aria-pressed='" + (tela.filtro === x[0]) + "'>" + x[1] + "</button>"; }).join("") +
+      "<select class='num-in' style='width:auto;max-width:100%' aria-label='Disciplina'><option value=''>Todas as disciplinas</option>" + S.DISC.map(function (x) { return "<option value='" + x.id + "'" + (tela.qdisc === x.id ? " selected" : "") + ">" + x.nome + "</option>"; }).join("") + "</select>");
+    f.onclick = function (e) { var b = e.target.closest("button"); if (b) { tela.filtro = b.dataset.f; tela.qmax = 40; desenha(); } }; f.querySelector("select").onchange = function () { tela.qdisc = this.value; tela.qmax = 40; desenha(); }; root.appendChild(f);
+    var l = S.QUESTOES.filter(function (Q) { var x = d.pr[Q.id]; if (tela.qdisc && A[Q.a].disc.id !== tela.qdisc) return false; return tela.filtro === "todas" || (tela.filtro === "prova" ? !Q.autoral : tela.filtro === "novas" ? !x || x.t === hoje() : x && x.r !== Q.gab && Q.gab !== "X"); }), max = tela.qmax || 40;
+    root.appendChild(el("p", "sub", l.length + " questões. Cada uma mostra a origem: item autoral ou reescrita de prova, com banca, órgão, cargo, ano e item.")); l.slice(0, max).forEach(function (Q) { root.appendChild(questao(Q)); });
+    if (l.length > max) { var v = el("button", "btn", "Mostrar mais 40"); v.onclick = function () { tela.qmax = max + 40; desenha(); }; root.appendChild(v); }
   }
 
   function resumoDisc(r) {

@@ -84,7 +84,8 @@ As páginas de `plano30h/` e `plano30h-estrategia/` carregam `assets/nuvem.js` (
 | `dados.js` | disciplinas, pesos da prova de 2020, assuntos do mais ao menos cobrado, grade da semana (`S.SEMANA`) e data de início (`S.INICIO`) |
 | `conteudo/s1-p2.js`, `conteudo/s1-p1.js` | teoria, mapa mental e pontos (flashcards e comentários) dos assuntos da semana 1. Não mude o id de um ponto publicado |
 | `conteudo/ajuda.js` | funções que os demais arquivos de conteúdo usam. Carregar antes deles |
-| `conteudo/s1-mais.js`, `conteudo/s2-*.js` e seguintes | partes novas da semana 1 e teoria, mapa, pontos e questões das outras semanas (até `s15c.js`: os 204 assuntos, com 1.474 questões) |
+| `conteudo/s1-mais.js`, `conteudo/s2-*.js` e seguintes | partes novas da semana 1 e teoria, mapa, pontos e questões das outras semanas (até `s15c.js`: os 204 assuntos) |
+| `conteudo/prova2020a.js`, `conteudo/prova2020b.js` | os 160 itens da prova de Auditor-Fiscal de 2020 (Cebraspe), reescritos, com número do item e gabarito conferido |
 | `conteudo/fixar.js` | comparação do dia a dia e frase para fixar de cada questão |
 | `app.js` | abas, escolha das questões do dia, revisões, flashcards, gráficos e relatório para o Claude |
 | `siglas.js` | glossário das siglas. Sigla nova: acrescente aqui |
