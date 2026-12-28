@@ -496,7 +496,7 @@ Nem entre verbo e complemento. | Errado: “Comprei, um livro.”
 Quando se usa. | Três casos comuns.
 Termo longo que saiu do fim da frase. | “Ontem à noite, choveu.”
 Chamado e explicação. | “Ana, venha”; “Brasília, a capital, cresceu”.
-Marca verbo que foi cortado. | “Eu leio; ela, escreve cartas” não; “ela, cartas” sim.
+Marca o lugar do verbo que não foi repetido. | “Eu leio livros; ela, jornais.”
 Oração com “que” que fala de um nome. | A vírgula muda tudo.
 Explica o grupo inteiro. | “Os alunos, que estudaram, passaram.”
 Restringe a parte dele. | “Os alunos que estudaram passaram.”
