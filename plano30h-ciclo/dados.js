@@ -1,13 +1,11 @@
 /* Ciclo 30h · SEFAZ-DF: disciplinas, itens da prova de 2020 e fila de assuntos.
-   n = questões do assunto nos cadernos da pasta "Auditor Fiscal da Receita do Distrito Federal (SEFAZ DF)/2020" do TEC (lidos em 22/12/2026).
+   n = quantas questões do assunto havia nos cadernos do TEC em 22/12/2026: serve só para ordenar os assuntos do mais ao menos cobrado.
    Só contagens: nada de enunciado, comentário ou desempenho pessoal neste arquivo (o site é público).
    Assunto: [id, nome, n, blocos de 1h, dica opcional, página do site opcional] */
 (function () {
   var S = (window.SEFAZ = window.SEFAZ || {});
-  var T = function (n) { return "https://www.tecconcursos.com.br/questoes/cadernos/971194" + n; };
-  /* tec: [nome completo do caderno, endereço, 1 = nome conferido em captura de tela de 27/12/2026 ou 0 = nome provável, no mesmo padrão] */
   S.DISC = [
-    { id: "LT", nome: "Legislação Tributária", itens: 25, prova: "P2", tec: [["Legislação Tributária do DF e Decretos Distritais para Auditor - Sefaz DF - 2020", T(48), 1], ["Legislação Tributária Federal para Auditor - Sefaz DF - 2020", T(49), 0]], fila: [
+    { id: "LT", nome: "Legislação Tributária", itens: 25, prova: "P2", fila: [
       ["ricms", "RICMS-DF (Decreto 18.955/1997)", 145, 5, "Leia a LC 87/1996 (Lei Kandir) como base antes do decreto."],
       ["riss", "RISS-DF (Decreto 25.508/2005)", 89, 3],
       ["lc116", "ISS: LC 116/2003", 62, 2],
@@ -27,7 +25,7 @@
       ["kandir", "ICMS: LC 87/1996 (Lei Kandir)", 16, 2],
       ["reforma", "Reforma Tributária (EC 132/2023): IBS, CBS e Imposto Seletivo", 0, 3, "Não aparece nos cadernos, montados sobre o edital de 2020. Entrou por ser mudança recente e provável no novo edital.", "../plano30h/s01/ter-ltc-reforma.html"]
     ] },
-    { id: "AUD", nome: "Auditoria Fiscal (ICMS e ISS)", itens: 20, prova: "P2", tec: [["Auditoria do ICMS e do ISS para Auditor - Sefaz DF - 2020", T(33), 1], ["Auditoria Fiscal para Auditor - Sefaz DF - 2020", T(34), 1]], fila: [
+    { id: "AUD", nome: "Auditoria Fiscal (ICMS e ISS)", itens: 20, prova: "P2", fila: [
       ["normas", "Normas profissionais do auditor independente (NBC TA e PA)", 228, 4, "", "../auditoria/T7_trilha00_auditoria_aula00.html"],
       ["testes", "Testes e procedimentos de auditoria", 210, 4],
       ["interna", "Auditoria interna (NBC TI 01 e PI 01)", 139, 3, "", "../auditoria/T38_trilha03_auditoria_aula01.html"],
@@ -40,7 +38,7 @@
       ["efd", "Escrituração fiscal: Ajustes SINIEF, NF-e, ECF e EFD no DF", 20, 2],
       ["gov", "Auditoria governamental", 16, 1]
     ] },
-    { id: "CG", nome: "Contabilidade Geral", itens: 9, prova: "P2", tec: [["Contabilidade Geral para Auditor - Sefaz DF - 2020", T(37), 1]], fila: [
+    { id: "CG", nome: "Contabilidade Geral", itens: 9, prova: "P2", fila: [
       ["bp", "Balanço Patrimonial", 142, 4, "Travou nos lançamentos? Reveja antes a página de patrimônio.", "../contabilidade%20geral/T23_trilha02_contabilidade_geral_aula01.html"],
       ["dre", "DRE e destinação do resultado", 124, 3],
       ["escr", "Escrituração, livros e partidas dobradas", 113, 3, "", "../contabilidade%20geral/T44_trilha04_contabilidade_geral_aula02.html"],
@@ -54,7 +52,7 @@
       ["dmpl", "DMPL e DLPA", 45, 1],
       ["regime", "Regimes de competência e de caixa", 28, 1]
     ] },
-    { id: "DT", nome: "Direito Tributário", itens: 15, prova: "P2", tec: [["Direito Tributário para Auditor - Sefaz DF - 2020", T(45), 0]], fila: [
+    { id: "DT", nome: "Direito Tributário", itens: 15, prova: "P2", fila: [
       ["princ", "Princípios tributários (limitações ao poder de tributar)", 110, 3, "", "../direito%20tribut%C3%A1rio/T33_trilha03_direito_tributario_aula01.html"],
       ["obrig", "Obrigação tributária: fato gerador, sujeitos, solidariedade e domicílio", 94, 2],
       ["ext", "Extinção do crédito tributário", 77, 2],
@@ -74,7 +72,7 @@
       ["susp", "Suspensão da exigibilidade", 24, 1],
       ["excl", "Exclusão do crédito: isenção e anistia", 20, 1]
     ] },
-    { id: "CC", nome: "Contabilidade de Custos", itens: 6, prova: "P2", tec: [["Contabilidade de Custos para Auditor - Sefaz DF - 2020", T(36), 1]], fila: [
+    { id: "CC", nome: "Contabilidade de Custos", itens: 6, prova: "P2", fila: [
       ["class", "Gastos, custos, despesas e perdas; classificação dos custos", 235, 1],
       ["abs", "Custeio por absorção", 210, 2],
       ["cvl", "Ponto de equilíbrio e relação custo/volume/lucro", 197, 2],
@@ -86,7 +84,7 @@
       ["alav", "Alavancagem operacional e markup", 36, 1],
       ["compara", "Comparação entre sistemas de custeio", 31, 1]
     ] },
-    { id: "DF", nome: "Direito Financeiro", itens: 5, prova: "P2", tec: [["Direito Financeiro para Auditor - Sefaz DF - 2020", T(43), 0]], fila: [
+    { id: "DF", nome: "Direito Financeiro", itens: 5, prova: "P2", fila: [
       ["ppa", "PPA, LDO e LOA na Constituição", 152, 2, "", "../afo/T9_trilha00_afo_aula00.html"],
       ["divida", "Dívida pública e endividamento (LRF, arts. 29 a 42)", 91, 1],
       ["princ", "Princípios orçamentários", 89, 1, "", "../afo/T40_trilha03_afo_aula01.html"],
@@ -100,7 +98,7 @@
       ["lrfdesp", "LRF: despesa pública e pessoal (arts. 15 a 24)", 43, 1],
       ["intro", "Normas gerais e funções de governo", 30, 1]
     ] },
-    { id: "PT", nome: "Português", itens: 10, prova: "P1", tec: [["Português para Auditor - Sefaz DF - 2020", T(50), 0]], fila: [
+    { id: "PT", nome: "Português", itens: 10, prova: "P1", fila: [
       ["interp", "Interpretação de textos", 385, 3],
       ["reesc", "Reescrita de frases", 136, 2],
       ["coes", "Coesão e coerência", 85, 1],
@@ -113,7 +111,7 @@
       ["coloc", "Colocação pronominal", 17, 1],
       ["orto", "Ortografia", 11, 1, "", "../portugu%C3%AAs/T1_trilha00_portugues_aula00.html"]
     ] },
-    { id: "ECO", nome: "Economia e Finanças Públicas", itens: 10, prova: "P1", tec: [["Economia para Auditor - Sefaz DF - 2020", T(46), 0], ["Finanças Públicas para Auditor - Sefaz DF - 2020", T(47), 0]], fila: [
+    { id: "ECO", nome: "Economia e Finanças Públicas", itens: 10, prova: "P1", fila: [
       ["merc", "Estruturas de mercado", 90, 1],
       ["pol", "Políticas fiscal, monetária e cambial", 78, 1],
       ["prod", "Teoria da produção", 64, 1],
@@ -129,7 +127,7 @@
       ["cambio", "Regimes cambiais", 26, 1],
       ["custos", "Custos de produção", 23, 1]
     ] },
-    { id: "MAT", nome: "Mat. Financeira, Estatística e Raciocínio Lógico", itens: 10, prova: "P1", tec: [["Matemática Financeira, Estatística e Raciocínio Lógico para Auditor - Sefaz DF - 2020", T(51), 0]], fila: [
+    { id: "MAT", nome: "Mat. Financeira, Estatística e Raciocínio Lógico", itens: 10, prova: "P1", fila: [
       ["tab", "Proposições, conectivos e tabela-verdade", 76, 1, "", "../racioc%C3%ADnio%20l%C3%B3gico/T14_trilha01_raciocinio_logico_aula00.html"],
       ["arg", "Lógica de argumentação", 73, 1],
       ["equiv", "Equivalências e negações", 67, 1],
@@ -145,7 +143,7 @@
       ["amos", "Amostragem", 24, 1],
       ["geo", "Geometria plana", 23, 1]
     ] },
-    { id: "CPU", nome: "Contabilidade Pública", itens: 8, prova: "P1", tec: [["Contabilidade Pública para Auditor - Sefaz DF - 2020", T(38), 1]], fila: [
+    { id: "CPU", nome: "Contabilidade Pública", itens: 8, prova: "P1", fila: [
       ["rec", "Receita pública: conceitos e classificação", 87, 1],
       ["desp", "Classificação da despesa orçamentária", 83, 1],
       ["demo", "Balanços orçamentário, financeiro e patrimonial; fluxo de caixa", 79, 1],
@@ -160,7 +158,7 @@
       ["patr", "Depreciação, provisões e contingências", 28, 1],
       ["custos", "Custos no setor público", 25, 1]
     ] },
-    { id: "CEP", nome: "Direito Civil, Empresarial e Penal", itens: 10, prova: "P1", tec: [["Direito Civil para Auditor - Sefaz DF - 2020", T(40), 1], ["Direito Empresarial para Auditor - Sefaz DF - 2020", T(42), 0], ["Direito Penal para Auditor - Sefaz DF - 2020", T(44), 0]], fila: [
+    { id: "CEP", nome: "Direito Civil, Empresarial e Penal", itens: 10, prova: "P1", fila: [
       ["crime", "Penal: teoria do crime", 250, 2],
       ["tit", "Empresarial: títulos de crédito", 209, 1],
       ["emp", "Empresarial: empresário, estabelecimento e escrituração", 179, 1],
@@ -182,7 +180,7 @@
       ["8137", "Penal: crimes contra a ordem tributária (Lei 8.137/1990)", 31, 1],
       ["part", "Penal: crimes de particular contra a Administração", 20, 1]
     ] },
-    { id: "TI", nome: "Tecnologia da Informação", itens: 8, prova: "P1", tec: [["Tecnologia da Informação para Auditor - Sefaz DF - 2020", T(52), 0]], fila: [
+    { id: "TI", nome: "Tecnologia da Informação", itens: 8, prova: "P1", fila: [
       ["office", "Suítes de escritório (Microsoft Office e LibreOffice)", 108, 1],
       ["pmbok", "PMBOK 6: áreas de conhecimento e grupos de processo", 103, 1],
       ["itil", "ITIL", 96, 1],
@@ -199,7 +197,7 @@
       ["hw", "Hardware", 23, 1],
       ["aud", "Auditoria de sistemas", 19, 1]
     ] },
-    { id: "DA", nome: "Direito Administrativo", itens: 8, prova: "P1", tec: [["Direito Administrativo para Auditor - Sefaz DF - 2020", T(39), 1], ["Direito Penal para Auditor - Sefaz DF - 2020", T(44), 0]], fila: [
+    { id: "DA", nome: "Direito Administrativo", itens: 8, prova: "P1", fila: [
       ["improb", "Improbidade administrativa (Lei 8.429/1992)", 316, 1],
       ["licit", "Licitações (Lei 14.133/2021)", 176, 2],
       ["lc840", "Estatuto dos servidores do DF (LC 840/2011)", 107, 1],
@@ -214,7 +212,7 @@
       ["proc", "Processo administrativo (Lei 9.784/1999)", 30, 1],
       ["agent", "Agentes públicos", 29, 1]
     ] },
-    { id: "DC", nome: "Direito Constitucional", itens: 8, prova: "P1", tec: [["Direito Constitucional para Auditor - Sefaz DF - 2020", T(41), 0]], fila: [
+    { id: "DC", nome: "Direito Constitucional", itens: 8, prova: "P1", fila: [
       ["art5", "Direitos e deveres individuais e coletivos (art. 5º)", 221, 2, "", "../direito%20constitucional/T46_trilha04_direito_constitucional_aula01.html"],
       ["ctrl", "Controle de constitucionalidade", 73, 1],
       ["efic", "Eficácia das normas constitucionais", 62, 1, "", "../direito%20constitucional/T5_trilha00_direito_constitucional_aula00.html"],
@@ -229,7 +227,7 @@
       ["metod", "Métodos e princípios de interpretação", 26, 1],
       ["econ", "Ordem econômica e financeira", 24, 1]
     ] },
-    { id: "AP", nome: "Administração Pública", itens: 6, prova: "P1", tec: [["Administração Pública para Auditor - Sefaz DF - 2020", T(32), 1]], fila: [
+    { id: "AP", nome: "Administração Pública", itens: 6, prova: "P1", fila: [
       ["evol", "Evolução da Administração no Brasil: reformas burocrática e gerencial", 123, 1],
       ["art37", "Administração Pública na Constituição (arts. 37 a 43)", 115, 1],
       ["comp", "Competências da União, comuns e concorrentes", 110, 1],
@@ -239,7 +237,7 @@
       ["interv", "Intervenção federal e estadual", 23, 1],
       ["acc", "Accountability e governo eletrônico", 29, 1]
     ] },
-    { id: "CDF", nome: "Conhecimentos sobre o DF", itens: 2, prova: "P1", tec: [["Conhecimentos sobre o DF para Auditor - Sefaz DF - 2020", T(35), 1]], fila: [
+    { id: "CDF", nome: "Conhecimentos sobre o DF", itens: 2, prova: "P1", fila: [
       ["real", "Realidade social, histórica e geográfica do DF e da RIDE", 175, 2],
       ["geo", "Geografia do DF", 28, 1]
     ] }
@@ -247,49 +245,6 @@
   S.DISC.forEach(function (d) { d.fila.sort(function (a, b) { return b[2] - a[2]; }); });
   /* 4 blocos de 1h de segunda a sexta (5 a partir de S.DESDE_5H, com a bateria mista que app.js acrescenta) e 5 no sábado e no domingo. "A|B" alterna a disciplina a cada semana.
      Índice 0 = segunda. Mudar esta grade ou o início muda o assunto de cada dia; o que já foi registrado continua valendo. */
-  /* em qual caderno de S.DISC[].tec está cada assunto (posição na lista); sem linha aqui, é o primeiro */
-  S.TEC_DE = {
-    "LT.lc116": [1], "LT.sn": [1], "LT.kandir": [1], "LT.confaz": [1, 0], "AUD.efd": [1], "DA.improb": [1],
-    "ECO.falhas": [1, 0], "ECO.deficit": [1, 0], "ECO.func": [1, 0], "ECO.pol": [0, 1],
-    "CEP.tit": [1], "CEP.emp": [1], "CEP.soc": [1], "CEP.sa": [1], "CEP.fal": [1], "CEP.cmerc": [1],
-    "CEP.crime": [2], "CEP.func": [2], "CEP.lei": [2], "CEP.fe": [2], "CEP.8137": [2], "CEP.part": [2]
-  };
-  /* O que digitar na busca do navegador (Ctrl+F), com o Índice do caderno todo expandido. Palavras prováveis no nome do assunto no TEC; "|" separa a segunda tentativa. */
-  S.TEC_BUSCA = {
-    "LT": {"ricms": "18.955", "riss": "25.508", "lc116": "116", "sn": "123 | Simples Nacional", "pat": "4.567 | 33.269", "ctdf": "Código Tributário | nº 4", "etica": "845 | 4.717", "tlp": "16.090 | 23.499 | TLP", "itbi": "3.830 | 27.576 | ITBI", "iptu": "28.445 | IPTU", "itcd": "3.804 | 34.982 | ITCD", "ipva": "7.431 | 34.024 | IPVA", "lodf": "Tributação | Orçamento", "dl82": "82/1966 | 833", "confaz": "CONFAZ | 24/1975", "benef": "39.753 | 39.803", "kandir": "87/1996 | Kandir"},
-    "AUD": {"normas": "NBC TA | NBC PA | Normas", "testes": "Testes | Procedimentos", "interna": "Auditoria Interna | TI 01", "amostra": "Amostragem", "planej": "Planejamento", "evid": "Evidência", "fraude": "Fraude", "areas": "Áreas específicas | Testes", "intind": "Interna e | Independente", "efd": "SINIEF | EFD | NF-e", "gov": "Governamental"},
-    "CG": {"bp": "Balanço Patrimonial", "dre": "DRE | Resultado do Exercício", "escr": "Escrituração | Partidas", "dfc": "Fluxos de Caixa | DFC", "estoq": "Estoques | PEPS", "merc": "Mercadorias | CMV", "dva": "Valor Adicionado | DVA", "fatos": "Fatos Contábeis", "princ": "Princípios", "conc": "Conceito | Equação", "dmpl": "DMPL | Mutações", "regime": "Regime | Competência"},
-    "DT": {"princ": "Princípios | Limitações", "obrig": "Obrigação", "ext": "Extinção", "comp": "Competência", "especies": "Conceito de Tributo | Espécies", "resp": "Responsabilidade", "legis": "Legislação Tributária | Vigência", "imun": "Imunidade", "est": "Impostos Estaduais | Estados", "lanc": "Lançamento", "taxas": "Taxas", "adm": "Administração Tributária | Dívida Ativa", "fed": "Impostos Federais | Repartição", "garant": "Garantias", "juris": "Jurisprudência | Súmula", "mun": "Impostos Municipais | Municípios", "susp": "Suspensão", "excl": "Exclusão | Isenção"},
-    "CC": {"class": "Classificação | Gastos", "abs": "Absorção", "cvl": "Ponto de Equilíbrio | Volume", "mc": "Margem de Contribuição", "var": "Custeio Variável", "abc": "ABC | Atividades", "padrao": "Padrão", "equiv": "Equivalente | Departamentalização", "alav": "Alavancagem | Markup", "compara": "Comparação | Sistemas"},
-    "DF": {"ppa": "PPA | LDO", "divida": "Dívida | 29 a", "princ": "Princípios", "rec": "Receita", "desp": "Despesa", "cred": "Créditos Adicionais", "lrfplan": "Planejamento | 3º a", "lrfrec": "Disposições Preliminares | 11 a", "lrftransp": "Transparência | 48", "orc": "Orçamento | Tipos", "lrfdesp": "Pessoal | 15 a", "intro": "Normas Gerais | Funções"},
-    "PT": {"interp": "Interpretação | Compreensão", "reesc": "Reescrita | Reescritura", "coes": "Coesão | Coerência", "pont": "Pontuação", "morf": "Classes de Palavras | Morfologia", "sint": "Sintaxe | Funções Sintáticas", "reg": "Regência | Crase", "conc": "Concordância", "tipo": "Tipologia | Gênero", "coloc": "Colocação", "orto": "Ortografia"},
-    "ECO": {"merc": "Estruturas de Mercado | Monopólio", "pol": "Política Fiscal | Política Monetária", "prod": "Produção", "moeda": "Moeda | Inflação", "falhas": "Falhas de Mercado | Externalidades", "contas": "Contas Nacionais", "deficit": "NFSP | Déficit", "dem": "Demanda | Oferta", "bpag": "Balanço de Pagamentos", "elast": "Elasticidade", "efic": "Eficiência | Equilíbrio Geral", "func": "Bem-Estar | Funções", "cambio": "Câmbio | Cambial", "custos": "Custos"},
-    "MAT": {"tab": "Tabela | Conectivos", "arg": "Argumentação", "equiv": "Equivalência | Negação", "comb": "Combinatória", "jcomp": "Compostos | Equivalentes", "prob": "Probabilidade", "desc": "Dispersão | Média", "amort": "Amortização | SAC", "prop": "Porcentagem | Regra de Três", "inv": "TIR | Investimentos", "jsimp": "Simples", "rendas": "Rendas", "amos": "Amostragem", "geo": "Geometria"},
-    "CPU": {"rec": "Receita", "desp": "Despesa", "demo": "Balanço Orçamentário | Balanço Financeiro", "dvp": "Variações Patrimoniais", "supr": "Suprimento | Exercícios Anteriores", "divida": "Dívida", "pcasp": "PCASP | Plano de Contas", "estd": "Estágios | Empenho", "conc": "Conceito | Regime", "prog": "Programação | Descentralização", "estr": "Estágios | Dívida Ativa", "patr": "Depreciação | Provisões", "custos": "Custos"},
-    "CEP": {"crime": "Crime | Tipicidade", "tit": "Títulos de Crédito", "emp": "Empresário | Estabelecimento", "coisas": "Posse | Propriedade", "contr": "Contratos", "pess": "Pessoas | Domicílio", "obr": "Obrigações", "soc": "Sociedade | Limitada", "fatos": "Negócio Jurídico | Prescrição", "sa": "Anônima | 6.404", "fal": "Falência | 11.101", "func": "Funcionário | Peculato", "lindb": "LINDB | Introdução", "lei": "Lei Penal", "cmerc": "Mercantis | Bancários", "suc": "Sucessões", "bens": "Bens", "fe": "Fé Pública", "8137": "8.137 | Ordem Tributária", "part": "Particular"},
-    "TI": {"office": "Office | Word | Excel", "pmbok": "PMBOK", "itil": "ITIL", "cripto": "Criptografia | Certificado", "net": "Navegadores | Internet", "dw": "Data Warehouse | Mart", "bd": "Relacional | Entidade", "so": "Sistemas Operacionais | Windows", "gp": "Projetos", "bpm": "BPM", "cont": "Continuidade | 27001", "seg": "Segurança da Informação", "min": "Mineração | Data Mining", "hw": "Hardware", "aud": "Auditoria"},
-    "DA": {"improb": "8.429 | Improbidade", "licit": "14.133 | Licitações", "lc840": "840", "contr": "Contratos", "atos": "Atos Administrativos", "org": "Organização | Autarquias", "pod": "Poderes", "resp": "Responsabilidade Civil", "ctrl": "Controle", "regime": "Regime Jurídico | Princípios", "serv": "Serviços Públicos | Concessões", "proc": "9.784", "agent": "Agentes"},
-    "DC": {"art5": "Individuais e Coletivos | 5º", "ctrl": "Controle de Constitucionalidade", "efic": "Eficácia | Aplicabilidade", "rem": "Remédios | Habeas", "conc": "Conceito | Classificação", "fund": "Princípios Fundamentais | 1º a", "polit": "Políticos", "lodf": "Lei Orgânica", "soc": "Sociais", "nac": "Nacionalidade", "leg": "Legislativo", "metod": "Interpretação | Hermenêutica", "econ": "Ordem Econômica"},
-    "AP": {"evol": "Evolução | Reformas", "art37": "37", "comp": "Competências | União", "modelos": "Modelos | Burocrático", "mun": "Municípios | Estados", "org": "Político-Administrativa | 18", "interv": "Intervenção", "acc": "Accountability | Eletrônico"},
-    "CDF": {"real": "Realidade | RIDE", "geo": "Geografia"}
-  };
-  /* Matéria (primeiro nível do Índice) com o nome exato do TEC, conferida só no caderno de Legislação Tributária do DF (captura de tela enviada em 27/12/2026).
-     A distribuição dos assuntos entre as matérias foi deduzida pelo tema e pela quantidade de questões. */
-  S.TEC_MAT = {
-    "LT.ricms": "Legislação Tributária dos Estados e do Distrito Federal",
-    "LT.riss": "Legislação Tributária dos Estados e do Distrito Federal",
-    "LT.pat": "Legislação Tributária dos Estados e do Distrito Federal",
-    "LT.ctdf": "Legislação Tributária dos Estados e do Distrito Federal",
-    "LT.tlp": "Legislação Tributária dos Estados e do Distrito Federal",
-    "LT.itbi": "Legislação Tributária dos Estados e do Distrito Federal",
-    "LT.iptu": "Legislação Tributária dos Estados e do Distrito Federal",
-    "LT.itcd": "Legislação Tributária dos Estados e do Distrito Federal",
-    "LT.ipva": "Legislação Tributária dos Estados e do Distrito Federal",
-    "LT.dl82": "Legislação Tributária dos Estados e do Distrito Federal",
-    "LT.benef": "Legislação Tributária dos Estados e do Distrito Federal",
-    "LT.lodf": "Direito Constitucional Estadual e Distrital",
-    "LT.etica": "Ética no Serviço Público e, depois, Legislação Geral Estadual e do DF"
-  };
   S.INICIO = "2026-12-23";
   S.DESDE_5H = "2026-12-28"; /* a partir daqui, cinco blocos em todos os dias */
   S.META = 200; S.META_BLOCO = 40; /* questões por dia e por bloco */

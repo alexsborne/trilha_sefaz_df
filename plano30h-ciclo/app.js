@@ -1,9 +1,9 @@
 /* SEFAZ - DF - Ciclo 30 h (TecConcursos), hoje com 5 h e 200 questões por dia. Uma página só, com abas pelo endereço (#hoje, #semana, #assunto/LT.ricms...).
    Estado em localStorage[S.KEY], sincronizado item a item por ../plano30h/assets/nuvem.js:
    b2["2026-12-23-1"] = {t, a}                    bloco concluído (data da grade + número)
-   q[id]    = {t, a, ok, p, n, m}                 questão registrada: ponto cobrado, número no TEC, motivo do erro
-   lote[id] = {t, a, q, c}                        várias questões de uma vez
-   pr[id]   = {t, r}                              resposta a questão de prova oficial
+   q[id]    = {t, a, ok, p, n, m}                 questão registrada: ponto cobrado, número, motivo do erro (só dados antigos)
+   lote[id] = {t, a, q, c}                        várias questões de uma vez (só dados antigos)
+   pr[id]   = {t, r, m, h}                        resposta a questão da página: data, resposta, motivo do erro, tentativas anteriores
    fc["LT.ricms/st"] = {c, em, t, n, e}           flashcard: caixa, próxima data, vistos, errados
    rev["LT.ricms|2026-12-23|7"] = data            revisão feita
    blk, hist                                      do ciclo anterior (22/12) e histórico do TEC; seguem contando
@@ -70,15 +70,23 @@
   dia(addDias(S.INICIO, 120)); /* preenche a data prevista de cada assunto */
   function bloco(key) { var p = key.lastIndexOf("-"), l = dia(key.slice(0, p)); return l[+key.slice(p + 1) - 1]; }
 
+  /* ---------- respostas: pr[id] = {t, r, m, h}; h guarda as tentativas anteriores, [[data, resposta], ...] ---------- */
+  function tentativas(x) { return (x.h || []).map(function (z) { return { t: z[0], r: z[1] }; }).concat([{ t: x.t, r: x.r }]); }
+  /* chama fn(questão, data, 1 se certa) em cada resposta dada; branco e anulada não contam */
+  function cadaResposta(d, fn) {
+    S.QUESTOES.forEach(function (Q) { var x = d.pr[Q.id]; if (x && Q.gab !== "X") tentativas(x).forEach(function (z) { if (z.r) fn(Q, z.t, z.r === Q.gab ? 1 : 0); }); });
+  }
+
   /* ---------- desempenho por assunto ---------- */
   function estat(d) {
     var r = {};
-    Object.keys(A).forEach(function (id) { r[id] = { a: A[id], h: 0, q: 0, e: 0, hn: 0, he: 0, ult: "" }; });
+    Object.keys(A).forEach(function (id) { r[id] = { a: A[id], h: 0, q: 0, e: 0, hn: 0, he: 0, ult: "", tot: 0, vis: 0 }; });
     function soma(id, t, q, c) { var x = r[id]; if (!x) return; x.q += q; x.e += q - c; if (t > x.ult) x.ult = t; }
     ["b2", "blk"].forEach(function (s) { Object.keys(d[s]).forEach(function (k) { var b = d[s][k]; if (b.a && r[b.a]) { r[b.a].h++; soma(b.a, b.t, b.q || 0, b.c || 0); } }); });
     Object.keys(d.q).forEach(function (k) { var x = d.q[k]; soma(x.a, x.t, 1, x.ok ? 1 : 0); });
     Object.keys(d.lote).forEach(function (k) { var x = d.lote[k]; soma(x.a, x.t, x.q, x.c); });
-    S.QUESTOES.forEach(function (Q) { var x = d.pr[Q.id]; if (x && x.r && Q.gab !== "X") soma(Q.a, x.t, 1, x.r === Q.gab ? 1 : 0); });
+    cadaResposta(d, function (Q, t, ok) { soma(Q.a, t, 1, ok); });
+    S.QUESTOES.forEach(function (Q) { var x = r[Q.a]; if (x) { x.tot++; if (d.pr[Q.id]) x.vis++; } });
     Object.keys(d.hist).forEach(function (id) { if (r[id]) { r[id].hn = d.hist[id][0]; r[id].he = d.hist[id][1]; } });
     Object.keys(r).forEach(function (id) {
       var x = r[id], hn = Math.min(x.hn, 30), he = x.hn ? hn * x.he / x.hn : 0; /* o histórico antigo pesa no máximo 30 questões */
@@ -114,108 +122,65 @@
     var q = 0, c = 0, p = function (x, n, ok) { if (x.t === t && (!a || x.a === a)) { q += n; c += ok; } };
     Object.keys(d.q).forEach(function (k) { p(d.q[k], 1, d.q[k].ok ? 1 : 0); });
     Object.keys(d.lote).forEach(function (k) { p(d.lote[k], d.lote[k].q, d.lote[k].c); });
-    S.QUESTOES.forEach(function (Q) { var x = d.pr[Q.id]; if (x && x.r && Q.gab !== "X") p({ t: x.t, a: Q.a }, 1, x.r === Q.gab ? 1 : 0); });
+    cadaResposta(d, function (Q, t2, ok) { p({ t: t2, a: Q.a }, 1, ok); });
     return { q: q, c: c };
   }
   function meta(b) { return b.tipo === "DISC" ? 0 : b.tipo === "REV" && diaSem(b.dt) === 6 ? 2 * S.META_BLOCO : S.META_BLOCO; }
-  /* quanto já foi feito de cada assunto: tec = questões lançadas do TEC; pag = questões desta página ainda sem resposta */
-  function estoque(d) {
-    var st = {};
-    Object.keys(A).forEach(function (id) { st[id] = { tec: 0, pag: 0, tot: 0 }; });
-    S.QUESTOES.forEach(function (Q) { var x = st[Q.a]; if (x) { x.tot++; if (!d.pr[Q.id]) x.pag++; } });
-    Object.keys(d.q).forEach(function (k) { var x = st[d.q[k].a]; if (x) x.tec++; });
-    ["b2", "blk", "lote"].forEach(function (s) { Object.keys(d[s]).forEach(function (k) { var b = d[s][k], x = st[b.a]; if (x) x.tec += b.q || 0; }); });
-    return st;
-  }
-  /* Diz quais questões do TEC cabem a cada bloco, de hoje até a data pedida, sem repetir: o número é a posição da questão
-     na lista do assunto. Parte do que estava lançado no começo do dia, para a indicação não mudar enquanto se resolve. */
-  function planoTec(ate, d, atrasado) {
-    var h = hoje(), ini = h < S.DESDE_5H && ate >= S.DESDE_5H ? S.DESDE_5H : h < S.INICIO ? S.INICIO : h, fim = ate < ini ? ini : ate, d0 = Object.assign({}, d), out = {};
-    ["b2", "blk", "lote", "q", "pr"].forEach(function (s) { d0[s] = {}; Object.keys(d[s]).forEach(function (k) { if (d[s][k].t !== h) d0[s][k] = d[s][k]; }); });
-    var r = estat(d0), st = estoque(d0);
-    function faz(b) {
-      out[b.key] = divide(b, d0, r, st).map(function (x) {
-        var e = st[x.a.id], cabe = x.a === b.a ? Math.max(0, Math.min(e.tot, b.k * Math.ceil(e.tot / x.a.blocos)) - (e.tot - e.pag)) : e.pag, aqui = Math.min(x.n, cabe), falta = x.n - aqui, resta = Math.max(0, (x.a.n || 0) - e.tec), n = Math.min(falta, resta);
-        var y = { a: x.a, n: x.n, aqui: aqui, tec: n, de: e.tec + 1, ate: e.tec + n, refaz: falta - n };
-        e.pag -= aqui; e.tec += n; return y;
-      });
+  /* Prazo para a questão voltar: errada ou em branco, 2 dias; certa 1, 2, 3 ou mais vezes seguidas, 7, 21 e 45 dias. */
+  function volta(q) { return addDias(q.v, q.s ? [7, 21, 45][Math.min(q.s, 3) - 1] : 2); }
+  /* Escolhe as questões de cada bloco, de hoje até a data pedida. Parte das respostas dadas até ontem, para a lista não mudar
+     enquanto se resolve; nos dias futuros supõe que as anteriores foram feitas e acertadas. Ordem de escolha em cada bloco:
+     1) inéditas do assunto do dia, na parte que cabe ao bloco; 2) revisões vencidas, erradas primeiro; 3) inéditas de assuntos
+     que já passaram pela grade; 4) revisões adiantadas, das mais antigas. Nenhuma questão aparece duas vezes no mesmo dia. */
+  function planoDe(ate, d, atrasado) {
+    var h = hoje(), ini = h < S.DESDE_5H && ate >= S.DESDE_5H ? S.DESDE_5H : h < S.INICIO ? S.INICIO : h, fim = ate < ini ? ini : ate, out = {}, r = estat(d), nota = {}, usadas;
+    Object.keys(A).forEach(function (id) { nota[id] = peso(A[id]) * r[id].taxa; });
+    var qs = S.QUESTOES.filter(function (Q) { return A[Q.a]; }).map(function (Q, i) {
+      var x = d.pr[Q.id], q = { Q: Q, a: A[Q.a], v: "", s: 0, i: i, n: nota[Q.a] };
+      if (x) tentativas(x).forEach(function (z) { if (z.t < h) { q.v = z.t; q.s = z.r === Q.gab || Q.gab === "X" ? q.s + 1 : 0; } });
+      return q;
+    }), por = {};
+    qs.forEach(function (q) { (por[q.a.id] = por[q.a.id] || []).push(q); });
+    function faz(b, t) {
+      var m = meta(b), nov = [], rev = []; if (!m) return;
+      function pega(l, para) { l.forEach(function (q) { if (nov.length + rev.length < m && !usadas[q.Q.id]) { usadas[q.Q.id] = 1; para.push(q); } }); }
+      function mesma(x, y) { return b.disc ? (y.a.disc === b.disc) - (x.a.disc === b.disc) : 0; }
+      if (b.a) { var l = por[b.a.id] || []; pega(l.slice(0, b.k * Math.ceil(l.length / b.a.blocos)).filter(function (q) { return !q.v; }), nov); }
+      pega(qs.filter(function (q) { return q.v && volta(q) <= t; }).sort(function (x, y) { return !!x.s - !!y.s || mesma(x, y) || y.n - x.n || x.i - y.i; }), rev);
+      pega(qs.filter(function (q) { return !q.v && q.a !== b.a && q.a.dia && q.a.dia < t; }).sort(function (x, y) { return mesma(x, y) || y.n - x.n || x.i - y.i; }), nov);
+      pega(qs.filter(function (q) { return q.v && q.v < t; }).sort(function (x, y) { return !!x.s - !!y.s || (x.v < y.v ? -1 : x.v > y.v ? 1 : 0) || y.n - x.n || x.i - y.i; }), rev);
+      out[b.key] = { nov: nov.map(function (q) { return q.Q; }), rev: rev.map(function (q) { return q.Q; }), meta: m };
     }
-    for (var t = ini; t <= fim; t = addDias(t, 1)) dia(t).forEach(faz);
-    if (atrasado) { for (var u = S.INICIO; u < h; u = addDias(u, 1)) dia(u).forEach(function (b) { if (b.key !== atrasado.key && d.b2[b.key] && d.b2[b.key].t === h) faz(b); }); if (!out[atrasado.key]) faz(atrasado); }
+    function fecha(t) { qs.forEach(function (q) { if (usadas[q.Q.id]) { q.v = t; q.s++; } }); }
+    for (var t = ini; t <= fim; t = addDias(t, 1)) {
+      usadas = {}; dia(t).forEach(function (b) { faz(b, t); });
+      if (atrasado && t === ini) faz(atrasado, t);
+      if (t < fim) fecha(t);
+    }
     return out;
   }
-  function divisao(b, d) { return planoTec(b.dt, d, b.dt < hoje() ? b : null)[b.key] || []; }
-  /* Reparte as questões do bloco. Primeiro o assunto do dia, sem passar do que ainda resta dele nos cadernos do TEC;
-     depois assuntos que já passaram pela grade, por peso na prova × taxa de erro, com preferência para a mesma disciplina. */
-  function divide(b, d, r, st) {
-    st = st || estoque(d);
-    var falta = meta(b), out = [], saldo = function (a) { return Math.max(0, (a.n || 0) - st[a.id].tec) + st[a.id].pag; };
-    function poe(a, n) { n = Math.min(n, falta); if (n > 0) { out.push({ a: a, n: n }); falta -= n; } }
-    if (!falta) return out;
-    var vistos = Object.keys(A).map(function (k) { return A[k]; }).filter(function (a) { return a !== b.a && a.dia && a.dia < b.dt && saldo(a) >= 5; });
-    /* quanto mais já se gastou do assunto, menor a vez dele: assim as questões rodam e o assunto forte dura mais semanas */
-    var nota = function (a) { return peso(a) * r[a.id].taxa * (b.disc && a.disc === b.disc ? 100 : 1) * (0.1 + saldo(a) / ((a.n || 0) + st[a.id].tot + 1)); };
-    vistos.sort(function (x, y) { return nota(y) - nota(x); });
-    if (b.a) {
-      var parte = Math.ceil(saldo(b.a) / (b.a.blocos - b.k + 1));
-      poe(b.a, !vistos.length ? falta : Math.max(5, falta - parte < 5 ? falta : parte));
-      vistos.slice(0, 3).forEach(function (a, i) { poe(a, i === 2 ? falta : Math.min(saldo(a), Math.max(10, Math.ceil(falta / 2)))); });
-    } else if (b.tipo === "SIM") {
-      [["P2", 3], ["P1", 2]].forEach(function (p) { vistos.filter(function (a) { return a.disc.prova === p[0]; }).filter(function (a, i, l) { return l.findIndex(function (z) { return z.disc === a.disc; }) === i; }).slice(0, p[1]).forEach(function (a) { poe(a, 8); }); });
-    } else {
-      var fila = b.tipo === "REV" ? revisoes(d, r).filter(function (x) { return x.em <= hoje() && saldo(x.a) >= 5; }).map(function (x) { return x.a; }) : [];
-      if (b.reforco) fila = vistos.filter(function (a) { return a.disc === b.disc; });
-      fila.concat(vistos).filter(function (a, i, l) { return l.indexOf(a) === i; }).slice(0, falta / 10).forEach(function (a) { poe(a, 10); });
-    }
-    if (falta && !out.length) { /* acabaram as inéditas: repete as do assunto mais importante já visto */
-      var velho = Object.keys(A).map(function (k) { return A[k]; }).filter(function (a) { return a.n && a.dia && a.dia < b.dt; }).sort(function (x, y) { return nota(y) - nota(x); })[0];
-      if (velho) poe(velho, falta);
-    }
-    if (falta && out.length) { out[0].n += falta; }
-    return out;
+  function soma(l) { var n = 0, v = 0, m = 0; l.forEach(function (x) { if (x) { n += x.nov.length; v += x.rev.length; m += x.meta; } }); return { nov: n, rev: v, tot: n + v, meta: m }; }
+  function conta(x) { return "<b>" + x.nov + "</b> " + (x.nov === 1 ? "inédita" : "inéditas") + " · <b>" + x.rev + "</b> de revisão"; }
+  /* quantas questões de cada assunto, na ordem em que aparecem */
+  function porAssunto(l) {
+    var n = {}, o = []; l.forEach(function (Q) { if (!n[Q.a]) { n[Q.a] = 0; o.push(Q.a); } n[Q.a]++; });
+    return o.map(function (id) { return "<b>" + n[id] + "</b> " + link(A[id]); });
   }
-  function tabelaDivisao(b, d) {
-    var l = divisao(b, d), c = el("div", "card"), tot = meta(b); if (!l.length) return null;
-    c.innerHTML = "<h3 style='margin-top:0'>As " + tot + " questões deste bloco</h3><p class='sub'>Resolva primeiro as desta página, que têm a explicação completa. Depois faça no TEC exatamente as indicadas em cada linha. Ao terminar, lance o total e as certas.</p>";
-    l.forEach(function (x) {
-      var f = feitasNoDia(d, hoje(), x.a.id);
-      var li = el("div", "cota", "<div><b>" + x.n + "</b> " + link(x.a) + "<br><small>" + x.a.disc.nome + (f.q ? " · hoje: " + f.c + " certas de " + f.q : "") + "</small>" + (x.aqui ? "<br><b>" + x.aqui + "</b> nesta página, logo abaixo" : "") + indica(x) + "</div>" +
-        "<div class='row'><label>Feitas <input class='num-in' type='number' min='1' max='300' data-i='q' aria-label='Feitas no TEC em " + esc(x.a.nome) + "'></label><label>Certas <input class='num-in' type='number' min='0' max='300' data-i='c' aria-label='Certas no TEC em " + esc(x.a.nome) + "'></label><button class='btn'>Lançar</button><span class='er-t' role='alert'></span></div>");
-      ligaLote(li, x.a); c.appendChild(li);
-    });
-    c.appendChild(el("p", "sub", "Lance só o que fez no TEC: as respostas dadas nesta página já entram sozinhas na conta, e o próximo dia continua da questão seguinte."));
-    c.appendChild(comoAchar());
+  function quadroBloco(x) {
+    var s = soma([x]), falta = x.meta - s.tot, c = el("div", "card");
+    c.innerHTML = "<h3 style='margin-top:0'>As " + s.tot + " questões deste bloco</h3><p>" + conta(s) + ". Todas estão logo abaixo, com a explicação completa ao responder.</p>" +
+      (x.nov.length ? "<p class='small'>Inéditas: " + porAssunto(x.nov).join(", ") + "</p>" : "") + (x.rev.length ? "<p class='small'>Revisão: " + porAssunto(x.rev).join(", ") + "</p>" : "") +
+      (falta > 0 ? "<p class='sub'>Faltam " + falta + " para as " + x.meta + " do bloco, porque ainda não há mais questões dos assuntos que você já viu. Use esse tempo nos <a href='#cartoes'>flashcards</a>.</p>" : "");
     return c;
   }
-  function faixa(x) { return x.tec === 1 ? "questão " + x.de : "questões " + x.de + " a " + x.ate; }
-  function indica(x) {
-    if (!x.tec && !x.refaz) return "";
-    return "<div class='tec-i'><b>" + (x.tec ? "No TEC: " + x.tec + (x.tec === 1 ? " questão" : " questões") : "No TEC: repetição") + "</b><dl><dt>Disciplina</dt><dd>" + x.a.disc.nome + "</dd><dt>Caderno</dt><dd>" + cadernos(x.a).map(function (t) { return "<b>" + t[0] + "</b>" + (t[2] ? "" : " <small>(nome provável, ainda não conferido)</small>"); }).join("; se não estiver lá, ") + "</dd>" + (S.TEC_MAT[x.a.id] ? "<dt>Matéria</dt><dd>" + S.TEC_MAT[x.a.id] + "</dd>" : "") + "<dt>Assunto</dt><dd>" + x.a.nome + "</dd>" + ondeAchar(x.a) +
-      (x.tec ? "<dt>Resolver</dt><dd><b>" + faixa(x) + "</b> deste assunto</dd>" : "") + (x.refaz ? "<dt>Refazer</dt><dd><b>" + x.refaz + "</b> das que você errou neste assunto</dd>" : "") + "</dl>" + tec(x.a) + "</div>";
-  }
-  /* a árvore do Índice abre recolhida: expandir tudo e buscar acha o assunto em qualquer matéria */
-  function ondeAchar(a) {
-    var b = (S.TEC_BUSCA[a.disc.id] || {})[a.id.split(".")[1]]; if (!b) return "";
-    return "<dt>Como achar</dt><dd>Na aba <b>Índice</b>, clique em <b>Expandir</b>, aperte <b>Ctrl+F</b> e digite " + b.split(" | ").map(function (w) { return "<b class='tec-b'>" + w + "</b>"; }).join(" ou ") + "</dd>";
-  }
-  function comoAchar() {
-    return el("details", "small", "<summary>Como achar estas questões no TEC</summary><ol><li>Entre na sua conta do TEC e toque em “Abrir no TEC”. Se não abrir, use “copiar endereço” e cole no navegador em que você já está conectado, ou abra a <a class='tec-a' href='https://www.tecconcursos.com.br/questoes/pastas/7101829' target='_blank' rel='noopener'>pasta com todos os cadernos</a>.</li><li>Entre na aba <b>Índice</b> e clique em <b>Expandir</b>: as matérias vêm fechadas, e os assuntos ficam dentro delas.</li><li>Aperte <b>Ctrl+F</b> e digite a palavra ou o número indicado em “Como achar”. O nome do assunto pode estar um pouco diferente ou dividido em subitens; nesse caso, siga os subitens na ordem.</li><li>Abra o assunto encontrado e siga a ordem das questões dele.</li><li>Conte pela ordem em que o caderno mostra: “questões 31 a 60” são da 31ª à 60ª daquele assunto. Não é o número de identificação da questão.</li><li>Não mude a ordem nem o filtro do caderno, para a contagem continuar no dia seguinte.</li></ol><p>Se já tiver feito alguma, passe à seguinte.</p>");
-  }
-  /* lista do dia: um quadro por bloco com o que resolver nesta página e no TEC */
-  function listaTec(dt, plano) {
-    var tb = el("table", "grid med", "<tr><th>Bloco</th><th>O que resolver</th></tr>");
+  /* lista do dia: um quadro por bloco com o que será resolvido */
+  function listaDia(dt, plano) {
+    var tb = el("table", "grid med", "<tr><th>Bloco</th><th>Questões</th></tr>");
     dia(dt).forEach(function (b) {
-      var l = plano[b.key] || []; if (!l.length) return;
-      tb.appendChild(el("tr", null, "<td><b>" + b.n + "</b></td><td>" + l.map(function (x) { return "<div style='margin-bottom:8px'>" + link(x.a) + (x.aqui ? "<br><b>" + x.aqui + "</b> nesta página" : "") + indica(x) + "</div>"; }).join("") + "</td>"));
+      var x = plano[b.key]; if (!x) return;
+      tb.appendChild(el("tr", null, "<td><b>" + b.n + "</b></td><td>" + conta(soma([x])) + (x.nov.length ? "<br><small>Inéditas: " + porAssunto(x.nov).join(", ") + "</small>" : "") + (x.rev.length ? "<br><small>Revisão: " + porAssunto(x.rev).join(", ") + "</small>" : "") + "</td>"));
     });
     return tb;
-  }
-  function ligaLote(cx, a) {
-    cx.querySelector("button").onclick = function () {
-      var q = parseInt(cx.querySelector("[data-i=q]").value, 10) || 0, ce = parseInt(cx.querySelector("[data-i=c]").value, 10) || 0;
-      if (q < 1 || ce < 0 || ce > q) { cx.querySelector(".er-t").textContent = "Confira os números: certas não pode passar do total."; return; }
-      muda(function (dd) { dd.lote[novoId()] = { t: hoje(), a: a.id, q: q, c: ce }; }); desenha();
-    };
   }
 
   /* ---------- flashcards: caixas de Leitner ---------- */
@@ -231,23 +196,6 @@
   function abreSessao(lista, a) { sessao = { fila: lista.slice(), i: 0, vira: false, ac: 0, er: 0, a: a || null }; }
 
   /* ---------- textos ---------- */
-  function tecLink(t) { return "<span class='tec-l'><a class='tec-a' href='" + t[1] + "' target='_blank' rel='noopener'>Abrir no TEC: " + t[0] + " ↗</a> <button class='lk tec-c' type='button' data-url='" + t[1] + "'>copiar endereço</button></span>"; }
-  function cadernos(a) { return (S.TEC_DE[a.id] || [0]).map(function (i) { return a.disc.tec[i]; }); }
-  /* Abre em aba nova; onde o programa bloqueia abas novas (navegador embutido em aplicativo), abre nesta mesma aba. */
-  document.addEventListener("click", function (e) {
-    var a = e.target.closest && e.target.closest("a[href*='tecconcursos.com.br']"), c = e.target.closest && e.target.closest(".tec-c");
-    if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
-      e.preventDefault(); var w = null;
-      try { w = window.open(a.href, "_blank"); if (w) w.opener = null; } catch (x) { /* a aba já abriu ou foi bloqueada: w diz qual */ }
-      if (!w) location.href = a.href;
-    }
-    if (c) {
-      var u = c.dataset.url, mostra = function () { c.textContent = u; }, ok = function () { c.textContent = "endereço copiado"; };
-      if (navigator.clipboard) navigator.clipboard.writeText(u).then(ok, mostra); else mostra();
-    }
-  });
-  /* da disciplina: todos os cadernos; do assunto: o caderno dele (S.TEC_DE), com o segundo só quando há dúvida */
-  function tec(x) { return (x.disc ? cadernos(x) : x.tec).map(tecLink).join(" "); }
   function link(a, txt) { return "<a href='#assunto/" + a.id + "'>" + (txt || a.nome) + "</a>"; }
   function nomeBloco(b) { return b.tipo === "SIM" ? "Simulado de 40 itens" : b.tipo === "DISC" ? "Discursiva" : b.tipo === "REV" ? "Revisão e reforço dos erros" : b.tipo === "BAT" ? "Bateria mista" : b.disc.nome; }
   function detalhe(b) {
@@ -267,69 +215,37 @@
       "<b>5 min:</b> feche tudo e refaça o <a href='#assunto/" + b.a.id + "'>mapa mental</a> de memória, no modo teste."];
   }
 
-  /* ---------- registro de questões ---------- */
+  /* ---------- motivo do erro e comentário ---------- */
   var MOTIVOS = [["conteudo", "Não sabia o conteúdo"], ["confusao", "Confundi conceitos"], ["leitura", "Li mal o item"], ["lei", "Esqueci a lei seca"], ["conta", "Errei a conta"], ["chute", "Chutei"]];
-  var aberto = {}; /* última questão registrada em cada assunto, para manter o comentário na tela */
   function comentario(p) { return "<p><b>" + p[1] + "</b></p><p>" + p[2] + "</p><div class='ex'><b>Exemplo:</b> " + p[3] + "</div>"; }
-  function registro(a) {
-    var c = el("div", "card"), d = load(), id = aberto[a.id], x = id && d.q[id];
-    var hj = Object.keys(d.q).filter(function (k) { return d.q[k].a === a.id && d.q[k].t === hoje(); }), ok = hj.filter(function (k) { return d.q[k].ok; }).length;
-    c.innerHTML = "<h3 style='margin-top:0'>Registrar questão</h3><p class='sub'>Resolva no TEC, no caderno de " + cadernos(a).map(function (t) { return t[0]; }).join(" ou de ") + ": na aba Índice, abra “" + a.nome + "” e marque aqui. O comentário com exemplo aparece em seguida.</p><p>" + tec(a) + "</p>" +
-      "<div class='row'>" + (a.c ? "<label>Ponto cobrado <select class='num-in' data-i='p'><option value=''>escolher depois</option>" + a.c.pontos.map(function (p) { return "<option value='" + p[0] + "'>" + p[1] + "</option>"; }).join("") + "</select></label>" : "") +
-      "<label>Nº no TEC <input class='num-in lg' data-i='n' inputmode='numeric' placeholder='opcional'></label></div>" +
-      "<div class='row' style='margin-top:10px'><button class='btn sim' data-ok='1'>✔ Acertei</button><button class='btn nao' data-ok='0'>✘ Errei</button><small>Hoje neste assunto: " + ok + " certas de " + hj.length + "</small></div>";
-    c.querySelectorAll("[data-ok]").forEach(function (bt) {
-      bt.onclick = function () {
-        var nid = novoId(), sel = c.querySelector("[data-i=p]"), num = c.querySelector("[data-i=n]").value.replace(/\D/g, "").slice(0, 10);
-        muda(function (dd) { dd.q[nid] = { t: hoje(), a: a.id, ok: +bt.dataset.ok, p: sel ? sel.value : "", n: num, m: "" }; });
-        aberto[a.id] = nid; desenha();
-      };
-    });
-    if (x) {
-      var k = el("div", "coment"), p = ponto(a, x.p);
-      k.innerHTML = "<p><b class='" + (x.ok ? "ok-t'>✔ Certa" : "er-t'>✘ Errada") + " registrada.</b> <button class='lk' data-des='1'>Desfazer</button></p>";
-      if (!x.ok) k.innerHTML += "<p class='sub' style='margin:0'>Por que errou?</p><div class='chips'>" + MOTIVOS.map(function (m) { return "<button class='btn' data-m='" + m[0] + "' aria-pressed='" + (x.m === m[0]) + "'>" + m[1] + "</button>"; }).join("") + "</div>";
-      if (p) k.innerHTML += comentario(p);
-      else if (a.c) k.innerHTML += "<p class='sub' style='margin:0'>Qual ponto a questão cobrou? Toque para ver a explicação e um exemplo.</p><div class='chips'>" + a.c.pontos.map(function (z) { return "<button class='btn' data-p='" + z[0] + "'>" + z[1] + "</button>"; }).join("") + "</div>";
-      else k.innerHTML += "<p class='sub'>O comentário deste assunto ainda não foi escrito.</p>";
-      k.onclick = function (e) {
-        var b = e.target.closest("button"); if (!b) return;
-        muda(function (dd) { if (b.dataset.des) delete dd.q[id]; else if (dd.q[id]) { if (b.dataset.m) dd.q[id].m = b.dataset.m; if (b.dataset.p) dd.q[id].p = b.dataset.p; } });
-        desenha();
-      };
-      c.appendChild(k);
-    }
-    var l = el("details", null, "<summary class='small' style='margin-top:12px'>Lançar várias de uma vez</summary><div class='row' style='margin-top:8px'><label>Questões <input class='num-in' type='number' min='1' max='300' data-i='q'></label><label>Certas <input class='num-in' type='number' min='0' max='300' data-i='c'></label><button class='btn'>Lançar</button><span class='er-t' role='alert'></span></div>");
-    ligaLote(l, a);
-    c.appendChild(l);
-    return c;
-  }
-
   /* ---------- questões da página: autorais e reescritas de provas oficiais ---------- */
   function explicacao(Q, a) {
     var i = Q.id.lastIndexOf("/"), f = Q.fixa ? [Q.dia, Q.fixa] : S.FIXAR && (S.FIXAR[Q.id.slice(0, i)] || [])[Q.id.slice(i + 1) - 1], p = ponto(a, Q.ponto);
     return "<div class='resumo'><p><b>Por quê, passo a passo:</b> " + Q.com + "</p><div class='ex'><b>Exemplo:</b> " + Q.ex + "</div>" + (f ? "<p><b>No dia a dia:</b> " + f[0] + "</p>" : "") + (Q.erro ? "<div class='dica'><b>Onde a banca engana:</b> " + Q.erro + "</div>" : "") + (f ? "<p class='fixar'><b>Para fixar:</b> " + f[1] + "</p>" : "") + "</div>" +
       (p ? "<details class='regra'><summary>Regra completa deste ponto</summary>" + comentario(p) + "<p>" + link(a, "Abrir a teoria do assunto") + "</p></details>" : "");
   }
-  function questao(Q) {
-    var d = load(), x = d.pr[Q.id], a = A[Q.a], c = el("div", "q"), feita = !!x, acertou = feita && (Q.gab === "X" || x.r === Q.gab);
+  var refazer = {}; /* questões já respondidas em outro dia e reabertas agora */
+  function responde(Q, v) {
+    muda(function (dd) {
+      var x = dd.pr[Q.id], h = x ? x.h || [] : [];
+      if (v === "-") { if (h.length) dd.pr[Q.id] = { t: h[h.length - 1][0], r: h[h.length - 1][1], h: h.slice(0, -1) }; else delete dd.pr[Q.id]; }
+      else { if (x) h = h.concat([[x.t, x.r]]); dd.pr[Q.id] = { t: hoje(), r: v }; if (h.length) dd.pr[Q.id].h = h.slice(-8); }
+    });
+  }
+  /* rev: a questão está no bloco como revisão, então aparece fechada mesmo já respondida em outro dia */
+  function questao(Q, rev) {
+    var d = load(), x = d.pr[Q.id], a = A[Q.a], c = el("div", "q"), velha = x && x.t !== hoje(), feita = !!x && !(velha && (rev || refazer[Q.id])), acertou = feita && (Q.gab === "X" || x.r === Q.gab);
     if (feita) c.className = "q " + (x.r === "" ? "bl" : acertou ? "ok" : "er");
     var ops = Q.ops ? Q.ops.map(function (o, i) { return ["ABCDE"[i], "ABCDE"[i] + ") " + o]; }) : [["C", "Certo"], ["E", "Errado"]];
     var nome = { C: Q.ops ? "C" : "Certo", E: Q.ops ? "E" : "Errado", X: "anulada" }, gab = nome[Q.gab] || Q.gab;
-    c.innerHTML = "<div class='num'>" + (Q.reescrita ? "Reescrita de: " : "") + Q.fonte + " · " + link(a) + "</div>" + (Q.texto ? "<div class='txt'>" + Q.texto + "</div>" : "") + "<div class='enun'>" + Q.enun + "</div>" +
-      (feita ? "<div class='com'><span class='res'>" + (x.r === "" ? "Em branco." : acertou ? "✔ Certa." : "✘ Errada.") + "</span> Gabarito" + (Q.autoral ? "" : Q.reescrita ? " da reescrita" : " oficial") + ": <b>" + gab + "</b>." + explicacao(Q, a) + "<button class='btn' data-r='-'>Refazer</button></div>"
+    var antes = x && !feita ? "<span class='pill'>Revisão · em " + br(x.t) + " você " + (x.r === "" ? "deixou em branco" : x.r === Q.gab ? "acertou" : "errou") + "</span>" : "";
+    c.innerHTML = "<div class='num'>" + antes + (Q.reescrita ? "Reescrita de: " : "") + Q.fonte + " · " + link(a) + "</div>" + (Q.texto ? "<div class='txt'>" + Q.texto + "</div>" : "") + "<div class='enun'>" + Q.enun + "</div>" +
+      (feita ? "<div class='com'><span class='res'>" + (x.r === "" ? "Em branco." : acertou ? "✔ Certa." : "✘ Errada.") + "</span> Gabarito" + (Q.autoral ? "" : Q.reescrita ? " da reescrita" : " oficial") + ": <b>" + gab + "</b>." + explicacao(Q, a) +
+        (acertou ? "" : "<p class='sub' style='margin:8px 0 0'>Por que errou?</p><div class='chips'>" + MOTIVOS.map(function (m) { return "<button class='btn' data-m='" + m[0] + "' aria-pressed='" + (x.m === m[0]) + "'>" + m[1] + "</button>"; }).join("") + "</div>") + "<button class='btn' data-r='-'>Refazer</button></div>"
         : "<div class='ops'" + (Q.ops ? " style='flex-direction:column;align-items:stretch'" : "") + ">" + ops.map(function (o) { return "<button class='btn' style='text-align:left' data-r='" + o[0] + "'>" + o[1] + "</button>"; }).join("") + "<button class='btn' data-r=''>Em branco</button></div>");
-    c.querySelectorAll("[data-r]").forEach(function (b) { b.onclick = function () { var v = b.dataset.r; muda(function (dd) { if (v === "-") delete dd.pr[Q.id]; else dd.pr[Q.id] = { t: hoje(), r: v }; }); desenha(); }; });
+    c.querySelectorAll("[data-r]").forEach(function (b) { b.onclick = function () { var v = b.dataset.r; if (v === "-" && velha) refazer[Q.id] = 1; else { if (v !== "-") delete refazer[Q.id]; responde(Q, v); } desenha(); }; });
+    c.querySelectorAll("[data-m]").forEach(function (b) { b.onclick = function () { muda(function (dd) { if (dd.pr[Q.id]) dd.pr[Q.id].m = b.dataset.m; }); desenha(); }; });
     return c;
-  }
-  /* questões do assunto repartidas pelos blocos dele, mais as já respondidas hoje */
-  function questoesDoBloco(b, d) {
-    var l = questoesDe(b.a), por = Math.ceil(l.length / b.a.blocos), ini = (b.k - 1) * por;
-    return l.filter(function (Q, i) { var x = d.pr[Q.id]; return (i >= ini && i < ini + por) || (i < ini && !x) || (x && x.t === hoje()); });
-  }
-  function questoesMistas(div, d) {
-    var out = []; div.forEach(function (z) { out = out.concat(questoesDe(z.a).filter(function (Q) { var x = d.pr[Q.id]; return !x || x.t === hoje(); }).slice(0, z.aqui)); });
-    return out;
   }
   function questoesDe(a) { return S.QUESTOES.filter(function (Q) { return Q.a === a.id; }); }
 
@@ -439,22 +355,26 @@
     root.appendChild(el("div", "placar", "<span><b>" + DIAS[diaSem(h)] + ", " + br(h) + "</b></span><span>Blocos <b>" + lista.filter(function (x) { return d.b2[x.key]; }).length + "/" + lista.length + "</b></span><span>Questões <b>" + fd.q + "/" + S.META + "</b>" + (fd.q ? " · " + pct(fd.c / fd.q) : "") + "</span><span><a href='#cartoes'>Flashcards</a> <b>" + cart.length + "</b></span><span>Revisões vencidas <b>" + venc.length + "</b></span>"));
     root.appendChild(el("div", "barra meta", "<i style='width:" + Math.min(100, 100 * fd.q / S.META) + "%'></i>"));
     var c = el("div", "card"), tb = el("table", "grid"); lista.forEach(function (x) { tb.appendChild(linhaBloco(x, d, b && x.key === b.key)); }); c.appendChild(tb); root.appendChild(c);
-    var lt = el("details", "card", "<summary>O que resolver hoje, com os números do TEC</summary>"); lt.appendChild(listaTec(h, planoTec(h, d))); lt.appendChild(comoAchar()); root.appendChild(lt);
+    var plano = planoDe(h, d, b && b.dt < h ? b : null), sh = soma(lista.map(function (x) { return plano[x.key]; }));
+    var lt = el("details", "card", "<summary>Questões de hoje: " + conta(sh) + "</summary>"); lt.appendChild(listaDia(h, plano)); root.appendChild(lt);
     if (!b) { root.appendChild(el("div", "card", "<b class='ok-t'>Dia concluído.</b> Feche com os <a href='#cartoes'>flashcards</a>.")); }
     else {
-      var f = d.b2[b.key], rk = ranking(r), ref = b.tipo === "REV" || b.reforco ? rk.filter(function (x) { return !b.disc || x.a.disc === b.disc; }).slice(0, 3) : [], tv = tabelaDivisao(b, d), fa = b.a ? feitasNoDia(d, hoje(), b.a.id) : null;
+      var f = d.b2[b.key], rk = ranking(r), ref = b.tipo === "REV" || b.reforco ? rk.filter(function (x) { return !b.disc || x.a.disc === b.disc; }).slice(0, 3) : [], tv = plano[b.key], fa = b.a ? feitasNoDia(d, hoje(), b.a.id) : null;
       h2(root, nomeBloco(b));
       var k = el("div", "card");
-      k.innerHTML = "<span class='pill ac'>" + DIAS[diaSem(b.dt)] + " " + br(b.dt) + " · bloco " + b.n + "</span>" + (b.disc ? "<span class='pill'>" + b.disc.prova + "</span>" : "") + (b.a && b.a.n ? "<span class='pill'>" + b.a.pos + "º mais cobrado · " + b.a.n + " questões</span>" : "") +
+      k.innerHTML = "<span class='pill ac'>" + DIAS[diaSem(b.dt)] + " " + br(b.dt) + " · bloco " + b.n + "</span>" + (b.disc ? "<span class='pill'>" + b.disc.prova + "</span>" : "") + (b.a && b.a.n ? "<span class='pill'>" + b.a.pos + "º mais cobrado na disciplina</span>" : "") +
         "<p style='font-size:17px;margin:8px 0'>" + (b.a ? link(b.a, detalhe(b)) : detalhe(b)) + "</p><ol class='roteiro'>" + roteiro(b).map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>" +
         (ref.length ? "<p><b>Onde você mais erra:</b></p><ul>" + ref.map(function (x) { return "<li>" + link(x.a) + " <small>(" + x.a.disc.nome + ", " + pct(1 - x.ac) + " de erro)</small></li>"; }).join("") + "</ul>" : b.reforco || b.tipo === "REV" ? "<p class='sub'>Os assuntos de reforço aparecem quando houver pelo menos 5 questões registradas em algum assunto.</p>" : "");
       k.appendChild(timer()); root.appendChild(k);
       if (b.a) { root.appendChild(el("h3", null, "1. Teoria")); root.appendChild(teoria(b.a, b.k)); if (b.a.c) root.appendChild(el("p", null, "<a href='#assunto/" + b.a.id + "'>Mapa mental e flashcards deste assunto</a>")); root.appendChild(el("h3", null, "2. Questões")); }
       if (fa && fa.q >= 20 && fa.c / fa.q < 0.7) root.appendChild(el("div", "card aviso", "<b>Pare e volte à teoria.</b> Você acertou " + pct(fa.c / fa.q) + " das " + fa.q + " questões de hoje neste assunto. Releia as partes abertas acima e o ponto de cada erro antes de continuar."));
-      if (tv) root.appendChild(tv);
-      if (b.a) questoesDoBloco(b, d).forEach(function (Q) { root.appendChild(questao(Q)); });
-      if (tv) questoesMistas(divisao(b, d).filter(function (x) { return x.a !== b.a && x.aqui; }), d).forEach(function (Q) { root.appendChild(questao(Q)); });
-      if (b.a) root.appendChild(registro(b.a));
+      if (tv) {
+        root.appendChild(quadroBloco(tv));
+        if (tv.nov.length) root.appendChild(el("h3", null, "Inéditas (" + tv.nov.length + ")"));
+        tv.nov.forEach(function (Q) { root.appendChild(questao(Q)); });
+        if (tv.rev.length) root.appendChild(el("h3", null, "Revisão (" + tv.rev.length + ")"));
+        tv.rev.forEach(function (Q) { root.appendChild(questao(Q, true)); });
+      }
       var g = el("div", "row"); g.innerHTML = f ? "<span class='ok-t'>Concluído em " + br(f.t) + "</span><button class='btn'>Desmarcar</button>" : "<button class='btn pri'>Concluir bloco</button>";
       g.querySelector("button").onclick = function () { muda(function (dd) { if (f) delete dd.b2[b.key]; else dd.b2[b.key] = { t: hoje(), a: b.a ? b.a.id : null }; }); if (!f) tela.bloco = null; desenha(!f); };
       if (tela.bloco && prox && tela.bloco !== prox.key) { var v = el("button", "btn", "Ir ao próximo bloco de hoje"); v.onclick = function () { tela.bloco = null; desenha(true); }; g.appendChild(v); }
@@ -476,24 +396,24 @@
     var ini = addDias(S.INICIO, tela.semana * 7), nav = el("div", "row", "<button class='btn'>← Anterior</button><b>Semana " + (tela.semana + 1) + " · " + br(ini) + " a " + br(addDias(ini, 6)) + "</b><button class='btn'>Seguinte →</button>"), bn = nav.querySelectorAll("button");
     bn[0].disabled = tela.semana < 1; bn[0].onclick = function () { tela.semana--; desenha(); }; bn[1].onclick = function () { tela.semana++; desenha(); };
     root.appendChild(nav);
-    var plano = planoTec(addDias(ini, 6), d);
-    root.appendChild(el("p", "sub", "Abra “O que resolver” em cada dia para ver o caderno, o assunto e a posição das questões no TEC. Os dias futuros contam com os anteriores cumpridos; se você fizer mais ou menos, eles se ajustam sozinhos."));
+    var plano = planoDe(addDias(ini, 6), d);
+    root.appendChild(el("p", "sub", "Todas as questões estão na própria página. Inédita é a que você ainda não respondeu; revisão é a que volta no prazo certo. Os dias futuros contam com os anteriores cumpridos e acertados: cada erro adianta a volta da questão e muda a conta sozinho."));
     for (var i = 0; i < 7; i++) {
-      var s = addDias(ini, i), l = dia(s), c = el("div", "card", "<b>" + DIAS[diaSem(s)] + ", " + br(s) + "</b> <small>" + l.length + "h" + (s >= S.DESDE_5H ? " · " + S.META + " questões" : "") + (s === hoje() ? " · hoje" : "") + "</small>"), t = el("table", "grid");
+      var s = addDias(ini, i), l = dia(s), sd = soma(l.map(function (b) { return plano[b.key]; })), c = el("div", "card", "<b>" + DIAS[diaSem(s)] + ", " + br(s) + "</b> <small>" + l.length + "h" + (sd.tot ? " · " + sd.tot + " questões: " + conta(sd) : "") + (s === hoje() ? " · hoje" : "") + "</small>"), t = el("table", "grid");
       l.forEach(function (b) { t.appendChild(linhaBloco(b, d)); }); c.appendChild(t);
-      if (l.some(function (b) { return (plano[b.key] || []).length; })) { var q = el("details", null, "<summary class='small' style='margin-top:10px'>O que resolver, com os números do TEC</summary>"); q.appendChild(listaTec(s, plano)); c.appendChild(q); }
+      if (sd.tot) { var q = el("details", null, "<summary class='small' style='margin-top:10px'>Questões por bloco e por assunto</summary>"); q.appendChild(listaDia(s, plano)); c.appendChild(q); }
       root.appendChild(c);
     }
   }
 
   function linhaAssunto(x) {
     var a = x.a;
-    return "<tr><td>" + link(a) + (a.c ? "" : " <small>(teoria a escrever)</small>") + "<br><small>" + FASE[x.fase] + "</small></td><td>" + (a.n || "—") + "<div class='barra'><i style='width:" + Math.max(1, 100 * a.n / a.disc.fila[0][2]) + "%'></i></div></td><td>" + Math.min(x.h, a.blocos) + "/" + a.blocos + "h<div class='barra'><i style='width:" + 100 * x.est + "%'></i></div></td><td>" + (x.base ? pct(x.ac) + " <small>de " + x.base + "</small>" : "—") + "<div class='barra'><i style='width:" + (x.base ? 100 * x.ac : 0) + "%'></i></div></td></tr>";
+    return "<tr><td>" + link(a) + (a.c ? "" : " <small>(teoria a escrever)</small>") + "<br><small>" + FASE[x.fase] + "</small></td><td>" + x.vis + "/" + x.tot + "<div class='barra'><i style='width:" + (x.tot ? 100 * x.vis / x.tot : 0) + "%'></i></div></td><td>" + Math.min(x.h, a.blocos) + "/" + a.blocos + "h<div class='barra'><i style='width:" + 100 * x.est + "%'></i></div></td><td>" + (x.base ? pct(x.ac) + " <small>de " + x.base + "</small>" : "—") + "<div class='barra'><i style='width:" + (x.base ? 100 * x.ac : 0) + "%'></i></div></td></tr>";
   }
   function abaAssuntos(root, d, r) {
-    root.appendChild(el("p", "sub", "Assuntos em ordem de cobrança: questões por assunto na aba Índice dos <a href='https://www.tecconcursos.com.br/questoes/pastas/7101829' target='_blank' rel='noopener'>seus cadernos do TEC</a>, contadas em 22/12/2026."));
+    root.appendChild(el("p", "sub", "Assuntos do mais cobrado para o menos cobrado em cada disciplina, pela contagem de 22/12/2026. Cada um tem teoria, mapa mental, flashcards e questões aqui na página."));
     S.DISC.forEach(function (x) {
-      var dt = el("details", "card", "<summary>" + x.nome + " <small>" + x.prova + " · " + x.fila.length + " assuntos</small></summary><p class='small'>" + tec(x) + "</p><div class='rolar'><table class='grid med'><tr><th>Assunto</th><th>Questões no TEC</th><th>Estudado</th><th>Acerto</th></tr>" + x.fila.map(function (t) { return linhaAssunto(r[x.id + "." + t[0]]); }).join("") + "</table></div>");
+      var dt = el("details", "card", "<summary>" + x.nome + " <small>" + x.prova + " · " + x.fila.length + " assuntos</small></summary><div class='rolar'><table class='grid med'><tr><th>Assunto</th><th>Questões feitas</th><th>Estudado</th><th>Acerto</th></tr>" + x.fila.map(function (t) { return linhaAssunto(r[x.id + "." + t[0]]); }).join("") + "</table></div>");
       if (tela.disc === x.id) dt.open = true; dt.ontoggle = function () { if (dt.open) tela.disc = x.id; };
       root.appendChild(dt);
     });
@@ -501,7 +421,7 @@
   function abaAssunto(root, d, r, id) {
     var a = A[id]; if (!a) { location.hash = "assuntos"; return; } var x = r[id];
     root.appendChild(el("p", "small", "<a href='#assuntos'>← Assuntos</a>")); h2(root, a.nome);
-    root.appendChild(el("p", null, "<span class='pill'>" + a.disc.nome + "</span><span class='pill'>" + a.pos + "º mais cobrado" + (a.n ? " · " + a.n + " questões" : "") + "</span><span class='pill'>" + FASE[x.fase] + (x.base ? " · " + pct(x.ac) + " de acerto" : "") + "</span>"));
+    root.appendChild(el("p", null, "<span class='pill'>" + a.disc.nome + "</span><span class='pill'>" + a.pos + "º mais cobrado na disciplina</span><span class='pill'>" + FASE[x.fase] + (x.base ? " · " + pct(x.ac) + " de acerto" : "") + "</span>"));
     var mp;
     if (a.c) { root.appendChild(el("h3", null, "Mapa mental")); root.appendChild(el("p", "sub", "Toque em um ramo para abrir ou fechar. No modo teste os itens viram “?”: diga a resposta em voz alta e toque para conferir.")); mp = mapa(a); root.appendChild(mp); }
     root.appendChild(el("h3", null, "Teoria")); root.appendChild(teoria(a));
@@ -509,7 +429,7 @@
       root.appendChild(el("h3", null, "Flashcards")); var f = el("button", "btn pri", "Treinar os " + a.c.pontos.length + " cartões deste assunto");
       f.onclick = function () { abreSessao(CARTAS.filter(function (c) { return c.a === a; }), a); location.hash = "cartoes"; }; root.appendChild(f);
     }
-    root.appendChild(el("h3", null, "Questões")); questoesDe(a).forEach(function (Q) { root.appendChild(questao(Q)); }); root.appendChild(registro(a));
+    root.appendChild(el("h3", null, "Questões")); questoesDe(a).forEach(function (Q) { root.appendChild(questao(Q)); });
     if (mp) mp.monta();
   }
 
@@ -549,7 +469,7 @@
     var sair = el("button", "lk", "Encerrar rodada"); sair.onclick = function () { sessao = null; desenha(true); }; root.appendChild(el("p")).appendChild(sair);
   }
 
-  function errosLista(d) { return Object.keys(d.q).filter(function (k) { return !d.q[k].ok && A[d.q[k].a]; }).map(function (k) { return { id: k, x: d.q[k] }; }).concat(S.QUESTOES.filter(function (Q) { var x = d.pr[Q.id]; return x && x.r && Q.gab !== "X" && x.r !== Q.gab; }).map(function (Q) { return { id: Q.id, x: { t: d.pr[Q.id].t, a: Q.a, p: Q.ponto || "", m: "", n: "" }, Q: Q }; })).sort(function (a, b) { return a.x.t < b.x.t ? 1 : a.x.t > b.x.t ? -1 : a.id < b.id ? 1 : -1; }); }
+  function errosLista(d) { return Object.keys(d.q).filter(function (k) { return !d.q[k].ok && A[d.q[k].a]; }).map(function (k) { return { id: k, x: d.q[k] }; }).concat(S.QUESTOES.filter(function (Q) { var x = d.pr[Q.id]; return x && x.r && Q.gab !== "X" && x.r !== Q.gab; }).map(function (Q) { return { id: Q.id, x: { t: d.pr[Q.id].t, a: Q.a, p: Q.ponto || "", m: d.pr[Q.id].m || "", n: "" }, Q: Q }; })).sort(function (a, b) { return a.x.t < b.x.t ? 1 : a.x.t > b.x.t ? -1 : a.id < b.id ? 1 : -1; }); }
   function abaErros(root, d, r) {
     var er = errosLista(d), rk = ranking(r);
     h2(root, "Proposta de revisão", "Ordem: peso da disciplina na prova × cobrança do assunto × sua taxa de erro. Entram assuntos com pelo menos 5 questões.");
@@ -557,17 +477,16 @@
       var pts = {}; er.forEach(function (e) { if (e.x.a === x.a.id && e.x.p) pts[e.x.p] = (pts[e.x.p] || 0) + 1; });
       var top = Object.keys(pts).sort(function (p, q) { return pts[q] - pts[p]; })[0], p = top && ponto(x.a, top);
       return "<tr><td>" + (i + 1) + "</td><td>" + link(x.a) + "<br><small>" + x.a.disc.nome + "</small></td><td><b>" + pct(1 - x.ac) + "</b><br><small>de " + x.base + "</small></td><td>" + (x.fase === "mais" ? "Reler a teoria e fazer 20 questões" : x.fase === "pratica" ? "Fazer 15 questões" : x.fase === "revisao" ? "Só flashcards e mapa" : "Fazer mais questões para medir") + (p ? "<br><small>Ponto mais errado: " + p[1] + "</small>" : "") + "</td></tr>";
-    }).join("") + "</table>") : el("div", "card", "<p class='sub' style='margin:0'>Registre questões nos blocos e a proposta aparece aqui.</p>"));
+    }).join("") + "</table>") : el("div", "card", "<p class='sub' style='margin:0'>Responda às questões dos blocos e a proposta aparece aqui.</p>"));
     h2(root, "Caderno de erros");
     if (!er.length) { root.appendChild(el("div", "card", "<p class='sub' style='margin:0'>Nenhum erro registrado.</p>")); return; }
     er.slice(0, 60).forEach(function (e) {
       var a = A[e.x.a], p = ponto(a, e.x.p), m = MOTIVOS.filter(function (z) { return z[0] === e.x.m; })[0];
-      root.appendChild(el("details", "card", "<summary>" + br(e.x.t) + " · " + (p ? p[1] : a.nome) + "</summary><p class='small'>" + a.disc.nome + ": " + link(a) + (m ? " · " + m[1] : "") + (e.x.n ? " · <a href='https://www.tecconcursos.com.br/questoes/" + e.x.n + "' target='_blank' rel='noopener'>refazer a questão " + e.x.n + " no TEC</a>" : "") + (e.Q ? " · " + e.Q.fonte : "") + "</p>" + (e.Q ? "<p>" + e.Q.enun + "</p><p>" + e.Q.com + "</p>" : "") + (p && !e.Q ? "<div class='coment'>" + comentario(p) + "</div>" : "")));
+      root.appendChild(el("details", "card", "<summary>" + br(e.x.t) + " · " + (p ? p[1] : a.nome) + "</summary><p class='small'>" + a.disc.nome + ": " + link(a) + (m ? " · " + m[1] : "") + (e.x.n ? " · questão " + e.x.n : "") + (e.Q ? " · " + e.Q.fonte : "") + "</p>" + (e.Q ? "<p>" + e.Q.enun + "</p><p>" + e.Q.com + "</p>" : "") + (p && !e.Q ? "<div class='coment'>" + comentario(p) + "</div>" : "")));
     });
   }
 
   function abaQuestoes(root, d) {
-    if (!S.QUESTOES.length) { root.appendChild(el("div", "card", "<b>As questões de provas oficiais entram aqui.</b><p>Cada uma terá banca, órgão, cargo, ano e item, o gabarito oficial, uma explicação e um exemplo. Por enquanto, resolva no TEC pelos links de cada bloco e registre o resultado.</p>")); return; }
     var f = el("div", "row", [["novas", "Não resolvidas"], ["erradas", "Erradas"], ["todas", "Todas"]].map(function (x) { return "<button class='btn' data-f='" + x[0] + "' aria-pressed='" + (tela.filtro === x[0]) + "'>" + x[1] + "</button>"; }).join(""));
     f.onclick = function (e) { var b = e.target.closest("button"); if (b) { tela.filtro = b.dataset.f; desenha(); } }; root.appendChild(f);
     var l = S.QUESTOES.filter(function (Q) { var x = d.pr[Q.id]; return tela.filtro === "todas" || (tela.filtro === "novas" ? !x || x.t === hoje() : x && x.r !== Q.gab && Q.gab !== "X"); });
@@ -584,7 +503,7 @@
   function porSemana(d) {
     var w = {}; function put(t, q, c) { if (!t) return; var i = Math.floor(entre(S.INICIO, t) / 7); if (i < 0) return; w[i] = w[i] || { q: 0, c: 0 }; w[i].q += q; w[i].c += c; }
     Object.keys(d.q).forEach(function (k) { put(d.q[k].t, 1, d.q[k].ok ? 1 : 0); }); Object.keys(d.lote).forEach(function (k) { put(d.lote[k].t, d.lote[k].q, d.lote[k].c); });
-    S.QUESTOES.forEach(function (Q) { var x = d.pr[Q.id]; if (x && x.r && Q.gab !== "X") put(x.t, 1, x.r === Q.gab ? 1 : 0); }); return w;
+    cadaResposta(d, function (Q, t, ok) { put(t, 1, ok); }); return w;
   }
   function abaDesempenho(root, d, r) {
     var l = resumoDisc(r), q = 0, e = 0; l.forEach(function (x) { q += x.q; e += x.e; });
@@ -616,11 +535,11 @@
       "GERAL: estudado " + pct(media(l, "est")) + " | domínio " + pct(media(l, "dom")) + " | blocos " + Object.keys(d.b2).length + " | revisões vencidas " + revisoes(d, r).filter(function (x) { return x.em <= hoje(); }).length, "",
       "DISCIPLINAS (prova | estudado | domínio | certas/questões)");
     l.forEach(function (x) { T.push("- " + x.d.nome + " | " + x.d.prova + " | " + pct(x.est) + " | " + pct(x.dom) + " | " + (x.q - x.e) + "/" + x.q); });
-    T.push("", "ASSUNTOS COM DADOS (questões no TEC | horas | certas/questões no ciclo | histórico certas/questões | acerto | fase)");
+    T.push("", "ASSUNTOS COM DADOS (ordem de cobrança | horas | certas/questões no ciclo | histórico certas/questões | acerto | fase)");
     Object.keys(r).map(function (k) { return r[k]; }).filter(function (x) { return x.h || x.base; }).sort(function (x, y) { return peso(y.a) - peso(x.a); }).forEach(function (x) {
-      T.push("- " + x.a.disc.nome + " > " + x.a.nome + " | " + x.a.n + " | " + x.h + "/" + x.a.blocos + "h | " + (x.q - x.e) + "/" + x.q + " | " + (x.hn - x.he) + "/" + x.hn + " | " + (x.ac === null ? "-" : pct(x.ac)) + " | " + FASE[x.fase].slice(2));
+      T.push("- " + x.a.disc.nome + " > " + x.a.nome + " | " + x.a.pos + "º | " + x.h + "/" + x.a.blocos + "h | " + (x.q - x.e) + "/" + x.q + " | " + (x.hn - x.he) + "/" + x.hn + " | " + (x.ac === null ? "-" : pct(x.ac)) + " | " + FASE[x.fase].slice(2));
     });
-    T.push("", "QUESTÕES REGISTRADAS UMA A UMA (data | assunto | resultado | ponto | motivo | nº TEC)");
+    T.push("", "QUESTÕES REGISTRADAS UMA A UMA (data | assunto | resultado | ponto | motivo | nº)");
     Object.keys(d.q).filter(function (k) { return A[d.q[k].a]; }).sort().forEach(function (k) { var x = d.q[k], p = ponto(A[x.a], x.p), m = MOTIVOS.filter(function (z) { return z[0] === x.m; })[0]; T.push("- " + x.t + " | " + A[x.a].nome + " | " + (x.ok ? "certa" : "ERRADA") + " | " + (p ? p[1] : "-") + " | " + (m ? m[1] : "-") + " | " + (x.n || "-")); });
     var pr = S.QUESTOES.filter(function (Q) { return d.pr[Q.id]; });
     if (pr.length) { T.push("", "QUESTÕES DA PÁGINA (origem | assunto | resposta | gabarito)"); pr.forEach(function (Q) { T.push("- " + (Q.autoral ? "autoral" : Q.fonte) + " | " + A[Q.a].nome + (Q.ponto ? " > " + (ponto(A[Q.a], Q.ponto) || [0, Q.ponto])[1] : "") + " | " + (d.pr[Q.id].r || "branco") + " | " + Q.gab); }); }
@@ -650,9 +569,10 @@
       "<li><b>Ciclo de estudos</b> é uma sequência fixa de matérias que se repete, com mais tempo para as de maior peso. Exemplo: em uma semana, Legislação Tributária aparece 5 vezes e Português, 1.</li>" +
       "<li><b>5h por dia, todos os dias:</b> são cinco blocos de cerca de 1h, a partir de 28/12. As matérias da P2 ficam com a maior parte, porque ela valeu três vezes a P1 em 2020.</li>" +
       "<li><b>200 questões por dia:</b> 40 por bloco. No domingo, a discursiva não tem questões e o bloco de revisão tem 80. O ritmo é de 1 minuto por item. Contabilidade e Matemática pedem mais tempo: se precisar, tire alguns itens da bateria mista, não a leitura da explicação.</li>" +
-      "<li><b>De onde vêm:</b> primeiro as questões desta página, que têm explicação completa, e o restante dos seus cadernos do TEC. São cerca de 14.300 na pasta: a 200 por dia, levam uns 72 dias.</li>" +
+      "<li><b>De onde vêm:</b> todas estão nesta página, com explicação completa: itens de provas do Cebraspe reescritos, com a origem indicada, e itens autorais. São " + S.QUESTOES.length + " no total.</li>" +
+      "<li><b>Inéditas e revisão:</b> cada bloco traz primeiro as inéditas do assunto do dia e completa com revisão. A questão errada volta em 2 dias; a certa volta em 7, 21 e 45 dias. Exemplo: errou hoje, ela reaparece depois de amanhã, fechada, para você responder de novo.</li>" +
       "<li><b>Teoria antes, questão depois:</b> cada bloco abre só as partes da teoria daquele dia. Exemplo: RICMS está repartido em cinco dias.</li>" +
-      "<li><b>Ordem de cobrança:</b> dentro de cada matéria, vem primeiro o assunto com mais questões nos seus cadernos do TEC. Exemplo: em Direito Administrativo, improbidade (316) vem antes de licitações (176).</li>" +
+      "<li><b>Ordem de cobrança:</b> dentro de cada matéria, vem primeiro o assunto mais cobrado, pela contagem de 22/12/2026. Exemplo: em Direito Administrativo, improbidade vem antes de licitações.</li>" +
       "<li><b>Perdeu um bloco?</b> Ele vai para a lista de atrasados e o dia seguinte continua normal.</li></ul>"));
     h2(root, "Técnicas usadas");
     root.appendChild(el("div", "card", "<ul class='roteiro'>" +
@@ -680,5 +600,5 @@
   }
   window.addEventListener("hashchange", function () { if (location.hash !== "#cartoes" && sessao) sessao = null; desenha(true); });
   S.renderSemana = function () { desenha(); };
-  S._t = { dia: dia, estat: estat, ranking: ranking, revisoes: revisoes, relatorio: relatorio, divide: divide, planoTec: planoTec, meta: meta, A: A, CARTAS: CARTAS, cartasDoDia: cartasDoDia };
+  S._t = { dia: dia, estat: estat, ranking: ranking, revisoes: revisoes, relatorio: relatorio, planoDe: planoDe, soma: soma, meta: meta, A: A, CARTAS: CARTAS, cartasDoDia: cartasDoDia };
 })();

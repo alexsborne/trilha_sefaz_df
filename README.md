@@ -81,16 +81,16 @@ As páginas de `plano30h/` e `plano30h-estrategia/` carregam `assets/nuvem.js` (
 
 | Arquivo | Conteúdo |
 |---|---|
-| `dados.js` | disciplinas, pesos da prova de 2020, assuntos por número de questões no Índice dos cadernos do TEC, grade da semana (`S.SEMANA`) e data de início (`S.INICIO`) |
+| `dados.js` | disciplinas, pesos da prova de 2020, assuntos do mais ao menos cobrado, grade da semana (`S.SEMANA`) e data de início (`S.INICIO`) |
 | `conteudo/s1-p2.js`, `conteudo/s1-p1.js` | teoria, mapa mental e pontos (flashcards e comentários) dos assuntos da semana 1. Não mude o id de um ponto publicado |
 | `conteudo/ajuda.js` | funções que os demais arquivos de conteúdo usam. Carregar antes deles |
 | `conteudo/s1-mais.js`, `conteudo/s2-*.js` e seguintes | partes novas da semana 1 e teoria, mapa, pontos e questões das outras semanas (até `s15c.js`: os 204 assuntos, com 1.474 questões) |
 | `conteudo/fixar.js` | comparação do dia a dia e frase para fixar de cada questão |
-| `app.js` | abas, registro de questões, revisões, flashcards, gráficos e relatório para o Claude |
+| `app.js` | abas, escolha das questões do dia, revisões, flashcards, gráficos e relatório para o Claude |
 | `siglas.js` | glossário das siglas. Sigla nova: acrescente aqui |
 
-- **Onde achar no TEC:** `S.TEC_BUSCA` (palavras para o Ctrl+F no Índice), `S.TEC_MAT` (matéria) e o nome do caderno em `S.DISC[].tec`, com 1 se conferido e 0 se provável.
-- **Questões do TEC:** o plano abre o caderno por link e registra o resultado. Enunciados e comentários do TEC não são copiados, porque os termos de uso deles proíbem.
+- **Sem TEC:** desde 28/12/2026 todas as questões são resolvidas na página. `n`, em `dados.js`, só ordena os assuntos. Nada do TEC é copiado, porque os termos de uso deles proíbem.
+- **Questões de cada bloco (`planoDe` em `app.js`):** inéditas do assunto do dia, revisões vencidas (errada volta em 2 dias; certa, em 7, 21 e 45), inéditas de assuntos já vistos e, para completar, revisões adiantadas. As tentativas anteriores ficam em `pr[id].h`.
 - **Questões da página (`S.QUESTOES`):** `conteudo/s1-questoes.js` traz itens autorais, identificados como tal. As de prova oficial entram reescritas, com banca, órgão, cargo, ano e item de origem, mais explicação e exemplo próprios (formato no fim de `dados.js`).
 - **Desempenho pessoal:** não fica no repositório. Só no navegador e no Gist secreto da sincronização (`../plano30h/assets/nuvem.js`, chave `p30ciclo1`). A aba "Claude e sincronização" gera o relatório para colar na conversa.
 - O cartão em `planos.html` é inserido por `comCiclo()`, porque a lista em si é cifrada.
