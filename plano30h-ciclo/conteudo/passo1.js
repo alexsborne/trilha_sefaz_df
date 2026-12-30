@@ -128,10 +128,11 @@ Imobilizado é o bem que a empresa usa por anos para trabalhar: máquina, forno,
 2. Divida por 48: 4.800 ÷ 48 = **R$ 100** por mês.
 3. Ache a proporção do mês: vendas tributadas (mais exportações) ÷ total de vendas.
 4. Multiplique: 100 × proporção = crédito do mês.
-| Mês | Tributadas | Isentas | Total | Proporção | Crédito
-| 1 | 50.000 | 0 | 50.000 | 100% | **100**
-| 2 | 25.000 | 25.000 | 50.000 | 50% | **50**
-| 3 | 0 | 50.000 | 50.000 | 0% | **0**
+Veja três meses, sempre com R$ 50.000 de vendas no total:
+| Mês | Vendas tributadas | Proporção | Crédito
+| 1 | 50.000 | 100% | **100**
+| 2 | 25.000 | 50% | **50**
+| 3 | 0 | 0% | **0**
 **Por que 48 meses?** A máquina ajuda a produzir por anos. A lei espalha o crédito por quatro anos em vez de liberar tudo no primeiro mês.
 **Por que só a parte tributada?** O crédito existe para abater o imposto das vendas. Se metade das vendas é isenta, metade do trabalho da máquina foi para vendas sem ICMS, e essa metade não dá crédito.
 **Quatro situações que caem**
@@ -254,7 +255,7 @@ Uma empresa paga por toda a cadeia. Decore a ordem: próprio, base com margem, t
 | Fábrica | 100 | 20 | 0 | 20
 | Distribuidora | 120 | 24 | 20 | 4
 | Mercado | 140 | 28 | 24 | 4
-| Total | | | | **28**
+| Total | Tudo | 72 | 44 | **28**
 O total é o mesmo: 28. A substituição só junta tudo na fábrica.
 | Tipo | O que se paga | Exemplo
 | Para trás (diferimento) | Etapas que já passaram | Laticínio paga pelo leite do produtor

@@ -69,13 +69,14 @@ ex: acidente de trabalho recebe a mesma preferência do salário.
 § CTN, art. 186.
 @fal|Na falência, a fila muda
 **Massa falida com R$ 1.000.000**
-| Ordem | Credor | Crédito | Recebe | Sobra
-| Antes | Dívidas da própria massa | 100 mil | 100 | 900
-| 1º | Trabalho até 150 mínimos e acidente | 300 mil | 300 | 600
-| 2º | Banco com garantia real | 400 mil | 400 | 200
-| 3º | Tributos, **sem multa** | 350 mil | **200** | 0
-| 4º | Comuns (quirografários) | 500 mil | 0 | 0
-| 5º | Multas, inclusive tributárias | 80 mil | 0 | 0
+Valores em milhares de reais:
+| Quem recebe | Deve | Recebe | Sobra
+| Antes: dívidas da massa | 100 | 100 | 900
+| 1º: trabalho até 150 mínimos e acidente | 300 | 300 | 600
+| 2º: banco com garantia real | 400 | 400 | 200
+| 3º: tributos, **sem multa** | 350 | **200** | 0
+| 4º: comuns | 500 | 0 | 0
+| 5º: multas | 80 | 0 | 0
 1. Tire primeiro o que surgiu depois da falência.
 2. Siga a fila até o dinheiro acabar.
 ex: empregado com crédito acima de 150 salários mínimos: o excesso cai para a fila dos comuns.

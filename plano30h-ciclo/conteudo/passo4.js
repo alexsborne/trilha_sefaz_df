@@ -396,10 +396,11 @@ ex: decreto de 5/6 antecipa o vencimento de julho do dia 20 para o dia 10. A loj
 1. **Anual**: ano seguinte. Libera em 1º/1/2027.
 2. **Noventena**: 90 dias da publicação. Libera em 20/3/2027.
 3. Vale a data **mais distante**: 20/3/2027.
-| Publicação | Anual | 90 dias | Vale
-| 20/12/2026 | 1º/1/2027 | 20/3/2027 | 20/3/2027
-| 10/5/2026 | 1º/1/2027 | 8/8/2026 | 1º/1/2027
-| 3/10/2026 | 1º/1/2027 | 1º/1/2027 | 1º/1/2027
+A anual, para qualquer lei de 2026, libera em 1º/1/2027. Compare com os 90 dias:
+| Lei de 2026 | 90 dias | Vale em
+| 20/12 | 20/3/2027 | 20/3/2027
+| 10/5 | 8/8/2026 | 1º/1/2027
+| 3/10 | 1º/1/2027 | 1º/1/2027
 **Por que existem duas?** Só com a anual, uma lei de 31/12 valeria no dia seguinte. A noventena evita essa surpresa.
 ex: loja vende R$ 10.000 em 10/2/2027, depois da lei de 20/12. Paga pela alíquota **antiga**.
 ! Não se somam os prazos: não é 1º/1 mais 90 dias. As duas contas partem da publicação e correm juntas.

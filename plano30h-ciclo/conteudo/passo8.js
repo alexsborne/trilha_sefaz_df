@@ -760,7 +760,7 @@ ex: um filho mora fora e não paga. Isso não aumenta o imposto dos outros.
 ex: herdeiro comum e **legatário** (quem recebeu um relógio por testamento) também são fatos distintos.
 ! O item diz “fato gerador único, com tantos contribuintes quantos herdeiros”. Errado: são **tantos fatos geradores** quantos forem os beneficiários.
 = Um imposto por pessoa.
-§ CTN, art. 35, parágrafo único, na redação original; Lei 3.804/2006.
+§ Lei 3.804/2006. A regra também estava no CTN, art. 35, parágrafo único, revogado pela LC 227/2026.
 `);
   P("LT.ipva", `
 @fg|IPVA: três datas possíveis
