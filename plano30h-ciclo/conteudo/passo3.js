@@ -444,7 +444,7 @@ Vem no mesmo carnê, mas é outro tributo.
 | Tipo | Imposto | Taxa
 | Paga por | Ter o imóvel | Coleta de lixo do imóvel
 | Imune ao imposto, paga? | Não | **Sim**
-ex: carnê com IPTU de R$ 900 e TLP de R$ 400. Uma igreja em prédio próprio: IPTU zero, TLP a pagar, salvo isenção em lei.
+ex: carnê com IPTU de R$ 900 e TLP de R$ 400. Uma escola sem fins lucrativos em prédio próprio: IPTU zero, TLP a pagar, salvo isenção em lei. (Templos têm essa isenção na lei do DF.)
 1. Está no mesmo boleto? Só para economizar papel.
 2. É o mesmo tributo? Não.
 A lista de taxas do CTDF, de 1994, foi mudada pela LC 783/2008, que manteve a TLP.
