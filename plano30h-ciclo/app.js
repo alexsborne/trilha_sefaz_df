@@ -52,6 +52,7 @@
       if (a.c) a.c.pontos.forEach(function (p) { CARTAS.push({ id: a.id + "/" + p[0], a: a, p: p }); });
     });
   });
+  Object.keys(S.PASSO || {}).forEach(function (id) { ((S.C || {})[id] || { pontos: [] }).pontos.forEach(function (p) { if (S.PASSO[id][p[0]]) p.passo = S.PASSO[id][p[0]].h; }); });
   function ponto(a, id) { return a.c && a.c.pontos.filter(function (p) { return p[0] === id; })[0]; }
 
   /* ---------- respostas: pr[id] = {t, r, m, h}; h guarda as tentativas anteriores, [[data, resposta], ...] ---------- */
@@ -387,7 +388,9 @@
   /* ---------- motivo do erro e comentário ---------- */
   var MOTIVOS = [["conteudo", "Não sabia o conteúdo"], ["confusao", "Confundi conceitos"], ["leitura", "Li mal o item"], ["lei", "Esqueci a lei seca"], ["conta", "Errei a conta"], ["chute", "Chutei"]];
   var aberto = {}; /* última questão registrada em cada assunto, para manter o comentário na tela */
-  function comentario(p) { return "<p><b>" + p[1] + "</b></p><p>" + p[2] + "</p><div class='ex'><b>Exemplo:</b> " + p[3] + "</div>"; }
+  /* explicação passo a passo do ponto (S.passo); sem ela, vale a resposta curta do cartão */
+  function passo(p) { return p.passo ? "<div class='resumo passo'>" + p.passo + "</div>" : ""; }
+  function comentario(p) { if (p.passo) return "<p><b>" + p[1] + "</b></p><p>" + p[2] + "</p>" + passo(p); return "<p><b>" + p[1] + "</b></p><p>" + p[2] + "</p><div class='ex'><b>Exemplo:</b> " + p[3] + "</div>"; }
   var tecAberto = {};
   function registro(a) {
     var c = el("details", "card"), d = load(), id = aberto[a.id], x = id && d.q[id];
@@ -536,12 +539,18 @@
     };
     return t;
   }
+  /* cada parte da teoria: primeiro os pontos explicados um a um, depois o resumo com todas as regras */
+  function passos(a, n, resumo) {
+    var P = (S.PASSO || {})[a.id], l = P ? Object.keys(P).filter(function (x) { return P[x].sec === n; }) : [];
+    if (!l.length) return resumo;
+    return "<h4 class='pt'>Explicação passo a passo</h4>" + l.map(function (x, i) { return "<section class='passo'><h5>" + (i + 1) + ". " + P[x].t + "</h5>" + P[x].h + "</section>"; }).join("") + "<h4 class='pt'>Resumo com todas as regras</h4>" + resumo;
+  }
   function teoria(a, k) {
     var cx = el("div");
     /* reparte as partes da teoria pelos blocos do assunto; com menos partes que blocos, o bloco sem parte nova relê a última */
     var N = a.c.secoes.length, doBloco = function (i) { return Math.floor(i * a.blocos / N) + 1; }, abre = Math.max.apply(null, a.c.secoes.map(function (s, i) { return doBloco(i) <= (k || 1) ? doBloco(i) : 0; }));
     a.c.secoes.forEach(function (s, i) {
-      var dt = el("details", "card resumo", "<summary>" + (a.c.secoes.length > 1 ? (i + 1) + ". " : "") + s[0] + "</summary>" + s[1]);
+      var dt = el("details", "card resumo", "<summary>" + (a.c.secoes.length > 1 ? (i + 1) + ". " : "") + s[0] + "</summary>" + passos(a, i + 1, s[1]));
       if (!k || doBloco(i) === abre) dt.open = true;
       cx.appendChild(dt);
     });
@@ -715,7 +724,7 @@
       ok.onclick = function () { var a = s.a; sessao = null; if (a) location.hash = "assunto/" + a.id; else desenha(true); }; fim.appendChild(ok); root.appendChild(fim); return;
     }
     root.appendChild(el("p", "sub", (s.i + 1) + " de " + s.fila.length + " · " + k.a.disc.nome + ": " + link(k.a)));
-    var cd = el("div", "card flash", "<b>" + k.p[1] + "</b>" + (s.vira ? "<span>" + k.p[2] + "</span><div class='ex'><b>Exemplo:</b> " + k.p[3] + "</div>" : "")); root.appendChild(cd);
+    var cd = el("div", "card flash", "<b>" + k.p[1] + "</b>" + (s.vira ? "<span>" + k.p[2] + "</span><div class='ex'><b>Exemplo:</b> " + k.p[3] + "</div>" + (k.p.passo ? "<details class='regra'><summary>Explicação passo a passo</summary>" + passo(k.p) + "</details>" : "") : "")); root.appendChild(cd);
     var rw = el("div", "row"); rw.style.justifyContent = "center";
     if (!s.vira) { rw.innerHTML = "<button class='btn pri'>Mostrar resposta</button>"; rw.firstChild.onclick = function () { s.vira = true; desenha(); }; }
     else {

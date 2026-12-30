@@ -22,6 +22,37 @@
      na ordem em que os conceitos aparecem: o nó, depois os filhos dele. Mudou o mapa do assunto, mude aqui também. */
   S.MAPAX = {};
   S.mapaX = function (id, txt) { S.MAPAX[id] = txt.trim().split("\n").map(function (l) { return l.trim().split(" | "); }); };
+  /* S.passo: explicação passo a passo de cada ponto (flashcard) de um assunto. Aparece na teoria, no comentário da questão e no cartão.
+     "@ponto|Título" abre um ponto; "## 2" manda os pontos seguintes para a parte 2 da teoria. Dentro do ponto, cada linha é um parágrafo, ou:
+     "1. " passo numerado, "- " item de lista, **negrito**, "| a | b" linha de tabela (a primeira é o cabeçalho), "ex: " exemplo, "! " onde a banca engana,
+     "= " para fixar, "§ " base legal, "? pergunta => resposta" conta para treinar. Todo ponto do assunto precisa de uma explicação. */
+  S.PASSO = {};
+  S.passo = function (id, txt) {
+    var P = (S.PASSO[id] = {}), sec = 1, at;
+    var junta = function (l) {
+      var h = "", i = 0, pega = function (re) { var r = []; while (i < l.length && re.test(l[i])) r.push(l[i++].replace(re, "")); return r; }, li = function (r) { return r.map(function (x) { return "<li>" + x + "</li>"; }).join(""); };
+      while (i < l.length) {
+        var x = l[i];
+        if (/^\d+\. /.test(x)) h += "<ol>" + li(pega(/^\d+\. /)) + "</ol>";
+        else if (/^- /.test(x)) h += "<ul>" + li(pega(/^- /)) + "</ul>";
+        else if (/^\| /.test(x)) { var t = pega(/^\| /).map(function (z) { return z.split(" | "); }); h += S.H.t(t[0], t.slice(1)); }
+        else if (/^ex: /.test(x)) h += pega(/^ex: /).map(S.H.ex).join("");
+        else if (/^! /.test(x)) { var b = pega(/^! /); h += "<div class='dica'><b>Onde a banca engana:</b> " + (b.length > 1 ? "<ul>" + li(b) + "</ul>" : b[0]) + "</div>"; }
+        else if (/^= /.test(x)) h += "<p class='fixar'><b>Para fixar:</b> " + pega(/^= /).join(" ") + "</p>";
+        else if (/^§ /.test(x)) h += "<p class='small'><b>Base legal:</b> " + pega(/^§ /).join(" ") + "</p>";
+        else if (/^\? /.test(x)) h += pega(/^\? /).map(function (z) { var q = z.split(" => "); return "<details class='treino'><summary><b>Para testar:</b> " + q[0] + "</summary><p>" + q[1] + "</p></details>"; }).join("");
+        else { h += "<p>" + x + "</p>"; i++; }
+      }
+      return h;
+    };
+    txt.trim().replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split("\n").forEach(function (l) {
+      l = l.trim(); if (!l) return;
+      if (/^## \d/.test(l)) { sec = +l.slice(3); return; }
+      if (l[0] === "@") { var c = l.slice(1).split("|"); at = P[c[0]] = { t: c[1], sec: sec, l: [] }; return; }
+      at.l.push(l);
+    });
+    Object.keys(P).forEach(function (k) { P[k].h = junta(P[k].l); });
+  };
   /* S.assunto cria o assunto e as questões dele de uma vez (semana 3 em diante) */
   S.assunto = function (prefixo, id, o) {
     var l = {}; l[id] = o.itens; S.itens(prefixo, l);

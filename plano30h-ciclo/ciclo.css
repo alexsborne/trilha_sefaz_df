@@ -69,3 +69,13 @@ textarea.rel{width:100%;height:220px;font:13px/1.45 ui-monospace,monospace;borde
 .tec-l .tec-c{font-size:14px;overflow-wrap:anywhere}
 .tec-b{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:0 6px;white-space:nowrap}
 .nq{font-weight:700;font-size:15px;margin-bottom:2px}
+.resumo .pt{margin:18px 0 6px;padding-top:10px;border-top:2px solid var(--ac);font-size:16px}
+.resumo .pt:first-of-type{border-top:0;padding-top:0;margin-top:8px}
+.passo{border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--bg);text-align:left;font-size:16px}
+.passo h5{margin:2px 0 6px;font-size:16.5px;line-height:1.35}
+.passo ol,.passo ul{margin:6px 0;padding-left:22px}
+.passo li{margin:4px 0}
+.passo td{font-variant-numeric:tabular-nums}
+.passo .dica ul{margin:2px 0}
+.passo .treino{border:1px dashed var(--bd);border-radius:8px;padding:6px 10px;margin:8px 0}
+.passo .treino summary{cursor:pointer}
