@@ -91,6 +91,7 @@ As páginas de `plano30h/` e `plano30h-estrategia/` carregam `assets/nuvem.js` (
 | `conteudo/mapa*.js` | explicação e exemplo de cada conceito dos mapas mentais, na ordem do mapa. Mudou o mapa de um assunto, mude aqui também |
 | `conteudo/passo*.js` | explicação passo a passo de cada ponto dos 204 assuntos do ciclo (formato em `ajuda.js`, `S.passo`). Todo ponto desses assuntos precisa de uma; mudou a regra em um ponto, mude aqui também |
 | `conteudo/porque*.js` | resposta em uma frase, conceitos (cada um com exemplo) e exemplo do caso para cada questão do ciclo (formato em `ajuda.js`, `S.porque`). Questão nova ou gabarito mudado: escreva ou corrija a linha aqui também |
+| `conteudo/dificil*.js` | questões autorais difíceis, sempre de nível 3 na partida, já com conceitos e resposta direta. Identificador `dif1/ASSUNTO/posição`: só acrescente no fim das listas |
 | `conteudo/fixar.js` | comparação do dia a dia e frase para fixar de cada questão |
 | `app.js` | abas, fila, teste antes da teoria, escolha das questões, revisões, flashcards, gráficos e relatório para o Claude |
 | `siglas.js` | glossário das siglas. Sigla nova: acrescente aqui |
@@ -103,4 +104,3 @@ As páginas de `plano30h/` e `plano30h-estrategia/` carregam `assets/nuvem.js` (
 - **Questões da página (`S.QUESTOES`):** `conteudo/s1-questoes.js` traz itens autorais, identificados como tal. As de prova oficial entram reescritas, com banca, órgão, cargo, ano e item de origem, mais explicação e exemplo próprios (formato no fim de `dados.js`).
 - **Desempenho pessoal:** não fica no repositório. Só no navegador e no Gist secreto da sincronização (`../plano30h/assets/nuvem.js`, chave `p30ciclo1`). A aba "Claude e sincronização" gera o relatório para colar na conversa.
 - O cartão em `planos.html` é inserido por `comCiclo()`, porque a lista em si é cifrada.
-- `plano30h-ciclo/conteudo/dificil*.js`: questões autorais difíceis, sempre de nível 3 na partida, já com conceitos e resposta direta. Identificador `dif1/ASSUNTO/posição`: só acrescentar no fim das listas.
