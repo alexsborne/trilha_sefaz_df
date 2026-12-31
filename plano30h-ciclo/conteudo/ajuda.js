@@ -53,6 +53,19 @@
     });
     Object.keys(P).forEach(function (k) { P[k].h = junta(P[k].l); });
   };
+  /* S.porque: a explicação objetiva de cada questão de um assunto. Uma linha por conceito e uma por questão, com " | " entre os campos ("=" no lugar do exemplo mantém o que a questão já tem):
+     "~chave | Conceito | explicação | exemplo" e "prefixo/posição chave,chave | resposta em uma frase | exemplo do caso".
+     Em questão de prova o id é "seec2020/52". A chave vale no assunto e, se não houver nele, nos assuntos carregados antes. */
+  S.PORQUE = {}; S.CONCEITOS = {};
+  S.porque = function (id, txt) {
+    var meus = {};
+    txt.trim().replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split("\n").forEach(function (l) {
+      l = l.trim(); if (!l) return; var c = l.split(" | ");
+      if (l[0] === "~") { var k = c[0].slice(1).trim(); meus[k] = c.slice(1); if (!S.CONCEITOS[k]) S.CONCEITOS[k] = meus[k]; return; }
+      var e = c[0].indexOf(" "), q = c[0].slice(0, e).split("/"), qid = /^(seec|sefazce)/.test(q[0]) ? q.join("/") : q[0] + "/" + id + "/" + q[1];
+      S.PORQUE[qid] = { r: c[1], ex: c[2], c: c[0].slice(e + 1).split(",").map(function (k) { return meus[k.trim()] || S.CONCEITOS[k.trim()] || [k]; }), n: c.length };
+    });
+  };
   /* S.assunto cria o assunto e as questões dele de uma vez (semana 3 em diante) */
   S.assunto = function (prefixo, id, o) {
     var l = {}; l[id] = o.itens; S.itens(prefixo, l);

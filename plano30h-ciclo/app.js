@@ -428,10 +428,21 @@
   }
 
   /* ---------- questões da página: autorais e reescritas de provas oficiais ---------- */
+  /* "1) ... 2) ... 3) ..." vira lista numerada; texto corrido continua parágrafo */
+  function emLista(t) {
+    if (t.indexOf("1) ") !== 0) return "<p>" + t + "</p>";
+    var l = [], n = 2, resto = t.slice(3), i;
+    while ((i = resto.indexOf(" " + n + ") ")) >= 0) { l.push(resto.slice(0, i)); resto = resto.slice(i + (" " + n + ") ").length); n++; }
+    return "<ol>" + l.concat(resto).map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>";
+  }
+  /* Ordem: resposta em uma frase, conceitos da questão (cada um com exemplo), passo a passo, exemplo do caso, pegadinha e frase para fixar.
+     Resposta, conceitos e exemplo vêm de conteudo/porque*.js (S.porque, em ajuda.js). */
   function explicacao(Q, a) {
-    var i = Q.id.lastIndexOf("/"), f = Q.fixa ? [Q.dia, Q.fixa] : S.FIXAR && (S.FIXAR[Q.id.slice(0, i)] || [])[Q.id.slice(i + 1) - 1], p = ponto(a, Q.ponto);
-    return "<div class='resumo'><p><b>Por quê, passo a passo:</b> " + Q.com + "</p><div class='ex'><b>Exemplo:</b> " + Q.ex + "</div>" + (f ? "<p><b>No dia a dia:</b> " + f[0] + "</p>" : "") + (Q.erro ? "<div class='dica'><b>Onde a banca engana:</b> " + Q.erro + "</div>" : "") + (f ? "<p class='fixar'><b>Para fixar:</b> " + f[1] + "</p>" : "") + "</div>" +
-      (p ? "<details class='regra'><summary>Regra completa deste ponto</summary>" + comentario(p) + "<p>" + link(a, "Abrir a teoria do assunto") + "</p></details>" : "");
+    var i = Q.id.lastIndexOf("/"), f = Q.fixa ? [Q.dia, Q.fixa] : S.FIXAR && (S.FIXAR[Q.id.slice(0, i)] || [])[Q.id.slice(i + 1) - 1], p = ponto(a, Q.ponto), w = S.PORQUE[Q.id];
+    var dia = f ? "<p><b>No dia a dia:</b> " + f[0] + "</p>" : "";
+    return "<div class='resumo'>" + (w ? "<p class='direta'>" + w.r + "</p><div class='conc'><b>Conceitos desta questão</b><ul>" + w.c.map(function (k) { return "<li><b>" + k[0] + ":</b> " + k[1] + ".<span class='ce'>Exemplo: " + k[2] + ".</span></li>"; }).join("") + "</ul></div>" : "") +
+      "<p class='rot'><b>Passo a passo</b></p>" + emLista(Q.com) + "<div class='ex'><b>Exemplo" + (w ? " do caso" : "") + ":</b> " + (w && w.ex !== "=" ? w.ex : Q.ex) + "</div>" + (w ? "" : dia) + (Q.erro ? "<div class='dica'><b>Onde a banca engana:</b> " + Q.erro + "</div>" : "") + (f ? "<p class='fixar'><b>Para fixar:</b> " + f[1] + "</p>" : "") + "</div>" +
+      (p || w && dia ? "<details class='regra'><summary>" + (p ? "Regra completa deste ponto" : "Comparação do dia a dia") + "</summary>" + (w ? dia : "") + (p ? comentario(p) + "<p>" + link(a, "Abrir a teoria do assunto") + "</p>" : "") + "</details>" : "");
   }
   var mexida = {}; /* respondidas ou reabertas agora: não somem da lista filtrada até trocar o filtro */
   var refazer = {}; /* questões já respondidas em outro dia e reabertas agora */
