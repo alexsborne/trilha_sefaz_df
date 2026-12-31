@@ -487,7 +487,62 @@
   }
 
   /* ---------- desenho ---------- */
-  var ABAS = [["hoje", "Hoje", abaHoje], ["ciclo", "Ciclos", abaCiclo], ["acertos", "Acertos", abaAcertos], ["rota", "Rota", abaRota], ["cai", "O que mais cai", abaCai], ["tecqc", "TEC x QC", abaTecQc], ["edital", "Edital", abaEdital]];
+  /* ---------- análise da semana: página e relatório para o Claude ----------
+     A semana vai de segunda a domingo. Nada é gravado: a conta sai das respostas. */
+  function segunda(s) { return maisDias(s, -((new Date(s + "T12:00:00").getDay() + 6) % 7)); }
+  function periodo(d, R, de, ate) {
+    var o = { de: de, ate: ate, q: 0, c: 0, e: 0, v: 0, dias: {}, d: {}, a: {}, m: {} };
+    function s(g, k, c, e) { var z = g[k] = g[k] || { c: 0, e: 0 }; z.c += c; z.e += e; }
+    function poe(t, k, a, c, e) { o.q += c + e; o.c += c; o.e += e; o.dias[t] = 1; s(o.d, k, c, e); if (a) s(o.a, a, c, e); }
+    R.forEach(function (x) { var t = dia(x.t); if (t < de || t > ate) return; if (x.r === "") { o.v++; o.q++; o.dias[t] = 1; return; } poe(t, x.Q.a.split(".")[0], x.Q.a, x.ok ? 1 : 0, x.ok ? 0 : 1); if (!x.ok) o.m[x.m || "sem"] = (o.m[x.m || "sem"] || 0) + 1; });
+    Object.keys(d.x).forEach(function (k) { var z = d.x[k], t = dia(z.t || +k); if (t >= de && t <= ate && D[z.d]) poe(t, z.d, A[z.a] ? z.a : null, z.c, z.q - z.c); });
+    o.nd = Object.keys(o.dias).length; o.ac = o.c + o.e ? o.c / (o.c + o.e) : null; return o;
+  }
+  function taxa(z) { return z && z.c + z.e ? z.c / (z.c + z.e) : null; }
+  function txt(z) { return z ? z.c + "/" + (z.c + z.e) + " (" + pct(taxa(z)) + ")" : "-"; }
+  function tresSemanas(d, R) { var m = segunda(hoje()); return { atual: periodo(d, R, m, hoje()), fech: periodo(d, R, maisDias(m, -7), maisDias(m, -1)), ant: periodo(d, R, maisDias(m, -14), maisDias(m, -8)) }; }
+  function relatorio(d, R, W) {
+    var s = tresSemanas(d, R), P = desempenho(d, R), T = [], tt = soma(W), px = W.filter(function (x) { return !x.ok; })[0], tm = tam(d);
+    function linha(n, o) { T.push("- " + n + " (" + br(o.de) + " a " + br(o.ate) + "): " + o.q + " questões em " + o.nd + " dias, " + (o.ac === null ? "sem respostas" : o.c + " certas, " + o.e + " erradas, " + pct(o.ac) + " de acerto") + (o.v ? ", " + o.v + " em branco" : "")); }
+    T.push("RELATÓRIO SEMANAL · " + TITULO, "Data: " + br(hoje()) + "/" + hoje().slice(0, 4) + " | Dia escolhido: " + tm.h + "h, " + tm.h * S.Q_HORA + " questões", "",
+      "PEDIDO: avalie meus acertos e erros da semana. Diga o que subiu, o que precisa de mais questões e o que estudar primeiro nesta semana.", "",
+      "ANDAMENTO: " + (px ? "ciclo " + px.w + ", etapa " + px.c + ", bloco " + px.num : "três ciclos concluídos") + " | " + tt.f + " de " + tt.t + " questões | " + tt.b + " de " + W.length + " blocos | erros a refazer: " + pendentes(R).length, "", "SEMANAS (segunda a domingo)");
+    linha("Última semana fechada", s.fech); linha("Semana anterior a ela", s.ant); linha("Semana atual, até hoje", s.atual);
+    T.push("", "DISCIPLINAS (parte da prova de 2020 | última semana fechada | semana anterior | semana atual | desde o início)");
+    Object.keys(D).filter(function (k) { return P[k] && P[k].n; }).sort(function (x, y) { return D[y].pts - D[x].pts; }).forEach(function (k) { T.push("- " + D[k].nome + " | " + pct(D[k].pts / TOTPTS) + " | " + txt(s.fech.d[k]) + " | " + txt(s.ant.d[k]) + " | " + txt(s.atual.d[k]) + " | " + txt(P[k])); });
+    var z = Object.keys(D).filter(function (k) { return D[k].as.length && !(P[k] && P[k].n); }); if (z.length) T.push("- Ainda sem respostas: " + z.map(function (k) { return D[k].nome; }).join(", "));
+    T.push("", "DIFICULDADE (certas/respondidas desde o início)"); [1, 2, 3].forEach(function (n) { var i = indice(R.filter(function (x) { return x.Q.nivel === n; })); T.push("- Nível " + n + " | " + (i.ac === null ? "-" : txt(i))); });
+    T.push("", "CICLOS"); S.CICLOS.forEach(function (c, i) { var l = W.filter(function (x) { return x.w === i + 1; }), sc = soma(l), x = indice([].concat.apply([], l.map(function (b) { return b.rs; }))); T.push("- " + c.nome + " | " + sc.f + " de " + sc.t + " questões | " + (x.ac === null ? "sem respostas" : pct(x.ac) + " de acerto")); });
+    T.push("", "TEMAS COM ACERTO ABAIXO DE 70% (mínimo de 3 respostas; última semana fechada | desde o início)");
+    var f = fracos(P); f.forEach(function (k) { T.push("- " + A[k].disc.nome + " > " + A[k].nome + " | " + txt(s.fech.a[k]) + " | " + txt(P[k])); }); if (!f.length) T.push("- nenhum");
+    T.push("", "MOTIVOS DOS ERROS (última semana fechada | semana atual)"); MOTIVOS.concat([["sem", "Sem motivo marcado"]]).forEach(function (m) { if (s.fech.m[m[0]] || s.atual.m[m[0]]) T.push("- " + m[1] + " | " + (s.fech.m[m[0]] || 0) + " | " + (s.atual.m[m[0]] || 0)); });
+    var al = alertas(d, R, W); T.push("", "AVISOS DA ABA ROTA"); al.forEach(function (x) { T.push("- " + x.replace(/<[^>]+>/g, "")); }); if (!al.length) T.push("- nenhum");
+    T.push("", "ERROS DAS DUAS ÚLTIMAS SEMANAS, UM A UM (data | tema | nível | motivo | item)");
+    var er = R.filter(function (x) { return x.r !== "" && !x.ok && dia(x.t) >= s.fech.de; }), MX = 150; er.slice(-MX).reverse().forEach(function (x) { var m = MOTIVOS.filter(function (y) { return y[0] === x.m; })[0]; T.push("- " + br(dia(x.t)) + " | " + A[x.Q.a].nome + " | " + x.Q.nivel + " | " + (m ? m[1] : "-") + " | " + String(x.Q.enun).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").slice(0, 140)); });
+    if (er.length > MX) T.push("- e mais " + (er.length - MX) + " erros mais antigos"); if (!er.length) T.push("- nenhum");
+    return T.join("\n");
+  }
+  function abaAnalise(root, d, R, W) {
+    var s = tresSemanas(d, R), u = s.fech.q ? s.fech : s.atual, b = s.fech.q ? s.ant : s.fech, nome = s.fech.q ? "Última semana" : "Esta semana";
+    h2(root, "Análise da semana", "A semana vai de segunda a domingo. Toda segunda, às 7h50, o Claude lê o relatório desta página e responde na conversa do projeto.");
+    if (!u.q) root.appendChild(el("div", "card", "Os números aparecem com as primeiras respostas."));
+    else {
+      root.appendChild(el("p", "small", "<b>" + nome + ":</b> " + br(u.de) + " a " + br(u.ate) + "."));
+      root.appendChild(el("div", "tiles", tile(n0(u.q), "questões") + tile(u.ac === null ? "-" : pct(u.ac), "de acerto" + (b.ac === null ? "" : "; antes, " + pct(b.ac))) + tile(u.nd, u.nd === 1 ? "dia de estudo" : "dias de estudo") + tile(u.e, "erros")));
+      var ks = Object.keys(u.d).sort(function (x, y) { return taxa(u.d[x]) - taxa(u.d[y]); });
+      if (ks.length) root.appendChild(el("div", "card rolar", "<table class='grid'><tr><th>Disciplina</th><th>Acerto</th><th>Semana anterior</th></tr>" + ks.map(function (k) {
+        var z = u.d[k], v = taxa(b.d[k]), t = taxa(z), df = v === null ? null : Math.round(100 * t) - Math.round(100 * v);
+        return "<tr><td>" + D[k].nome + "</td><td><b>" + pct(t) + "</b><br><small>" + z.c + " de " + (z.c + z.e) + "</small></td><td>" + (v === null ? "Sem respostas" : pct(v) + "<br><small>" + (df > 0 ? "▲ subiu " + df : df < 0 ? "▼ caiu " + -df : "igual") + (df ? (Math.abs(df) === 1 ? " ponto" : " pontos") : "") + "</small>") + "</td></tr>";
+      }).join("") + "</table>"));
+    }
+    h2(root, "Relatório para o Claude", "Se o Claude não conseguir abrir o seu navegador na segunda, copie o relatório e cole na conversa. Ele fica só neste aparelho e na sua sincronização.");
+    var c = el("div", "card", "<div class='row' style='margin-bottom:10px'><button class='btn pri'>Copiar relatório</button><span role='status'></span></div><textarea id='relatorio' readonly aria-label='Relatório semanal' style='width:100%;box-sizing:border-box;height:220px;font:13px/1.45 ui-monospace,monospace;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);padding:8px'></textarea>"), t = c.querySelector("textarea"), m = c.querySelector("[role=status]");
+    t.value = relatorio(d, R, W);
+    c.querySelector("button").onclick = function () { function ok() { m.textContent = "Copiado."; } function mao() { t.focus(); t.select(); m.textContent = document.execCommand("copy") ? "Copiado." : "Texto selecionado: copie com Ctrl+C."; } if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(ok, mao); else mao(); };
+    root.appendChild(c);
+  }
+
+  var ABAS = [["hoje", "Hoje", abaHoje], ["ciclo", "Ciclos", abaCiclo], ["acertos", "Acertos", abaAcertos], ["rota", "Rota", abaRota], ["analise", "Análise", abaAnalise], ["cai", "O que mais cai", abaCai], ["tecqc", "TEC x QC", abaTecQc], ["edital", "Edital", abaEdital]];
   function desenha(topo) {
     var app = document.getElementById("app"), d = S.load(), R = respostas(d), W = semana(d, R), y = window.scrollY, h = decodeURIComponent(location.hash.slice(1)).split("/"), at = ABAS.filter(function (x) { return x[0] === h[0]; })[0] || ABAS[0], ab = {}, anc = null;
     if (!topo) {
