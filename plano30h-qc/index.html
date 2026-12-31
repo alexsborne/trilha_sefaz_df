@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QC 30h</title>
+<link rel="stylesheet" href="../plano30h/assets/app.css">
+<link rel="stylesheet" href="qc.css">
+</head><body><div class="wrap" id="app"><p class="sub">Carregando as questões…</p></div>
+<script>
+/* As questões ficam em plano30h-ciclo/conteudo. A lista de arquivos é lida do index.html de lá, para acompanhar o que for acrescentado. Mapas mentais não entram. */
+(function () {
+  "use strict";
+  var B = "../plano30h-ciclo/", app = document.getElementById("app");
+  function carrega(l) {
+    var falta = l.length, falhou = 0;
+    l.forEach(function (u) {
+      var s = document.createElement("script"); s.async = false; s.src = u;
+      s.onload = s.onerror = function (e) { if (e.type === "error") falhou++; if (!--falta && falhou) document.body.insertAdjacentHTML("afterbegin", "<p class='card aviso'>Parte do conteúdo não carregou. Confira a internet e abra a página de novo.</p>"); };
+      document.body.appendChild(s);
+    });
+  }
+  fetch(B, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+    var l = [B + "dados.js"], re = /src="(conteudo\/[^"]+)"/g, m;
+    while ((m = re.exec(t))) if (!/\/mapa\d*\.js/.test(m[1])) l.push(B + m[1]);
+    carrega(l.concat(["dados.js", "conteudo/qc1.js", "conteudo/qc2.js", "conteudo/qc3.js", "conteudo/conceitos.js", "conteudo/conceitos2.js", "conteudo/conceitos3.js", "app.js", B + "siglas.js", "../plano30h/assets/nuvem.js", "inicio.js"]));
+  }).catch(function () { app.innerHTML = "<p class='card'>Não consegui carregar as questões. Confira a internet e abra a página de novo.</p>"; });
+})();
+</script>
+</body></html>
