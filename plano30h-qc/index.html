@@ -20,7 +20,10 @@
   fetch(B, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
     var l = [B + "dados.js"], re = /src="(conteudo\/[^"]+)"/g, m;
     while ((m = re.exec(t))) if (!/\/mapa\d*\.js/.test(m[1])) l.push(B + m[1]);
-    carrega(l.concat(["dados.js", "conteudo/qc1.js", "conteudo/qc2.js", "conteudo/qc3.js", "conteudo/conceitos.js", "conteudo/conceitos2.js", "conteudo/conceitos3.js", "conteudo/conceitos4.js", "app.js", B + "siglas.js", "../plano30h/assets/nuvem.js", "inicio.js"]));
+    l = l.concat(["dados.js", "conteudo/qc1.js", "conteudo/qc2.js", "conteudo/qc3.js", "conteudo/conceitos.js", "conteudo/conceitos2.js", "conteudo/conceitos3.js", "conteudo/conceitos4.js", "app.js", B + "siglas.js", "../plano30h/assets/nuvem.js", "inicio.js"]);
+    /* Confere no servidor se cada arquivo mudou, para não misturar versão guardada com versão nova. Espera no máximo 6 segundos. */
+    var confere = Promise.all(l.map(function (u) { return fetch(u, { cache: "no-cache" }).then(function (r) { return r.blob(); }).catch(function () {}); }));
+    Promise.race([confere, new Promise(function (ok) { setTimeout(ok, 6000); })]).then(function () { carrega(l); });
   }).catch(function () { app.innerHTML = "<p class='card'>Não consegui carregar as questões. Confira a internet e abra a página de novo.</p>"; });
 })();
 </script>
