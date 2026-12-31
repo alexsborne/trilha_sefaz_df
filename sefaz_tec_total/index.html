@@ -22,7 +22,7 @@
     var t = ts[0], l = [B + "dados.js", "dados.js"], re = /src="(conteudo\/[^"]+)"/g, rq = /"((?:conteudo\/[^"]+|edital)\.js)"/g, m;
     while ((m = re.exec(t))) if (!/\/mapa\d*\.js/.test(m[1])) l.push(B + m[1]);
     while ((m = rq.exec(ts[1]))) l.push(C + m[1]);
-    l = l.concat(["conteudo/tec1.js", "app.js", B + "siglas.js", "../plano30h/assets/nuvem.js", "inicio.js"]);
+    l = l.concat(["conteudo/tec1.js", "conteudo/tec2.js", "app.js", B + "siglas.js", "../plano30h/assets/nuvem.js", "inicio.js"]);
     /* Confere no servidor se cada arquivo mudou, para não misturar versão guardada com versão nova. Espera no máximo 6 segundos. */
     var confere = Promise.all(l.map(function (u) { return fetch(u, { cache: "no-cache" }).then(function (r) { return r.blob(); }).catch(function () {}); }));
     Promise.race([confere, new Promise(function (ok) { setTimeout(ok, 6000); })]).then(function () { carrega(l); });
