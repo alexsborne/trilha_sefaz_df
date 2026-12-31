@@ -1,4 +1,4 @@
-/* QC 30h: números e critérios. Ciclo inteiro de 4 semanas de 30 horas.
+/* QC 30h: números e critérios. Três ciclos completos de 40 horas.
    Fonte: QConcursos (questoes-de-concursos/disciplinas), lido em 30/12/2026. Só contagens: nenhuma questão de lá foi copiada.
    T: assunto do banco -> [questões no QConcursos (todas as bancas), endereço do tema no site, questões do Cebraspe de 2022 a 2026].
    Endereço ou número ausente: não foi conferido, e a página abre a disciplina inteira. Prova de 2020: itens e pesos do edital da SEEC-DF. */
@@ -17,7 +17,12 @@ window.SEFAZ = window.SEFAZ || {};
   };
   /* temas com muita questão no site e sem assunto próprio no Ciclo 30h */
   S.NOVOS = {
-    AUD: [["relat", "Relatório e opinião do auditor"], ["ci", "Controle interno e gestão de riscos (COSO)"]],
+    LT: [["acess", "Obrigações acessórias: cupom fiscal, NF-e e livro fiscal eletrônico"]],
+    AP: [["gestao", "Gestão pública: compliance, redes, qualidade e ética"]],
+    DA: [["terc", "Lei das Estatais (13.303/2016) e terceiro setor"]],
+    CEP: [["espec", "Civil: contratos em espécie"], ["fam", "Civil: casamento e regime de bens"]],
+    MAT: [["conj", "Conjuntos, lógica de primeira ordem e problemas matriciais"]],
+    AUD: [["trib", "Auditoria tributária: caixa, passivo fictício e receita omitida"], ["iss", "Auditoria do ISS: base de cálculo por setor"], ["relat", "Relatório e opinião do auditor"], ["ci", "Controle interno e gestão de riscos (COSO)"]],
     CG: [["prov", "Provisões e contingências (CPC 25)"], ["imob", "Imobilizado, intangível e valor recuperável"], ["mep", "Investimentos e equivalência patrimonial"]]
   };
   S.T = {
@@ -42,13 +47,12 @@ window.SEFAZ = window.SEFAZ || {};
   S.SEM = { "AUD.gov": 150, "DT.juris": 400, "CC.compara": 98, "ECO.deficit": 700, "ECO.efic": 300, "ECO.custos": 500, "CDF.real": 80, "CDF.geo": 20, "LT.confaz": 1, "LT.benef": 1 };
   /* itens da prova de 2020 por assunto de Legislação Tributária: mandam na ordem dela */
   S.LT20 = { ricms: 3, riss: 2, kandir: 1, tlp: 1, ctdf: 3, pat: 3, iptu: 3, ipva: 3, itbi: 3, dl82: 2, sn: 2, lodf: 3, etica: 2 };
-  /* Ciclo inteiro: 4 semanas de 30 blocos de 1 hora (120 horas), em 12 ciclos de 10 blocos. Cada bloco tem duas fatias de 20 questões (30 minutos).
-     Fatias por disciplina: o bastante para todas as questões do banco aparecerem, com espaço para a volta dos erros; a sobra vai para a Prova 2, que tem peso 3.
-     A semana 1 é a mesma do plano de uma semana: não mudar, para não perder respostas. REV: só o que errou. */
-  S.SEMANAS = [
-    { nome: "Semana 1 · Base", txt: "O que mais cai, com as questões mais fáceis de cada tema", b: ["LT LT", "AUD AUD", "DT PT", "CG CC", "LT DF", "DT MAT", "AUD CEP", "LT ECO", "DT DA", "CPU TI", "LT LT", "AUD CG", "DT DT", "CC AUD", "LT PT", "DF MAT", "AUD AUD", "DT CEP", "CG LT", "ECO DC", "LT LT", "AUD CC", "DT CG", "LT PT", "AUD CPU", "DF TI", "LT CG", "DT DA", "AUD AP", "REV REV"] },
-    { nome: "Semana 2 · Avanço", txt: "Volta das questões erradas e entrada dos temas que faltavam", b: ["LT CEP", "AUD CPU", "DT DA", "CG DC", "DF ECO", "CC MAT", "LT AP", "AUD PT", "DT TI", "CG LT", "DF CEP", "AUD CPU", "DT CEP", "LT DA", "CG DC", "CC ECO", "AUD MAT", "DT CDF", "DF CEP", "LT AP", "CG AUD", "DT PT", "LT TI", "CC CPU", "DF DA", "CG DC", "AUD ECO", "DT MAT", "LT CEP", "REV REV"] },
-    { nome: "Semana 3 · Aprofundamento", txt: "Temas menos cobrados e questões mais longas", b: ["LT CEP", "DT TI", "AUD CPU", "CC DA", "CG DC", "DF ECO", "LT MAT", "DT AP", "AUD PT", "LT CC", "CG CEP", "DF TI", "DT CEP", "LT CPU", "AUD DA", "DT DC", "CC ECO", "CG MAT", "DF TI", "LT CEP", "AUD AP", "DT PT", "LT CPU", "CC DA", "CG DC", "DF ECO", "AUD MAT", "DT TI", "LT CEP", "REV REV"] },
-    { nome: "Semana 4 · Prova", txt: "As questões mais difíceis, os últimos temas e o fechamento dos erros", b: ["DT CEP", "LT MAT", "AUD TI", "CG CPU", "CC DA", "DF DC", "DT ECO", "LT AP", "AUD PT", "DT CEP", "LT MAT", "CG TI", "DT CPU", "LT DA", "AUD DC", "CC ECO", "DF CDF", "CG CEP", "DT MAT", "LT TI", "AUD AP", "DT PT", "LT CPU", "CC DA", "DF DC", "CG ECO", "AUD CEP", "DT MAT", "LT TI", "REV REV"] }
+  /* Três ciclos completos, de 40 blocos de 1 hora (120 horas). Cada ciclo passa por todas as disciplinas e tem 4 etapas de 10 blocos. Cada bloco tem duas fatias de 20 questões (30 minutos).
+     Fatias por disciplina em cada ciclo: o bastante para as questões do nível daquele ciclo, com espaço para a volta dos erros; a sobra vai para a Prova 2, que tem peso 3.
+     Os 30 primeiros blocos do ciclo 1 não podem mudar: há respostas guardadas neles. */
+  S.CICLOS = [
+    { nome: "Ciclo 1 · Base", txt: "Todas as disciplinas, com as questões mais fáceis de cada tema", b: ["LT LT", "AUD AUD", "DT PT", "CG CC", "LT DF", "DT MAT", "AUD CEP", "LT ECO", "DT DA", "CPU TI", "LT LT", "AUD CG", "DT DT", "CC AUD", "LT PT", "DF MAT", "AUD AUD", "DT CEP", "CG LT", "ECO DC", "LT LT", "AUD CC", "DT CG", "LT PT", "AUD CPU", "DF TI", "LT CG", "DT DA", "AUD AP", "REV REV", "ECO MAT", "TI CEP", "DA DC", "DF CPU", "CEP AP", "CDF ECO", "CEP MAT", "TI DA", "DC CEP", "REV REV"] },
+    { nome: "Ciclo 2 · Avanço", txt: "Todas as disciplinas de novo, com as questões médias e a volta dos erros", b: ["CDF LT", "CEP AUD", "CG DT", "CC DF", "CPU MAT", "TI PT", "ECO DA", "AP DC", "LT CEP", "AUD CG", "DT CC", "DF CPU", "MAT TI", "LT CEP", "PT ECO", "DA AP", "DC AUD", "CG DT", "CC DF", "LT CEP", "CPU MAT", "TI AUD", "CG DT", "PT ECO", "DA AP", "DC LT", "CEP CC", "DF CPU", "MAT TI", "AUD CG", "DT LT", "CEP PT", "ECO DA", "AP DC", "CC DF", "CPU MAT", "TI AUD", "CG DT", "LT CEP", "REV REV"] },
+    { nome: "Ciclo 3 · Prova", txt: "Todas as disciplinas pela terceira vez, com as questões mais difíceis e o fechamento dos erros", b: ["AP CDF", "LT AUD", "DT CEP", "CG LT", "DF ECO", "MAT AUD", "DA CC", "LT DT", "PT CPU", "TI AUD", "DC LT", "CEP CG", "DT AUD", "LT DF", "ECO MAT", "DA LT", "AUD CEP", "DT LT", "CC PT", "AUD CG", "CPU TI", "LT DC", "DT CEP", "AUD LT", "AP DF", "ECO MAT", "DA LT", "AUD DT", "CG CEP", "LT AUD", "CC PT", "DT LT", "CPU TI", "DC AUD", "DF ECO", "LT MAT", "DA CG", "CEP DT", "AUD LT", "REV REV"] }
   ];
 })(window.SEFAZ);
