@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sefaz_tec_total</title>
+<link rel="stylesheet" href="../plano30h/assets/app.css">
+<link rel="stylesheet" href="tec.css">
+</head><body><div class="wrap" id="app"><p class="sub">Carregando as questões…</p></div>
+<script>
+/* As questões ficam em plano30h-ciclo/conteudo e plano30h-qc/conteudo. As listas de arquivos são lidas do index.html de cada um, para acompanhar o que for acrescentado. Mapas mentais não entram. */
+(function () {
+  "use strict";
+  var B = "../plano30h-ciclo/", C = "../plano30h-qc/", app = document.getElementById("app");
+  function carrega(l) {
+    var falta = l.length, falhou = 0;
+    l.forEach(function (u) {
+      var s = document.createElement("script"); s.async = false; s.src = u;
+      s.onload = s.onerror = function (e) { if (e.type === "error") falhou++; if (!--falta && falhou) document.body.insertAdjacentHTML("afterbegin", "<p class='card aviso'>Parte do conteúdo não carregou. Confira a internet e abra a página de novo.</p>"); };
+      document.body.appendChild(s);
+    });
+  }
+  function texto(u) { return fetch(u, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.text(); }); }
+  Promise.all([texto(B), texto(C)]).then(function (ts) {
+    var t = ts[0], l = [B + "dados.js", "dados.js"], re = /src="(conteudo\/[^"]+)"/g, rq = /"((?:conteudo\/[^"]+|edital)\.js)"/g, m;
+    while ((m = re.exec(t))) if (!/\/mapa\d*\.js/.test(m[1])) l.push(B + m[1]);
+    while ((m = rq.exec(ts[1]))) l.push(C + m[1]);
+    l = l.concat(["app.js", B + "siglas.js", "../plano30h/assets/nuvem.js", "inicio.js"]);
+    /* Confere no servidor se cada arquivo mudou, para não misturar versão guardada com versão nova. Espera no máximo 6 segundos. */
+    var confere = Promise.all(l.map(function (u) { return fetch(u, { cache: "no-cache" }).then(function (r) { return r.blob(); }).catch(function () {}); }));
+    Promise.race([confere, new Promise(function (ok) { setTimeout(ok, 6000); })]).then(function () { carrega(l); });
+  }).catch(function () { app.innerHTML = "<p class='card'>Não consegui carregar as questões. Confira a internet e abra a página de novo.</p>"; });
+})();
+</script>
+</body></html>

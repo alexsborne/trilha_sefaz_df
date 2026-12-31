@@ -104,3 +104,12 @@ As páginas de `plano30h/` e `plano30h-estrategia/` carregam `assets/nuvem.js` (
 - **Questões da página (`S.QUESTOES`):** `conteudo/s1-questoes.js` traz itens autorais, identificados como tal. As de prova oficial entram reescritas, com banca, órgão, cargo, ano e item de origem, mais explicação e exemplo próprios (formato no fim de `dados.js`).
 - **Desempenho pessoal:** não fica no repositório. Só no navegador e no Gist secreto da sincronização (`../plano30h/assets/nuvem.js`, chave `p30ciclo1`). A aba "Claude e sincronização" gera o relatório para colar na conversa.
 - O cartão em `planos.html` é inserido por `comCiclo()`, porque a lista em si é cifrada.
+
+## sefaz_tec_total
+
+`sefaz_tec_total/` é o 1º ciclo completo da SEFAZ-DF (4 semanas de 30 horas, 217 temas), com as funções do QC 30h e a estimativa feita pela página pública de matérias do TEC (só nomes de assuntos e contagens; nada de questões ou comentários de lá).
+
+- `dados.js`: contagem, peso, meta e assuntos do TEC por tema (`S.TEC`), critérios no topo do arquivo e as semanas (`S.SEMANAS`). Não mude `S.SEMANAS` depois de haver respostas salvas.
+- `app.js`: abas e escolha das questões. `plano()` divide a meta de cada tema pelas horas que restam da disciplina, para nenhum tema ficar de fora.
+- As questões vêm de `plano30h-ciclo/conteudo` e `plano30h-qc/conteudo` (e `edital.js`); as listas de arquivos são lidas do `index.html` de cada um. Não mude ids publicados.
+- O desempenho fica no navegador (chave `ptectotal1`) e no Gist secreto da sincronização.

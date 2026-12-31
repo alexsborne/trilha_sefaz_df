@@ -53,9 +53,10 @@ async function derivar(senha){
 const pronto = new Promise(r => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", r) : r());
 /* cartão do Ciclo 30h: acrescentado depois de abrir a lista, que fica cifrada em D.dados */
 const CICLO = '<a class="plano" style="--c:#0f8a5f" href="plano30h-ciclo/"><b>SEFAZ - DF - Ciclo 30 h (TecConcursos)</b><span>Fila em três voltas, em dias de 1h, 3h ou 5h, com teste antes da teoria: teoria com exemplos, explicação passo a passo de cada questão, mapas mentais, flashcards, revisões e gráficos de desempenho, da base ao mais difícil, com mais peso para o que mais cai.</span></a>';
+const TECTOTAL = '<a class="plano" style="--c:#2f6fde" href="sefaz_tec_total/"><b>sefaz_tec_total</b><span>O 1º ciclo de todas as disciplinas da SEFAZ-DF em 4 semanas de 30 horas, com horas e metas estimadas pela página de matérias do TEC. Só questões comentadas, com gráficos, índices de acerto, quanto falta, correção de rota e o assunto do TEC de cada hora.</span></a>';
 const QC30 = '<a class="plano" style="--c:#2f6fde" href="plano30h-qc/"><b>QC 30h</b><span>Três ciclos completos de 40 horas, cada um com todas as disciplinas do edital de 2020, só com questões comentadas e sem teoria: do mais fácil ao mais difícil, começando pelo que mais cai segundo o QConcursos, com gráficos, índices de acerto, quanto falta, correção de rota e comparação com o TEC.</span></a>';
 const poeAntes = (html, pasta, cartao) => html.includes('href="' + pasta + '/"') ? html : html.replace(/<a\b[^>]*href="plano30h\/"/, m => cartao + "\n" + m);
-const comCiclo = html => poeAntes(poeAntes(html, "plano30h-qc", QC30), "plano30h-ciclo", CICLO);
+const comCiclo = html => poeAntes(poeAntes(poeAntes(html, "sefaz_tec_total", TECTOTAL), "plano30h-qc", QC30), "plano30h-ciclo", CICLO);
 async function escrever(html){ await pronto; document.open(); document.write(comCiclo(html)); document.close(); }
 /* página inicial: depois da senha, escolhe entre SEFAZ e CGU (uma vez por aba; ?escolher mostra de novo) */
 const ESCOLHA = false, EK = "sefazdf_escolheu";
