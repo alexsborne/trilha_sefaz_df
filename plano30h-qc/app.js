@@ -266,6 +266,7 @@
       pl.innerHTML = "<span>Feitas <b>" + z.n + "/" + tot + "</b></span><span class='ok-t'>Certas <b>" + z.c + "</b></span><span class='er-t'>Erradas <b>" + z.e + "</b></span><span>Acerto <b>" + (z.ac === null ? "–" : pct(z.ac)) + "</b></span>";
       fimB.innerHTML = "";
       if (!pr) {
+        botaoProxima();
         var W2 = semana(dd, respostas(dd)), px = W2.filter(function (x) { return !x.ok; })[0], por = {};
         rr.forEach(function (x) { if (!x.ok) por[x.Q.a] = (por[x.Q.a] || 0) + 1; });
         var err = Object.keys(por).sort(function (x, y) { return por[y] - por[x]; }).slice(0, 4);
@@ -390,8 +391,34 @@
     if (h[0] === "bloco") abaBloco(app, d, R, W, h[1]); else at[2](app, d, R, W);
     app.querySelectorAll("details[data-ab]").forEach(function (x) { if (ab[x.dataset.ab]) x.open = true; });
     if (S.hl) S.hl.aplica();
+    botaoProxima();
     if (topo) window.scrollTo(0, 0); else { var e = anc && [].filter.call(app.querySelectorAll("[data-q]"), function (x) { return x.dataset.q === anc[0]; })[0]; window.scrollTo(0, e ? window.scrollY + e.getBoundingClientRect().top - anc[1] : y); }
+    if (levar) { levar = false; var liv = livreNaTela(true); if (liv) mostra(liv); }
   }
+  /* ---------- botão "Próxima não resolvida", em todas as páginas ---------- */
+  var levar = false;
+  function mostra(c) {
+    var pl = document.querySelector(".placar"), y = c.getBoundingClientRect().top - (pl ? pl.offsetHeight : 0) - 10;
+    window.scrollBy(0, y); c.tabIndex = -1; c.focus({ preventScroll: true });
+  }
+  /* no bloco aberto: a primeira sem resposta abaixo da que está no alto da tela; se não houver, volta à primeira do bloco */
+  function livreNaTela(doAlto) {
+    var d = S.load(), pl = document.querySelector(".placar"), alto = (pl ? pl.offsetHeight : 0) + 20,
+      l = [].filter.call(document.querySelectorAll("#app .q[data-q]"), function (c) { return !d.r[c.dataset.q]; });
+    return (doAlto ? null : l.filter(function (c) { return c.getBoundingClientRect().top > alto; })[0]) || l[0];
+  }
+  function proxima() {
+    var h = location.hash.slice(1).split("/"), c = h[0] === "bloco" ? livreNaTela() : null;
+    if (c) { mostra(c); return; }
+    var d = S.load(), W = semana(d, respostas(d)), i = W.map(function (x) { return x.key; }).indexOf(h[1]), f = W.filter(function (x) { return !x.ok; }), x = f.filter(function (z) { return z.num > i + 1; })[0] || f[0];
+    if (x) { levar = true; location.hash = "bloco/" + x.key; }
+  }
+  function botaoProxima() {
+    var b = document.getElementById("prox-btn"), d = S.load();
+    if (!b) { b = el("button", "btn pri", "Próxima não resolvida ↓"); b.id = "prox-btn"; b.type = "button"; b.onclick = proxima; document.body.appendChild(b); }
+    b.hidden = semana(d, respostas(d)).every(function (x) { return x.ok; });
+  }
+
   window.addEventListener("hashchange", function () { desenha(true); });
   S.renderSemana = function () { desenha(); };
   S.renderSemana.guardaLugar = true; /* a nuvem não esvazia a página antes de redesenhar */
