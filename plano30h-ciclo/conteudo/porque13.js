@@ -82,7 +82,7 @@ mais4/2 ncond,contra | Errado: isso é a contrapositiva, que diz o mesmo que a o
 mais4/3 contra | Certo: inverteu e negou as duas partes. | A igreja é imune e não paga. Se vejo uma empresa pagando, sei que ela não é imune. É a mesma informação.
 mais4/4 ouequ | Certo: é a troca de “se… então” por “ou”. | Só há um jeito de descumprir as duas frases: viajar sem mala. Quem ficou em casa ou levou a mala cumpriu.
 mais4/5 morgan | Errado: faltou trocar o “e” por “ou”. | Ana é baixa, e Beto é magro. A frase “Ana é alta e Beto é magro” já é falsa. Não é preciso que as duas partes falhem.
-mais4/6 todo | Certo: um único caso contrário derruba o “todo”. | =
+mais4/6 todo | Certo: um único caso contrário derruba o “todo”. | Dizem que os 100 contribuintes declararam. Achou-se um, o José, que não declarou. A frase caiu, mesmo com 99 em dia.
 `);
   W("MAT.comb", `
 ~ordem | A ordem importa? | se não importa, é combinação; se importa, é arranjo | comissão e cargos
@@ -100,11 +100,11 @@ aut4/3 anag,fat | Certo: 120 ÷ (6 × 2) = 10. | =
 aut4/4 pelo,comb | Certo: 84 no total menos 10 só com homens. | =
 aut4/5 bloco,fat | Errado: faltou contar as duas ordens dentro do bloco: 48. | Ana e Beto grudados viram uma pessoa só. Com os outros três, são quatro na fila: 24 jeitos. Ana pode vir antes ou depois de Beto: 48.
 aut4/6 circ | Certo: fixa-se uma pessoa e arrumam-se as outras quatro: 24. | =
-aut4/7 mult | Errado: sem repetir, são 10 × 9 × 8 × 7 = 5.040. | =
+aut4/7 mult | Errado: sem repetir, são 10 × 9 × 8 × 7 = 5.040. | Na primeira casa cabem dez algarismos. Na segunda, nove, porque um já foi usado. Depois, oito e sete. A senha 1123 não vale; 1234 vale.
 aut4/8 rest,mult | Certo: 2 × 4 × 3 = 24. | O último algarismo só pode ser 2 ou 4: duas opções. Sobram quatro para o primeiro e três para o do meio. São 24, como 132 e 354.
-mais6/1 fat | Certo: sobra 10 × 9. | =
+mais6/1 fat | Certo: sobra 10 × 9. | 10! é 10 × 9 × 8!. O 8! aparece em cima e embaixo e some. Sobra 90. Do mesmo jeito, 12!/10! é 12 × 11 = 132.
 mais6/2 fat | Errado: são 5 × 4 × 3 × 2 × 1 = 120. | O primeiro lugar da fila pode ter qualquer um dos cinco processos. O segundo, quatro. Depois três, dois e um: 120 filas.
-mais6/3 mult | Errado: é uma opção ou outra, então 3 + 2 = 5. | =
+mais6/3 mult | Errado: é uma opção ou outra, então 3 + 2 = 5. | Para ir ao trabalho, escolhe-se um ônibus ou um metrô: 3 + 2 = 5. Se fosse ônibus e depois metrô, seriam 3 × 2 = 6 caminhos.
 `);
   W("MAT.jcomp", `
 ~jc | Juros compostos | o juro do mês incide sobre o total já acumulado | 1.000; 1.100; 1.210
@@ -124,7 +124,7 @@ aut5/6 menos | Certo: antes de fechar um período, os simples rendem mais. | Uma
 aut5/7 cust | Certo: 20 de custo sobre os 80 recebidos. | =
 aut5/8 nome | Errado: taxa nominal se divide: 24 ÷ 12 = 2% ao mês. | O contrato diz “24% ao ano, capitalizados mensalmente”. O banco cobra 2% por mês. No fim do ano, isso dá cerca de 26,8%.
 mais6/1 drac,jc | Certo: 1.210 ÷ 1,21 = 1.000. | =
-mais6/2 equi | Certo: 1,1 × 1,1 = 1,21. | =
+mais6/2 equi | Certo: 1,1 × 1,1 = 1,21. | R$ 100 a 10% ao mês viram 110 e depois 121. É o mesmo que render 21% de uma vez em dois meses.
 mais6/3 nome,efet | Errado: são 2% por mês, o que dá cerca de 26,82% no ano. | =
 `);
   W("MAT.prob", `
@@ -139,12 +139,12 @@ mais6/3 nome,efet | Errado: são 2% por mês, o que dá cerca de 26,82% no ano. 
 ~mult | Um e outro | eventos independentes: multiplica | 1/2 × 1/2
 aut6/1 sem | Certo: 3/5 × 2/4 = 30%. | A urna tem cinco bolas, três azuis. Tirada uma azul, sobram quatro, e duas são azuis. Em 20 tentativas, seis dão duas azuis.
 aut6/2 excl | Errado: se um ocorre, o outro fica impossível; então dependem. | =
-aut6/3 bayes | Certo: das 80 com erro, 40 são grandes. | =
+aut6/3 bayes | Certo: das 80 com erro, 40 são grandes. | São 800 pequenas, 40 com erro, e 200 grandes, 40 com erro. O auditor pega uma das 80 com erro: metade delas é grande.
 aut6/4 uniao | Errado: o rei de copas foi contado duas vezes; são 16. | O baralho tem 13 cartas de copas, e uma delas já é um rei. Só faltam os outros três reis. 13 + 3 = 16.
 aut6/5 pelo | Certo: só não há cara em 1 dos 8 resultados. | São oito resultados possíveis com três moedas. Só um, coroa-coroa-coroa, não tem cara. Os outros sete têm.
 aut6/6 bino | Errado: 100 × 0,5 × 0,5 = 25; 50 é a média. | Lançam-se 100 moedas. O esperado são 50 caras. A variância é 25, e o desvio, 5: o normal é dar entre 45 e 55.
 aut6/7 bayes | Certo: só restam 2, 4 e 6, e um deles serve. | Alguém joga o dado e diz: “saiu par”. Você elimina 1, 3 e 5. Sobram três números, e só um é o 2.
-aut6/8 norm | Certo: 119,6 está 1,96 desvio acima da média. | =
+aut6/8 norm | Certo: 119,6 está 1,96 desvio acima da média. | A média é 100, e o desvio, 10. O valor 119,6 está 1,96 desvio acima. Só 2,5% das observações passam desse ponto.
 mais9/1 espe | Errado: o prêmio médio é R$ 3, e a aposta custa R$ 4. | =
 mais9/2 mult | Certo: 1/2 × 1/2 = 1/4. | Os resultados possíveis são quatro: cara-cara, cara-coroa, coroa-cara e coroa-coroa. Só um tem duas caras: 25%.
 mais9/3 bayes | Errado: são 80 em 170 acusadas, cerca de 47%. | =
@@ -163,7 +163,7 @@ mais9/3 bayes | Errado: são 80 em 170 acusadas, cerca de 47%. | =
 aut7/1 soma | Errado: todos andaram juntos; o desvio fica igual. | Dois servidores ganham 2.000 e 4.000. Com R$ 100 a mais, 2.100 e 4.100. A diferença entre eles continua 2.000.
 aut7/2 mult | Certo: 1,1 × 1,1 = 1,21. | Salários de 1.000 e 2.000 viram 1.100 e 2.200. A distância foi de 1.000 para 1.100: 10% a mais. O quadrado dela cresceu 21%.
 aut7/3 assi | Certo: poucos valores muito altos puxam a média. | Quatro pessoas ganham R$ 2 mil, e uma, R$ 42 mil. A mediana é 2 mil. A média é 10 mil, puxada por uma só pessoa.
-aut7/4 vari | Errado: em amostra, divide-se por 4, e o resultado é 7. | =
+aut7/4 vari | Errado: em amostra, divide-se por 4, e o resultado é 7. | Os quadrados dos desvios somam 28. Se fossem todos os dados, 28 ÷ 5 = 5,6. Como é uma amostra de cinco, 28 ÷ 4 = 7.
 aut7/5 cv | Certo: o desvio é 10% da média em um e 20% no outro. | Um erro de R$ 5 em um produto de R$ 50 pesa menos do que R$ 2 em um de R$ 10. O primeiro grupo varia menos, em proporção.
 aut7/6 harm | Errado: é 48, porque se passa mais tempo na velocidade menor. | =
 aut7/7 boxp | Certo: 40 passa do limite de 35. | Metade das notas fica entre 10 e 20. O limite para cima é 20 mais 15. Uma nota 34 é alta, mas normal. Uma de 40 é fora do comum.
@@ -184,12 +184,12 @@ sefazce2021/146 expo | Errado: a taxa é 1 ÷ 3; 3 é a média. | =
 ~total | Total de juros | Price cobra mais, porque a dívida cai mais devagar | 50 e 50,50
 ~misto | Sistema misto | média entre a prestação do SAC e a do Price | 266,31
 aut8/1 sac,juro | Certo: 250 de amortização mais 2% de 500. | A dívida é R$ 1.000 em quatro meses. Depois de duas prestações, deve 500. Os juros são 10. A terceira é 250 + 10 = 260.
-aut8/2 price,sac | Errado: isso é o SAC; no Price, a prestação é que é igual. | =
+aut8/2 price,sac | Errado: isso é o SAC; no Price, a prestação é que é igual. | No Price de R$ 1.000 em quatro meses, a prestação é sempre R$ 262,62. A amortização cresce: 242,62, depois 247,48, depois 252,43.
 aut8/3 price | Errado: resta mais da metade, porque no começo se paga mais juro. | Maria paga duas de quatro prestações do carro de R$ 1.000. Ainda deve R$ 509,90, e não R$ 500. Em prazos longos, a diferença é bem maior.
 aut8/4 total | Certo: no SAC a dívida cai mais cedo. | Para R$ 1.000 em quatro meses a 2%, o SAC cobra R$ 50 de juros, e o Price, R$ 50,50. Em 30 anos, a diferença é enorme.
 aut8/5 amer | Certo: durante o prazo só se paga o juro. | A empresa deve R$ 1.000 a 2%. Paga R$ 20 por mês durante três meses. No quarto, paga os R$ 20 e devolve os R$ 1.000.
-aut8/6 price | Errado: ela cresce 2% por mês; a segunda é 247,48. | =
-mais6/1 sac,juro | Certo: 2% dos 750 que ainda se devem. | =
+aut8/6 price | Errado: ela cresce 2% por mês; a segunda é 247,48. | Na segunda prestação, a dívida é menor e o juro cai R$ 4,86. Como a prestação não muda, esses R$ 4,86 vão para a amortização.
+mais6/1 sac,juro | Certo: 2% dos 750 que ainda se devem. | A dívida de R$ 1.000 caiu para R$ 750 após a primeira parcela. O juro de 2% dá R$ 15. A segunda prestação é 250 + 15 = 265.
 mais6/2 sac | Errado: caem R$ 5, que são 2% de 250. | A cada mês a dívida cai R$ 250. O juro sobre esses 250 deixa de ser cobrado: R$ 5 a menos. As prestações são 270, 265, 260 e 255.
 mais6/3 misto | Certo: soma as duas e divide por dois. | =
 mais6/4 prest | Certo: 270 − 20 = 250. | =
@@ -205,16 +205,16 @@ mais6/5 amer | Errado: o saldo só cai no fim, quando se devolve tudo. | =
 ~volta | Preço antes do desconto | divide pelo que sobrou | 80 ÷ 0,8 = 100
 ~torn | Trabalho junto | soma o que cada um faz por hora | 1/3 + 1/6 = 1/2
 ~mist | Mistura | o que não muda é a quantidade do ingrediente | 10 litros de álcool
-aut9/1 perc | Errado: fica 4% menor. | =
+aut9/1 perc | Errado: fica 4% menor. | O tênis de R$ 100 sobe para R$ 120. O desconto de 20% incide sobre 120 e tira R$ 24. O preço fica em R$ 96.
 aut9/2 inve | Certo: 60 dias de trabalho divididos por 4. | A tarefa exige 60 dias de uma pessoa. Com seis pessoas, 10 dias. Com quatro, 15. Com doze, 5.
-aut9/3 ponto | Errado: são 6 pontos percentuais, um aumento de 50%. | =
+aut9/3 ponto | Errado: são 6 pontos percentuais, um aumento de 50%. | Sobre R$ 1.000, o imposto era R$ 120 e passou a R$ 180. Cresceu R$ 60, que é metade de 120: 50%.
 aut9/4 dentro | Certo: 820 são 82% do preço. | O preço é R$ 1.000. O imposto de 18%, R$ 180, está dentro dele. Tirando o imposto, sobram os R$ 820.
 aut9/5 divi | Certo: as partes são 300, 200 e 100. | R$ 600 são divididos entre três pessoas com 2, 3 e 6 faltas. Quem faltou menos recebe mais: 300, 200 e 100.
 aut9/6 lucro | Errado: 20 ÷ 80 = 25%; 20% é sobre a venda. | A loja paga R$ 80 e vende por R$ 100. Sobre o que gastou, ganhou 25%. Sobre o que vendeu, 20%.
 mais6/1 volta | Certo: 80 é 80% do preço antigo. | =
-mais6/2 inve | Errado: são 240 horas divididas por 40 por dia: 6 dias. | =
+mais6/2 inve | Errado: são 240 horas divididas por 40 por dia: 6 dias. | O serviço pede 5 × 6 × 8 = 240 horas. Oito servidores com 5 horas fazem 40 por dia. Terminam em 6 dias.
 mais6/3 torn | Certo: juntas, enchem meio tanque por hora. | =
-mais6/4 mist | Errado: faltam 10 litros, porque 10 é 20% de 50. | =
+mais6/4 mist | Errado: faltam 10 litros, porque 10 é 20% de 50. | Os 40 litros têm 10 litros de álcool. Com 10 de água, são 10 em 50: 20%. Com só 5 de água, seriam 10 em 45: 22,2%.
 `);
   W("MAT.inv", `
 ~tir | TIR | taxa que faz o valor presente líquido dar zero | 1.000 que vira 1.440 em dois anos: 20%
@@ -232,7 +232,7 @@ aut10/5 vpl | Certo: 500 + 500 − 1.000 = 0. | Os R$ 550 do ano que vem valem h
 aut10/6 sinal | Certo: cada troca de sinal pode criar uma taxa nova. | A mina custa 100, rende 230 e, no fim, exige 132 para recuperar a área. Nesse fluxo, 10% e 20% zeram a conta.
 sefazce2021c/81 vpl | Errado: 4 × 15 − 60 = 0. | =
 sefazce2021c/82 tir | Certo: sem juros, as entradas só devolvem o investido. | Investe 60 e recebe 15, 15, 15 e 15. No fim, tem os mesmos 60. Não ganhou nada: a taxa de retorno é 0%.
-mais6/1 perp | Certo: 500 ÷ 0,005 = 100 mil. | =
+mais6/1 perp | Certo: 500 ÷ 0,005 = 100 mil. | Quem tem R$ 100 mil a 0,5% recebe R$ 500 por mês e não mexe no principal. Por isso, a renda eterna vale R$ 100 mil.
 mais6/2 tma,tir | Errado: rende 9%, menos que os 12% exigidos. | Bruno pode aplicar em um título que paga 12%. O projeto rende 9%. Entrar nele seria perder 3 pontos por ano. Rejeita.
 mais6/3 payb | Certo: 800 em dois anos e 200 em mais meio ano. | O forno custa R$ 1.000 e dá R$ 400 por ano. Em dois anos, voltou 800. Os 200 que faltam vêm em seis meses.
 `);
@@ -274,10 +274,10 @@ aut12/3 entr | Errado: são 10 de juro sobre 45, ou 22,2%. | =
 aut12/4 perp | Certo: 500 ÷ 0,005 = 100 mil. | Dona Célia tem R$ 100 mil a 0,5% ao mês. Recebe R$ 500 todo mês, e o capital nunca diminui. É uma renda para sempre.
 aut12/5 trazer | Certo: 1.000 + 1.000 = 2.000. | Os R$ 1.100 de daqui a um mês valem hoje R$ 1.000. Os R$ 1.210 de daqui a dois também. Tanto faz pagar R$ 2.000 já.
 aut12/6 perp | Certo: 5 ÷ (0,12 − 0,02) = 50. | A ação paga R$ 5 no próximo ano, e o valor cresce 2% ao ano. Quem exige 12% aceita pagar R$ 50. Sem crescimento, só 41,67.
-mais9/1 acum | Certo: 121 + 110 + 100 = 331. | =
+mais9/1 acum | Certo: 121 + 110 + 100 = 331. | O primeiro depósito de R$ 100 rende dois meses e vira 121. O segundo rende um e vira 110. O terceiro acabou de entrar: 100.
 mais9/2 entr | Errado: o juro incide só sobre os R$ 3.310 financiados. | A geladeira custa R$ 5.000. Ana dá R$ 1.690 de entrada. Fica devendo R$ 3.310, e só sobre isso paga juros.
 mais9/3 tipos | Certo: ela vence no fim do primeiro período. | =
-mais9/4 trazer | Errado: divide-se por 1,21, o que dá R$ 1.000. | =
+mais9/4 trazer | Errado: divide-se por 1,21, o que dá R$ 1.000. | A renda vale R$ 1.210 daqui a dois meses. R$ 1.000 aplicados hoje a 10% chegam a esse valor. Com R$ 968, não chegariam.
 `);
   W("MAT.amos", `
 ~estr | Estratificada | sorteia alguns de cada grupo | 30 pequenas, 15 médias e 5 grandes
@@ -319,6 +319,6 @@ aut14/6 seto | Certo: é um quarto de 16π. | Uma pizza de raio 4 tem área 16π
 mais9/1 trap | Certo: (10 + 6) × 4 ÷ 2 = 32. | =
 mais9/2 insc | Errado: é a metade, 40°. | Do centro do estádio, vê-se o gol sob 80°. Da arquibancada do outro lado, no círculo, o mesmo gol aparece sob 40°.
 mais9/3 diag | Certo: 6 × 3 ÷ 2 = 9. | De cada canto do hexágono saem três diagonais. São seis cantos: 18. Cada diagonal foi contada pelas duas pontas: 9.
-mais9/4 hect | Errado: são 10.000 m². | =
+mais9/4 hect | Errado: são 10.000 m². | Um hectare é um quadrado de 100 m por 100 m: 10.000 m². Uma chácara de dois hectares tem 20.000 m².
 `);
 })();
