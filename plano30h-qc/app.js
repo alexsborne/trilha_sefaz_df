@@ -163,7 +163,7 @@
   function explica(Q) {
     var a = A[Q.a], i = Q.id.lastIndexOf("/"), f = Q.fixa ? [Q.dia, Q.fixa] : S.FIXAR && (S.FIXAR[Q.id.slice(0, i)] || [])[Q.id.slice(i + 1) - 1], Z = (S.PORQUE || {})[Q.id],
       p = ((S.C[Q.a] || {}).pontos || []).filter(function (x) { return x[0] === Q.ponto; })[0], ps = ((S.PASSO || {})[Q.a] || {})[Q.ponto], h = "";
-    var cs = Z && Z.c && Z.c.length ? Z.c : S.conceitos(Q, 6).map(function (x) { return [x.t, x.d, x.e]; }).concat(p ? [["A regra cobrada: " + p[1], p[2], p[3]]] : []);
+    var cs = Z && Z.c && Z.c.length ? Z.c : S.CONCEITOS_DE[Q.id] || S.conceitos(Q, 6).map(function (x) { return [x.t, x.d, x.e]; }).concat(p ? [["A regra cobrada: " + p[1], p[2], p[3]]] : []);
     if (Z && Z.r) h += "<p class='direta'><b>Resposta direta:</b> " + Z.r + "</p>";
     h += "<h4>Por quê, passo a passo</h4>" + passos(Q.com);
     h += "<div class='ex'><b>Exemplo:</b> " + maius(Z && Z.ex && Z.ex !== "=" ? Z.ex : Q.ex) + "</div>";
