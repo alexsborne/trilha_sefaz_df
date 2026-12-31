@@ -103,3 +103,4 @@ As páginas de `plano30h/` e `plano30h-estrategia/` carregam `assets/nuvem.js` (
 - **Questões da página (`S.QUESTOES`):** `conteudo/s1-questoes.js` traz itens autorais, identificados como tal. As de prova oficial entram reescritas, com banca, órgão, cargo, ano e item de origem, mais explicação e exemplo próprios (formato no fim de `dados.js`).
 - **Desempenho pessoal:** não fica no repositório. Só no navegador e no Gist secreto da sincronização (`../plano30h/assets/nuvem.js`, chave `p30ciclo1`). A aba "Claude e sincronização" gera o relatório para colar na conversa.
 - O cartão em `planos.html` é inserido por `comCiclo()`, porque a lista em si é cifrada.
+- `plano30h-ciclo/conteudo/dificil*.js`: questões autorais difíceis, sempre de nível 3 na partida, já com conceitos e resposta direta. Identificador `dif1/ASSUNTO/posição`: só acrescentar no fim das listas.

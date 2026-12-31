@@ -107,6 +107,7 @@
   (function () {
     var por = {};
     S.QUESTOES.forEach(function (Q) {
+      if (/^dif\d/.test(Q.id)) { Q.n0 = Q.nivel = 3; return; } /* escritas para o nível 3 (dificil*.js); não mexem na conta das outras */
       var x = Q.enun.replace(/<[^>]+>/g, "");
       Q.nota = x.length / 100 + Q.com.length / 400 + Math.min(4, (x.match(/\d[\d.,]*/g) || []).length) * 0.25 + (Q.texto ? 0.5 : 0) +
         (/salvo|exceto|ainda que|desde que|independente|mesmo que|embora|caso |hipótese|considere|sempre|apenas|exclusivamente|somente/i.test(x) ? 0.5 : 0);
