@@ -62,3 +62,10 @@ abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:he
 #prox-btn[hidden]{display:none}
 #app{padding-bottom:110px}
 .q:focus{outline:2px solid var(--ac);outline-offset:2px}
+/* TEC x QC */
+:root{--tec:#d9690f;--qcb:#2f6fde}@media (prefers-color-scheme:dark){:root{--tec:#d9762a;--qcb:#5b8ff5}}
+.gr .f i.tec,.leg i.tec{background:var(--tec)}
+.gr .f i.qcb,.leg i.qcb{background:var(--qcb)}
+.par{gap:14px}.par .f i{height:12px}.par .f+.f{margin-top:2px}.par .pill{margin-top:3px;display:inline-block}
+.leg{display:flex;gap:16px;font-size:14px;margin:12px 0 2px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cmp{list-style:none;padding:0;margin:0;display:grid;gap:10px}

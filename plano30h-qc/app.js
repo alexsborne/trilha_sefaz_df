@@ -359,6 +359,7 @@
   function abaCai(root) {
     var ds = Object.keys(D).filter(function (k) { return D[k].pts; }).sort(function (x, y) { return D[y].pts - D[x].pts; }), h = {};
     S.CICLOS.forEach(function (C) { C.b.forEach(function (b) { b.split(" ").forEach(function (k) { h[k] = (h[k] || 0) + 0.5; }); }); });
+    root.appendChild(el("p", "card", "<a href='#tecqc'>Comparar com o que mais cai no TEC</a>"));
     h2(root, "Quais disciplinas são mais importantes", "Parte de cada disciplina nos pontos da prova de 2020 da SEFAZ-DF. A Prova 2 tinha peso 3 e vale " + pct(ds.filter(function (k) { return D[k].p2; }).reduce(function (s, k) { return s + D[k].pts; }, 0) / TOTPTS) + " do total.");
     root.appendChild(el("div", "card", barras(ds.map(function (k) { return { t: D[k].nome + (D[k].p2 ? " <span class='pill'>P2</span>" : ""), v: D[k].pts, r: n1(100 * D[k].pts / TOTPTS) + "%", x: h[k] ? " · " + n1(h[k]) + "h" : "", dica: D[k].nome + ": " + D[k].itens + " itens, peso " + (D[k].p2 ? 3 : 1) }; })) + "<p class='small'>Ao lado, as horas de cada uma nesta semana. As matérias da P1 têm pelo menos meia hora cada, por isso a divisão não é igual ao peso. A última hora é só dos seus erros. Conhecimentos sobre o DF tinha 2 itens e ficou fora desta semana.</p>"));
     h2(root, "Quais temas são mais cobrados", "Questões cadastradas no QConcursos em " + S.LIDO + ".");
@@ -376,8 +377,60 @@
     root.appendChild(el("details", "card", "<summary>De onde vêm as questões e os números</summary><p>As questões daqui não são cópias do QConcursos. São itens escritos em 2026 no estilo Cebraspe e itens das provas de 2020 (SEFAZ-DF) e 2021 (SEFAZ-CE) reescritos e atualizados, que entram por último. O QConcursos serviu para saber quais temas são mais cobrados.</p><p>Os links abrem as questões reais do site, já com filtro de Cebraspe e de 2022 a 2026. Em alguns temas, o link abre a disciplina inteira.</p><p>O nível de 1 a 3 é estimado por regra automática. Quando o edital novo sair, os pesos precisam ser refeitos.</p>"));
   }
 
+  /* ---------- aba TEC x QC: compara, dentro de cada disciplina, a contagem dos cadernos do TEC com o critério deste plano ---------- */
+  function comparaDisc(x) {
+    var lt = x.id === "LT", l = [], sem = [];
+    x.fila.forEach(function (f) {
+      var a = A[x.id + "." + f[0]], q = lt ? S.LT20[f[0]] || 0 : a.qc, z = { a: a, tec: f[2], qc: q };
+      if (!f[2] || (!lt && !q)) sem.push(z); else l.push(z);
+    });
+    function lugar(k) { l.forEach(function (z) { z["l" + k] = l.filter(function (o) { return o[k] > z[k]; }).length + 1; }); }
+    function soma1(k) { return l.reduce(function (s, z) { return s + z[k]; }, 0) || 1; }
+    lugar("tec"); lugar("qc");
+    var topo = Math.max(1, Math.round(l.length / 3)), st = soma1("tec"), sq = soma1("qc");
+    l.forEach(function (z) { z.pt = z.tec / st; z.pq = z.qc / sq; var t = z.ltec <= topo, q = z.lqc <= topo; z.g = t && q ? "dois" : t ? "tec" : q ? "qc" : "menos"; });
+    l.sort(function (y, z) { return z.pt + z.pq - y.pt - y.pq; });
+    return { x: x, d: D[x.id], lt: lt, l: l, sem: sem, topo: topo, novos: (S.NOVOS[x.id] || []).map(function (f) { return A[x.id + "." + f[0]]; }) };
+  }
+  var selCmp = "LT";
+  function abaTecQc(root) {
+    var C = S.DISC.map(comparaDisc).filter(function (c) { return c.l.length > 2; }).sort(function (y, z) { return z.d.pts - y.d.pts; }), n = { dois: 0, tec: 0, qc: 0, menos: 0 };
+    C.forEach(function (c) { c.l.forEach(function (z) { n[z.g]++; }); });
+    function nomes(l) { return l.map(function (z) { return z.a.nome; }).join("; "); }
+    function grupo(c, g) { return c.l.filter(function (z) { return z.g === g; }); }
+    h2(root, "O que mais cai: TEC e QConcursos", "Um tema \u201ccai muito\u201d quando está no terço de cima da sua disciplina. Exemplo: em 12 temas, os 4 com mais questões.");
+    root.appendChild(el("div", "tiles", tile(n.dois, "temas caem muito nos dois") + tile(n.tec, "só no plano do TEC") + tile(n.qc, "só no plano do QC") + tile(n.menos, "caem menos nos dois")));
+    root.appendChild(el("p", "sub", "O peso das disciplinas é o mesmo nos dois planos: os pontos da prova de 2020. O que muda é a ordem dos temas dentro de cada uma."));
+    h2(root, "Comece por estes: caem muito nos dois", "Da disciplina que vale mais pontos para a que vale menos.");
+    function linhas(l) { return "<ul class='cmp'>" + l.map(function (c) { return "<li><b>" + c.d.nome + "</b><br>" + (nomes(grupo(c, "dois")) || "Nenhum tema em comum no topo") + ".</li>"; }).join("") + "</ul>"; }
+    root.appendChild(el("div", "card", "<h3 style='margin-top:0'>Prova 2, peso 3</h3>" + linhas(C.filter(function (c) { return c.d.p2; })) + "<details data-ab='cmp1'><summary>Prova 1, peso 1</summary>" + linhas(C.filter(function (c) { return !c.d.p2; })) + "</details>"));
+    h2(root, "Tema por tema", "Escolha a disciplina.");
+    var c = el("div", "card"), s = el("select", "num-in"), cx = el("div"); s.setAttribute("aria-label", "Disciplina da comparação");
+    s.innerHTML = C.map(function (z) { return "<option value='" + z.d.id + "'" + (z.d.id === selCmp ? " selected" : "") + ">" + z.d.nome + "</option>"; }).join("");
+    c.appendChild(s); c.appendChild(cx); root.appendChild(c);
+    var ROT = { dois: "Cai muito nos dois", tec: "Só no TEC", qc: "Só no QC", menos: "Cai menos" };
+    function desenhaCmp() {
+      var c = C.filter(function (z) { return z.d.id === selCmp; })[0], mx = Math.max.apply(null, c.l.map(function (z) { return Math.max(z.pt, z.pq); })), nq = c.lt ? "Prova de 2020" : "QConcursos", un = c.lt ? "itens" : "questões", dt = grupo(c, "tec"), dq = grupo(c, "qc");
+      function bar(k, v, nome) { return "<div class='f' title='" + nome + ": " + pct(v) + "'><i class='" + k + "' style='width:" + v / mx * 72 + "%'></i><span><b>" + (v && v < 0.01 ? "menos de 1%" : pct(v)) + "</b></span></div>"; }
+      var em = c.lt ? "na prova de 2020" : "no QConcursos";
+      function difs(l, tec) { return "<ul>" + l.map(function (z) { var t = z.ltec + "º no TEC", q = z.lqc + "º " + em; return "<li><b>" + z.a.nome + "</b>: " + (tec ? t + ", " + q : q + ", " + t) + ".</li>"; }).join("") + "</ul>"; }
+      cx.innerHTML = (c.lt ? "<p class='sub' style='margin-top:10px'>O QConcursos tem poucas questões de tributos do DF. Por isso, nesta disciplina, o QC 30h segue os itens da prova de 2020, e a comparação é com eles.</p>" : "") +
+        "<p class='leg'><span><i class='tec'></i>TEC</span><span><i class='qcb'></i>" + nq + "</span></p><p class='small'>Parte de cada tema no total da disciplina, em cada fonte.</p>" +
+        "<div class='gr par'>" + c.l.map(function (z) { return "<div class='l'><div>" + z.a.nome + (z.g === "menos" ? "" : "<br><span class='pill" + (z.g === "dois" ? " ac" : "") + "'>" + (z.g === "qc" && c.lt ? "Só na prova de 2020" : ROT[z.g]) + "</span>") + "</div><div>" + bar("tec", z.pt, "TEC") + bar("qcb", z.pq, nq) + "</div></div>"; }).join("") + "</div>" +
+        (dt.length ? "<h3>Cai muito só no TEC</h3>" + difs(dt, true) : "") +
+        (dq.length ? "<h3>Cai muito só " + em + "</h3>" + difs(dq) : "") +
+        (!dt.length && !dq.length ? "<p><b>Os dois concordam:</b> os temas do topo são os mesmos.</p>" : "") +
+        (c.novos.length ? "<h3>Temas que só o QC 30h separa</h3><p>O plano do TEC não tem assunto próprio para eles: " + c.novos.map(function (a) { return a.nome + " (" + n0(a.qc) + " questões no QConcursos)"; }).join("; ") + ".</p>" : "") +
+        (c.sem.length ? "<p class='small'>Fora da comparação, por falta de contagem em uma das fontes: " + nomes(c.sem) + ".</p>" : "") +
+        "<details data-ab='cmp2'><summary>Ver os números em tabela</summary><div class='rolar'><table class='grid'><tr><th>Tema</th><th>TEC</th><th>" + (c.lt ? "2020" : "QC") + "</th></tr>" + c.l.map(function (z) { return "<tr><td>" + z.a.nome + "</td><td>" + n0(z.tec) + "<br><small>" + z.ltec + "º</small></td><td>" + n0(z.qc) + "<br><small>" + z.lqc + "º</small></td></tr>"; }).join("") + "</table></div><p class='small'>TEC: questões do tema nos cadernos. " + nq + ": " + un + ". Temas empatados ficam com a mesma posição.</p></details>";
+      if (S.hl) S.hl.aplica();
+    }
+    s.onchange = function () { selCmp = s.value; desenhaCmp(); }; desenhaCmp();
+    root.appendChild(el("details", "card", "<summary>Como ler esta comparação</summary><ul><li><b>TEC:</b> questões por assunto nos cadernos da SEFAZ-DF de 2020, lidas em 22/12/2026. Os cadernos têm um limite perto de 1.000 questões.</li><li><b>QConcursos:</b> questões cadastradas por tema, de todas as bancas do país, lidas em " + S.LIDO + ".</li><li>Os totais são muito diferentes. Por isso a comparação usa a parte de cada tema na disciplina, e não a quantidade.</li><li>Alguns temas dividem a mesma contagem no QConcursos, como estoques e operações com mercadorias. A posição deles é aproximada.</li><li>Nenhuma das duas fontes é o edital novo. Quando ele sair, vale o edital.</li></ul>"));
+  }
+
   /* ---------- desenho ---------- */
-  var ABAS = [["hoje", "Hoje", abaHoje], ["ciclo", "Ciclos", abaCiclo], ["acertos", "Acertos", abaAcertos], ["rota", "Rota", abaRota], ["cai", "O que mais cai", abaCai]];
+  var ABAS = [["hoje", "Hoje", abaHoje], ["ciclo", "Ciclos", abaCiclo], ["acertos", "Acertos", abaAcertos], ["rota", "Rota", abaRota], ["cai", "O que mais cai", abaCai], ["tecqc", "TEC x QC", abaTecQc]];
   function desenha(topo) {
     var app = document.getElementById("app"), d = S.load(), R = respostas(d), W = semana(d, R), y = window.scrollY, h = decodeURIComponent(location.hash.slice(1)).split("/"), at = ABAS.filter(function (x) { return x[0] === h[0]; })[0] || ABAS[0], ab = {}, anc = null;
     if (!topo) {
@@ -388,6 +441,7 @@
     app.appendChild(el("header", "top", "<div class='nav'><a href='../planos.html'>← Todos os planos</a></div>")); app.appendChild(el("h1", null, TITULO));
     app.appendChild(el("p", "sub", "SEFAZ-DF, Auditor. Uma semana, 30 horas, só questões comentadas, do que mais cai para o que menos cai."));
     app.appendChild(el("nav", "abas", ABAS.map(function (x) { return "<a href='#" + x[0] + "'" + (x === at && h[0] !== "bloco" ? " aria-current='page'" : "") + ">" + x[1] + "</a>"; }).join("")));
+    var nv = app.querySelector(".abas"), at1 = nv.querySelector("[aria-current]"); if (at1) nv.scrollLeft = at1.offsetLeft - nv.offsetLeft - 40; /* no celular, mostra a aba aberta */
     if (h[0] === "bloco") abaBloco(app, d, R, W, h[1]); else at[2](app, d, R, W);
     app.querySelectorAll("details[data-ab]").forEach(function (x) { if (ab[x.dataset.ab]) x.open = true; });
     if (S.hl) S.hl.aplica();
