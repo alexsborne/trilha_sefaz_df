@@ -88,3 +88,5 @@ textarea.rel{width:100%;height:220px;font:13px/1.45 ui-monospace,monospace;borde
 .resumo .rot{margin:8px 0 0}
 .resumo ol{margin:4px 0 8px;padding-left:22px}
 .tec-i dd{overflow-wrap:anywhere}
+.grau{display:inline-flex;gap:3px}.grau i{width:12px;height:10px;border-radius:3px;background:var(--blbg);border:1px solid var(--bd)}.grau i.on{background:var(--ac);border-color:var(--ac)}
+.cal td{vertical-align:top}

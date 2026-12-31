@@ -64,7 +64,7 @@
 
   /* ---------- desempenho por assunto ---------- */
   function estat(d) {
-    var r = {};
+    var r = {}; recalibra(d);
     Object.keys(A).forEach(function (id) { r[id] = { a: A[id], h: 0, q: 0, e: 0, hn: 0, he: 0, ult: "", tot: 0, vis: 0 }; });
     function soma(id, t, q, c) { var x = r[id]; if (!x) return; x.q += q; x.e += q - c; if (t > x.ult) x.ult = t; }
     ["b2", "blk"].forEach(function (s) { Object.keys(d[s]).forEach(function (k) { var b = d[s][k]; if (b.a && r[b.a]) { r[b.a].h++; soma(b.a, b.t, b.q || 0, b.c || 0); } }); });
@@ -112,8 +112,57 @@
         (/salvo|exceto|ainda que|desde que|independente|mesmo que|embora|caso |hipótese|considere|sempre|apenas|exclusivamente|somente/i.test(x) ? 0.5 : 0);
       (por[Q.a] = por[Q.a] || []).push(Q);
     });
-    Object.keys(por).forEach(function (k) { var l = por[k].slice().sort(function (x, y) { return x.nota - y.nota; }); l.forEach(function (Q, i) { var p = i / l.length; Q.nivel = p < 0.45 ? 1 : p < 0.8 ? 2 : 3; }); });
+    Object.keys(por).forEach(function (k) { var l = por[k].slice().sort(function (x, y) { return x.nota - y.nota; }); l.forEach(function (Q, i) { var p = i / l.length; Q.n0 = Q.nivel = p < 0.45 ? 1 : p < 0.8 ? 2 : 3; }); });
   })();
+
+  /* ---------- recalibragem semanal: toda segunda-feira, com as respostas dadas até o domingo. Nada é gravado: a conta sai sempre das respostas,
+     então todos os aparelhos chegam ao mesmo resultado ----------
+     Rendimento da disciplina: acerto nas 4 semanas anteriores, com 10 respostas ou mais. Ele decide duas coisas:
+     fat = quantidade de questões (quem rende menos recebe mais) e o degrau de dificuldade, que também sobe a cada ciclo da disciplina. */
+  var CAL = {}, DOSE = [null, [80, 20, 0], [50, 40, 10], [35, 45, 20], [20, 45, 35], [10, 35, 55]], GRAU = ["", "leve", "leve a média", "média", "média a difícil", "difícil"];
+  function segunda(t) { return addDias(t, -diaSem(t)); }
+  function rendimento(d, ate) {
+    var de = addDias(ate, -28), o = {};
+    S.DISC.forEach(function (x) { o[x.id] = { q: 0, c: 0, er: {} }; });
+    function poe(a, t, q, c) { var z = A[a] && o[A[a].disc.id]; if (!z || !q || t < de || t >= ate) return; z.q += q; z.c += c; if (q > c) z.er[a] = (z.er[a] || 0) + q - c; }
+    Object.keys(d.q).forEach(function (k) { poe(d.q[k].a, d.q[k].t, 1, d.q[k].ok ? 1 : 0); });
+    Object.keys(d.lote).forEach(function (k) { poe(d.lote[k].a, d.lote[k].t, d.lote[k].q, d.lote[k].c); });
+    cadaResposta(d, function (Q, t, ok) { poe(Q.a, t, 1, ok); });
+    S.DISC.forEach(function (x) {
+      var z = o[x.id], ac = z.ac = z.q >= 10 ? z.c / z.q : null;
+      z.fx = ac === null ? -1 : ac >= 0.85 ? 2 : ac >= 0.7 ? 1 : 0;
+      z.fat = ac === null ? 1 : ac < 0.5 ? 1.5 : ac < 0.7 ? 1.25 : ac < 0.85 ? 1 : 0.75;
+    });
+    return o;
+  }
+  /* 1º ciclo: 1 ou 2, sempre entre os mais leves. 2º ciclo: de 2 a 4. 3º ciclo em diante: de 3 a 5. */
+  function degrau(ciclo, fx) { return ciclo === 1 ? (fx === 2 ? 2 : 1) : ciclo + Math.max(0, fx); }
+  /* nível de cada questão: parte da estimativa por regra e muda com as respostas dadas até o domingo, na própria questão ou no mesmo ponto */
+  function recalibra(d) {
+    var ate = segunda(hoje()), pt = {}, meu = {}, P = 0, B = 0;
+    CAL = rendimento(d, ate);
+    cadaResposta(d, function (Q, t, ok) {
+      if (t >= ate) return; var k = Q.a + "/" + Q.ponto, z = pt[k] = pt[k] || { q: 0, c: 0 }; if (Q.ponto) { z.q++; z.c += ok; }
+      meu[Q.id] = ok ? (meu[Q.id] || 0) + 1 : 0;
+    });
+    S.QUESTOES.forEach(function (Q) {
+      var z = pt[Q.a + "/" + Q.ponto] || { q: 0, c: 0 }, m = meu[Q.id], v = 0; Q.motivo = "";
+      if (m === 0) { v = 1; Q.motivo = "você errou esta questão"; }
+      else if (m >= 2) { v = -1; Q.motivo = "você acertou esta questão mais de uma vez seguida"; }
+      else if (z.q >= 2 && z.c / z.q <= 0.5) { v = 1; Q.motivo = "você erra metade ou mais das questões deste ponto"; }
+      else if (z.q >= 3 && z.c / z.q >= 0.85) { v = -1; Q.motivo = "você acerta quase tudo neste ponto"; }
+      Q.nivel = Math.max(1, Math.min(3, Q.n0 + v)); if (Q.nivel === Q.n0) Q.motivo = "";
+    });
+    S.DISC.forEach(function (x) { P += x.s1 * CAL[x.id].fat; B += x.s2 * CAL[x.id].fat; });
+    S.DISC.forEach(function (x) { x.q1 = x.s1 * CAL[x.id].fat / P; x.q2 = x.s2 * CAL[x.id].fat / B; });
+  }
+  /* põe as questões de um assunto na proporção do degrau: qualquer começo da lista já respeita a mistura. O nível fora da dose vai para o fim (px) */
+  function dosa(l, g) {
+    var n = {}; l.slice().sort(function (p, q) { return p.i - q.i; }).forEach(function (q) {
+      var k = q.Q.nivel + (q.v ? "r" : "n"), w = DOSE[g][q.Q.nivel - 1]; n[k] = (n[k] || 0) + 1; q.px = !w; q.dz = w ? (n[k] - 0.5) / w : 1e6 + n[k];
+    });
+  }
+  function leveAntes(l) { return l.sort(function (p, q) { return p.Q.nivel - q.Q.nivel || (p.dz || 0) - (q.dz || 0); }); }
 
   /* ---------- fila: a posição sai do que já foi concluído, então nada atrasa e todos os aparelhos chegam ao mesmo lugar ---------- */
   var TIPOS = [["c", "Dia corrido", 1], ["n", "Dia normal", 3], ["f", "Dia forte", 5]];
@@ -130,7 +179,8 @@
   }
   function nBlocos(a, cam) { return cam === "rev" ? 1 : cam === "qst" ? (a.blocos > 2 ? 2 : 1) : a.blocos; }
   function venceu(a, cam, h) { return cam === "rev" || (!!cam && h >= nBlocos(a, cam)); }
-  function n2(a) { return a.blocos > 2 ? 2 : 1; }
+  /* no 2º ciclo, a disciplina com menos de 70% ganha um bloco a mais por assunto */
+  function n2(a) { return (a.blocos > 2 ? 2 : 1) + (CAL[a.disc.id].fat > 1 ? 1 : 0); }
   /* Parte de cada disciplina na fila: na 1ª volta, 70% pelo peso na prova e 30% pelo tamanho, para todas aparecerem logo; na 2ª, só o peso. */
   (function () {
     var P = 0, B = 0;
@@ -153,6 +203,12 @@
       if (m[0] === "v3") e.v3++; else if (a) { e.est++; if (m[0] === "v2") e.f2[a.id] = (e.f2[a.id] || 0) + 1; } else e[m[0]] = (e[m[0]] || 0) + 1;
       if ((x.o || 0) >= ord) { ord = x.o || 0; e.ult = a ? a.disc.id : ""; e.dobro = m[0] === "DISC" || m[1] === "DISC"; }
     });
+    /* ciclo de cada disciplina: 1 até vencer os assuntos da 1ª volta, 2 até vencer os da 2ª, depois 3 */
+    e.ciclo = {}; e.grau = {};
+    S.DISC.forEach(function (x) {
+      var c = !x.v1.every(function (a) { return feito(e, a); }) ? 1 : !x.v2.every(function (a) { return a.curto ? feito(e, a) : (e.f2[a.id] || 0) >= n2(a) || e.dom[a.id]; }) ? 2 : 3;
+      e.ciclo[x.id] = c; e.grau[x.id] = degrau(c, CAL[x.id].fx);
+    });
     return e;
   }
   function feito(e, a) { return venceu(a, e.cam[a.id], e.h[a.id]); }
@@ -167,7 +223,7 @@
       var melhor = null, nota = -1e9;
       S.DISC.forEach(function (x) {
         var a = x["v" + v].filter(function (y) { return v === 1 || y.curto ? !feito(e, y) : (e.f2[y.id] || 0) < n2(y) && !e.dom[y.id]; })[0]; if (!a) return;
-        var c = x["s" + v] * N - e.dd[x.id] - (x.id === e.ult ? 1 : 0); if (c > nota) { nota = c; melhor = a; }
+        var c = x["q" + v] * N - e.dd[x.id] - (x.id === e.ult ? 1 : 0); if (c > nota) { nota = c; melhor = a; }
       });
       if (!melhor) continue;
       for (var p; (p = (S.PRE[melhor.id] || []).filter(function (id) { return !feito(e, A[id]); })[0]) && (v === 1 || melhor.curto);) melhor = A[p];
@@ -225,26 +281,27 @@
   }
   /* Prazo para a questão voltar: errada ou em branco, 2 dias; certa 1, 2, 3 ou mais vezes seguidas, 7, 21 e 45 dias. */
   function volta(q) { return addDias(q.v, q.s ? [7, 21, 45][Math.min(q.s, 3) - 1] : 2); }
-  /* Teste do assunto: até 10 questões, inéditas primeiro, passando por pontos diferentes e do nível mais baixo para o mais alto. */
+  /* Teste do assunto: até 10 questões, inéditas primeiro, passando por pontos diferentes, na mistura de níveis do ciclo, da mais leve para a mais difícil. */
   function escolheTeste(qs, t, usadas) {
-    var l = qs.filter(function (q) { return q.v < t && !usadas[q.Q.id]; }), cont = {}, ord = [];
-    l.sort(function (x, y) { return !!x.v - !!y.v || x.Q.nivel - y.Q.nivel || x.i - y.i; }).forEach(function (q) { var p = q.Q.ponto || "-"; cont[p] = (cont[p] || 0) + 1; ord.push([cont[p], q]); });
-    return ord.map(function (x, i) { return [x[1].v ? 1 : 0, x[0], i, x[1]]; }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; }).slice(0, 10).map(function (x) { return x[3]; });
+    var l = qs.filter(function (q) { return q.v < t && !usadas[q.Q.id]; }), cont = {}, ord = [], leves = l.filter(function (q) { return !q.px; });
+    if (leves.length >= 8) l = leves; /* o nível acima do ciclo fica guardado para o próximo */
+    l.sort(function (x, y) { return !!x.v - !!y.v || x.dz - y.dz || x.i - y.i; }).forEach(function (q) { var p = q.Q.ponto || "-"; cont[p] = (cont[p] || 0) + 1; ord.push([cont[p], q]); });
+    return leveAntes(ord.map(function (x, i) { return [x[1].v ? 1 : 0, x[0], i, x[1]]; }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; }).slice(0, 10).map(function (x) { return x[3]; }));
   }
   /* Blocos e questões de hoje e dos próximos dias. Nos dias futuros supõe tudo feito e acertado, e o teste conforme o histórico de cada assunto.
-     Ordem de escolha: 1) teste do assunto, se ainda não foi feito; 2) inéditas do assunto; 3) revisões vencidas, erradas primeiro; 4) inéditas de
-     níveis 1 e 2 dos assuntos já estudados e de nível 3 dos assuntos com 70% ou mais; 5) testes adiantados dos próximos assuntos da fila;
-     6) revisões antes do prazo; 7) o que sobrar de nível 3. Nenhuma questão aparece duas vezes no mesmo dia. */
+     Ordem de escolha: 1) teste do assunto, se ainda não foi feito; 2) inéditas do assunto; 3) revisões vencidas, erradas primeiro; 4) inéditas dos
+     assuntos já estudados, na mistura de níveis de cada disciplina; 5) testes adiantados dos próximos assuntos da fila;
+     6) revisões antes do prazo; 7) o que sobrar, acima do nível do ciclo. Nenhuma questão aparece duas vezes no mesmo dia. */
   function planoDe(dias, d, forca) {
     var h = hoje(), r = estat(d), e = estadoFila(d, r), H = tamanho(d).h, Hn = horas(d, tamanho(d).id), out = [], por = {}, id = {}, usadas;
     var qs = S.QUESTOES.filter(function (Q) { return A[Q.a]; }).map(function (Q, i) {
-      var x = d.pr[Q.id], q = { Q: Q, a: A[Q.a], v: "", s: 0, i: i, n: peso(A[Q.a]) * r[Q.a].taxa };
+      var x = d.pr[Q.id], q = { Q: Q, a: A[Q.a], v: "", s: 0, i: i, n: peso(A[Q.a]) * r[Q.a].taxa * CAL[A[Q.a].disc.id].fat };
       if (x) tentativas(x).forEach(function (z) { q.v = z.t; q.s = z.r === Q.gab || Q.gab === "X" ? q.s + 1 : 0; });
       (por[Q.a] = por[Q.a] || []).push(q); id[Q.id] = q; return q;
     });
+    Object.keys(por).forEach(function (k) { dosa(por[k], e.grau[A[k].disc.id]); });
     var cv = {}; Object.keys(d.lst).forEach(function (k) { var x = d.lst[k]; cv[k] = { nov: x.nov, rev: x.rev, adi: x.adi || {}, t: x.t }; });
     var est = {}; Object.keys(A).forEach(function (k) { est[k] = r[k].h > 0 || r[k].v1; });
-    var forte = {}; Object.keys(A).forEach(function (k) { forte[k] = r[k].q >= 10 && r[k].e / r[k].q <= 0.3; });
     function valida(l) { return l.map(function (x) { return id[x]; }).filter(Boolean); }
     function faz(b, t, fila, tst) {
       var m = meta(b), x = { nov: [], rev: [], adi: [], tst: null, meta: m }, c = cv[b.key]; if (b.feito || !m) return x;
@@ -255,20 +312,20 @@
       function pega(l, para, lim) { l.forEach(function (q) { if (n() < m && !usadas[q.Q.id] && (lim === undefined || lim-- > 0)) { usadas[q.Q.id] = 1; para.push(q); } }); }
       function livre(f) { return qs.filter(function (q) { return !usadas[q.Q.id] && (!q.v || q.v < t) && f(q); }); }
       function mesma(p, q) { return b.disc ? (q.a.disc === b.disc) - (p.a.disc === b.disc) : 0; }
-      function valor(p, q) { return mesma(p, q) || q.n - p.n || p.Q.nivel - q.Q.nivel || p.i - q.i; }
+      function valor(p, q) { return mesma(p, q) || !!p.px - !!q.px || q.n - p.n || p.dz - q.dz || p.i - q.i; }
       if (b.tipo === "SIM") {
         /* simulado: metade P1, metade P2, cada disciplina conforme os itens da prova de 2020, só com o que já foi estudado */
-        var g = {}, tot = 0; livre(function (q) { return est[q.a.id]; }).sort(function (p, q) { return (p.v < q.v ? -1 : p.v > q.v ? 1 : 0) || valor(p, q); }).forEach(function (q) { var k = q.a.disc.id; if (!g[k]) { g[k] = { l: [], p: q.a.disc.itens, u: 0 }; tot += g[k].p; } g[k].l.push(q); });
+        var g = {}, tot = 0; livre(function (q) { return est[q.a.id]; }).sort(function (p, q) { return !!p.px - !!q.px || (p.v < q.v ? -1 : p.v > q.v ? 1 : 0) || valor(p, q); }).forEach(function (q) { var k = q.a.disc.id; if (!g[k]) { g[k] = { l: [], p: q.a.disc.itens, u: 0 }; tot += g[k].p; } g[k].l.push(q); });
         for (var i = 1; i <= m; i++) { var bk = Object.keys(g).filter(function (k) { return g[k].l.length; }).sort(function (p, q) { return (g[q].p / tot * i - g[q].u) - (g[p].p / tot * i - g[p].u); })[0]; if (!bk) break; g[bk].u++; var q0 = g[bk].l.shift(); usadas[q0.Q.id] = 1; (q0.v ? x.rev : x.nov).push(q0); }
         return x;
       }
       if (b.a) {
-        var cam = e0.cam[b.a.id] || e0.sup[b.a.id], l = livre(function (q) { return q.a === b.a && !q.v; }).sort(function (p, q) { return p.Q.nivel - q.Q.nivel || p.i - q.i; });
-        if (b.tipo === "APR") { pega(l.reverse(), x.nov); pega(livre(function (q) { return q.a === b.a && q.v; }).sort(function (p, q) { return !!p.s - !!q.s || q.Q.nivel - p.Q.nivel || p.i - q.i; }), x.rev, 20); }
-        else { if (cam === "teo") l = l.filter(function (q) { return q.Q.nivel < 3 || forte[b.a.id]; }); pega(l, x.nov, cam === "rev" ? undefined : Math.ceil(l.length / Math.max(1, b.n - b.k + 1))); }
+        var cam = e0.cam[b.a.id] || e0.sup[b.a.id], l = livre(function (q) { return q.a === b.a && !q.v; }).sort(function (p, q) { return p.dz - q.dz; });
+        if (b.tipo === "APR") { pega(l, x.nov); leveAntes(x.nov); pega(livre(function (q) { return q.a === b.a && q.v; }).sort(function (p, q) { return !!p.s - !!q.s || p.dz - q.dz; }), x.rev, 20); }
+        else { l = l.filter(function (q) { return !q.px; }); pega(l, x.nov, cam === "rev" ? undefined : Math.ceil(l.length / Math.max(1, b.n - b.k + 1))); leveAntes(x.nov); }
       }
       pega(livre(function (q) { return q.v && volta(q) <= t; }).sort(function (p, q) { return !!p.s - !!q.s || valor(p, q); }), x.rev);
-      pega(livre(function (q) { return !q.v && q.a !== b.a && est[q.a.id] && (q.Q.nivel < 3 || forte[q.a.id]); }).sort(valor), x.nov);
+      pega(livre(function (q) { return !q.v && q.a !== b.a && est[q.a.id] && !q.px; }).sort(valor), x.nov);
       fila.forEach(function (a) {
         if (tst[a.id] || e0.cam[a.id] || a === b.a || n() >= m) return;
         var z = escolheTeste(por[a.id] || [], t, usadas); if (z.length < 5 || z.length > m - n()) return;
@@ -378,7 +435,7 @@
     var n = meta(b);
     if (b.tipo === "DISC") return ["<b>10 min:</b> escolha um tema de Legislação Tributária, Direito Tributário ou Auditoria visto na semana e monte o esqueleto.", "<b>40 min:</b> escreva até 20 linhas à mão, sem consulta.", "<b>10 min:</b> corrija pela lei seca e anote o que faltou. As questões deste bloco passam para a revisão seguinte, que tem 80."];
     if (b.tipo === "SIM") return ["<b>45 min:</b> os itens abaixo, seguidos e sem consulta. A correção e o comentário aparecem assim que você responde.", "<b>15 min:</b> veja a nota líquida (certas menos erradas) e releia o comentário de cada erro."];
-    if (b.tipo === "APR") return ["<b>45 min:</b> questões deste assunto, das mais difíceis para as mais fáceis, e as que você errou.", "<b>15 min:</b> abra a teoria só nos pontos que errou."];
+    if (b.tipo === "APR") return ["<b>45 min:</b> questões deste assunto, um degrau acima do ciclo anterior, da mais leve para a mais difícil, e as que você errou.", "<b>15 min:</b> abra a teoria só nos pontos que errou."];
     if (!b.a) return ["<b>10 min:</b> <a href='#cartoes'>flashcards</a> do dia.", "<b>" + (n > 40 ? 80 : n) + " min:</b> as questões abaixo, começando pelas erradas e vencidas.", "<b>10 min:</b> releia a explicação das que errou."];
     if (!cam) return ["<b>" + (b.a.curto ? 8 : 10) + " min:</b> responda ao teste abaixo sem consultar nada. A correção e o comentário aparecem assim que você responde, e vale a primeira resposta.", "O resultado decide o resto do bloco: teoria completa, só questões ou só revisão."];
     if (cam === "teo") return ["<b>" + (b.a.curto ? 10 : 20) + " min:</b> leia as partes abertas da teoria. Pare em cada exemplo e refaça a conta ou o caso.", "<b>" + (b.a.curto ? 15 : 35) + " min:</b> as questões, lendo a explicação das que errar ou chutar.", "<b>5 min:</b> refaça o <a href='#assunto/" + b.a.id + "'>mapa mental</a> de memória, no modo teste."];
@@ -472,7 +529,7 @@
     var ops = Q.ops ? Q.ops.map(function (o, i) { return ["ABCDE"[i], "ABCDE"[i] + ") " + o]; }) : [["C", "Certo"], ["E", "Errado"]];
     var nome = { C: Q.ops ? "C" : "Certo", E: Q.ops ? "E" : "Errado", X: "anulada" }, gab = nome[Q.gab] || Q.gab;
     var antes = x && !feita ? "<span class='pill'>Revisão · em " + br(x.t) + " você " + (x.r === "" ? "deixou em branco" : x.r === Q.gab ? "acertou" : "errou") + "</span>" : "";
-    c.innerHTML = (num ? "<div class='nq'>Questão " + num + "</div>" : "") + "<div class='num'>" + antes + (Q.reescrita ? "Reescrita de: " : "") + Q.fonte + " · " + link(a) + " · <span title='Dificuldade dentro do assunto, estimada por regra automática'>nível " + Q.nivel + " de 3</span></div>" + (Q.texto ? "<div class='txt'>" + Q.texto + "</div>" : "") + "<div class='enun'>" + Q.enun + "</div>" +
+    c.innerHTML = (num ? "<div class='nq'>Questão " + num + "</div>" : "") + "<div class='num'>" + antes + (Q.reescrita ? "Reescrita de: " : "") + Q.fonte + " · " + link(a) + " · <span title='Dificuldade dentro do assunto, estimada por regra automática e recalibrada toda segunda-feira'>nível " + Q.nivel + " de 3" + (Q.motivo ? " (" + (Q.nivel > Q.n0 ? "subiu" : "desceu") + ": " + Q.motivo + ")" : "") + "</span></div>" + (Q.texto ? "<div class='txt'>" + Q.texto + "</div>" : "") + "<div class='enun'>" + Q.enun + "</div>" +
       (feita ? "<div class='com'><span class='res'>" + (x.r === "" ? "Em branco." : acertou ? "✔ Certa." : "✘ Errada.") + "</span> Gabarito" + (Q.autoral ? "" : Q.reescrita ? " da reescrita" : " oficial") + ": <b>" + gab + "</b>." + explicacao(Q, a) +
         (acertou ? "" : "<p class='sub' style='margin:8px 0 0'>Por que errou?</p><div class='chips'>" + MOTIVOS.map(function (m) { return "<button class='btn' data-m='" + m[0] + "' aria-pressed='" + (x.m === m[0]) + "'>" + m[1] + "</button>"; }).join("") + "</div>") + (trava ? "" : "<button class='btn' data-r='-'>Refazer</button>") + "</div>"
         : "<div class='ops'" + (Q.ops ? " style='flex-direction:column;align-items:stretch'" : "") + ">" + ops.map(function (o) { return "<button class='btn' style='text-align:left' data-r='" + o[0] + "'>" + o[1] + "</button>"; }).join("") + "<button class='btn' data-r=''>Em branco</button></div>");
@@ -596,12 +653,34 @@
   function de(i, n) { return (i + 1) + " de " + n; }
   /* n = {i, tot}: a numeração segue de um grupo para o outro dentro do bloco */
   function grupo(root, titulo, l, desde, n, trava) { if (!l.length) return; root.appendChild(el("h3", null, titulo + " (" + l.length + ")")); l.forEach(function (q) { root.appendChild(questao(q.Q, desde, de(n.i++, n.tot), trava)); }); }
+  function pontos(g) { return "<span class='grau' role='img' aria-label='Dificuldade " + g + " de 5'>" + [1, 2, 3, 4, 5].map(function (i) { return "<i" + (i <= g ? " class='on'" : "") + "></i>"; }).join("") + "</span>"; }
+  function qtd(f) { return f === 1 ? "igual" : f > 1 ? "cerca de +" + Math.round((f - 1) * 100) + "%" : "cerca de −" + Math.round((1 - f) * 100) + "%"; }
+  /* o que mudou na última segunda-feira, comparado com a segunda anterior */
+  function mudancas(d, e) {
+    var ant = rendimento(d, addDias(segunda(hoje()), -7));
+    return S.DISC.map(function (x) { var z = CAL[x.id], w = ant[x.id]; return { d: x, z: z, g: e.grau[x.id], dg: e.grau[x.id] - degrau(e.ciclo[x.id], w.fx), df: z.fat - w.fat }; });
+  }
+  function avisoSemana(root, d, e) {
+    var m = mudancas(d, e), n = function (f) { return m.filter(f).map(function (x) { return x.d.nome; }).join(", "); }, s = segunda(hoje()), dados = m.some(function (x) { return x.z.q >= 10; });
+    var p = [["Mais questões", n(function (x) { return x.df > 0; })], ["Menos questões", n(function (x) { return x.df < 0; })], ["Subiu a dificuldade", n(function (x) { return x.dg > 0; })], ["Baixou a dificuldade", n(function (x) { return x.dg < 0; })]].filter(function (x) { return x[1]; });
+    root.appendChild(el("details", "card", "<summary>Recalibragem de segunda, " + br(s) + " <small>" + (!dados ? "tudo no nível leve" : p.length ? "houve mudanças" : "sem mudanças") + "</small></summary>" +
+      (!dados ? "<p>Ainda não há 10 respostas em nenhuma disciplina. Todas começam no nível leve.</p>" : p.length ? "<ul>" + p.map(function (x) { return "<li><b>" + x[0] + ":</b> " + x[1] + "</li>"; }).join("") + "</ul>" : "<p>O seu acerto ficou na mesma faixa em todas as disciplinas.</p>") + "<p class='small'>Próxima: segunda, " + br(addDias(s, 7)) + ". <a href='#desempenho'>Ver a análise de cada disciplina</a></p>"));
+  }
+  function analise(root, d, r) {
+    var e = estadoFila(d, r), s = segunda(hoje());
+    h2(root, "Dificuldade de cada disciplina", "Recalibrada em " + br(s) + ", com as respostas das 4 semanas anteriores. A próxima é em " + br(addDias(s, 7)) + ". Quem rende menos recebe mais questões e sobe devagar; quem rende mais sobe mais rápido.");
+    var l = mudancas(d, e).sort(function (x, y) { return (x.z.ac === null) - (y.z.ac === null) || (x.z.ac || 0) - (y.z.ac || 0); });
+    root.appendChild(el("div", "card rolar", "<table class='grid med cal'><tr><th>Disciplina e análise</th><th>Dificuldade</th><th>Questões</th></tr>" + l.map(function (x) {
+      var z = x.z, er = Object.keys(z.er).sort(function (p, q) { return z.er[q] - z.er[p]; })[0], w = DOSE[x.g];
+      return "<tr><td><b>" + x.d.nome + "</b><br><small>" + (z.ac === null ? (z.q ? z.q + " de 10 respostas necessárias para a análise." : "Sem respostas até o domingo.") : pct(z.ac) + " de acerto em " + z.q + " questões." + (er ? " Onde mais errou: " + link(A[er]) + " (" + z.er[er] + (z.er[er] > 1 ? " erros)." : " erro).") : "")) + "</small></td><td>" + pontos(x.g) + "<br><small>" + GRAU[x.g] + " · " + e.ciclo[x.d.id] + "º ciclo" + (x.dg ? "<br>" + (x.dg > 0 ? "▲ subiu" : "▼ baixou") : "") + "<br>nível 1: " + w[0] + "% · 2: " + w[1] + "% · 3: " + w[2] + "%</small></td><td>" + qtd(z.fat) + "</td></tr>";
+    }).join("") + "</table>"));
+  }
   function abaHoje(root, d, r) {
     var P = planoDe(1, d, tela.forca)[0], lista = P.lista, fd = feitasNoDia(d, hoje()), M = metaDia(d), cart = cartasDoDia(d, r), revs = revisoes(d, r), venc = revs.filter(function (x) { return x.em <= hoje(); });
     var pend = lista.filter(function (b) { return !b.feito; }), acha = function (f) { return pend.filter(f)[0]; }, b = acha(function (x) { return x.key === tela.bloco; }) || acha(function (x) { return tela.forca && x.a && x.a.id === tela.forca; }) || pend[0];
     root.appendChild(el("div", "placar", "<span><b>" + DIAS[diaSem(hoje())] + ", " + br(hoje()) + "</b></span><span>Blocos <b>" + (lista.length - pend.length) + "/" + lista.length + "</b></span><span>Questões <b>" + fd.q + "/" + M + "</b>" + (fd.q ? " · " + pct(fd.c / fd.q) : "") + "</span><span><a href='#cartoes'>Flashcards</a> <b>" + cart.length + "</b></span>"));
     root.appendChild(el("div", "barra meta", "<i style='width:" + Math.min(100, 100 * fd.q / M) + "%'></i>"));
-    root.appendChild(escolheDia(d));
+    root.appendChild(escolheDia(d)); avisoSemana(root, d, estadoFila(d, r));
     var c = el("div", "card", "<b>Os próximos da fila</b> <small>" + conta(soma(pend.map(function (x) { return P.plano[x.key]; }))) + "</small>"), tb = el("table", "grid"); lista.forEach(function (x, i) { tb.appendChild(linhaBloco(x, i, x.feito ? null : P.plano[x.key], b === x)); }); c.appendChild(tb); root.appendChild(c);
     if (!b) {
       var ok = el("div", "card", "<p><b class='ok-t'>Dia concluído.</b> Feche com os <a href='#cartoes'>flashcards</a>. Amanhã a fila continua daqui.</p><button class='btn'>Fazer mais um bloco</button>");
@@ -617,14 +696,14 @@
     var a = b.a, T = a && b.tipo === "EST" ? d.tst[a.id] : null, cam = a && r[a.id].cam, desde = x.desde || hoje(), testando = !!x.tst && b.tipo === "EST" && !cam, L = limpa(x);
     h2(root, nomeBloco(b));
     var k = el("div", "card");
-    k.innerHTML = (b.volta ? "<span class='pill ac'>" + b.volta + "ª volta</span>" : "") + (b.disc ? "<span class='pill'>" + b.disc.prova + "</span>" : "") + (a && a.n ? "<span class='pill'>" + a.pos + "º mais cobrado na disciplina</span>" : "") + (cam && b.tipo === "EST" ? "<span class='pill'>" + CAM[cam][0] + "</span>" : "") +
+    k.innerHTML = (b.volta ? "<span class='pill ac'>" + b.volta + "ª volta</span>" : "") + (a ? (function () { var g = estadoFila(d, r).grau[a.disc.id]; return "<span class='pill'>Dificuldade " + g + " de 5: " + GRAU[g] + "</span>"; })() : "") + (b.disc ? "<span class='pill'>" + b.disc.prova + "</span>" : "") + (a && a.n ? "<span class='pill'>" + a.pos + "º mais cobrado na disciplina</span>" : "") + (cam && b.tipo === "EST" ? "<span class='pill'>" + CAM[cam][0] + "</span>" : "") +
       "<p style='font-size:17px;margin:8px 0'>" + (a ? link(a, detalhe(b)) : detalhe(b)) + "</p><ol class='roteiro'>" + roteiro(b, b.tipo === "EST" ? cam : "qst").map(function (y) { return "<li>" + y + "</li>"; }).join("") + "</ol>";
     k.appendChild(timer()); root.appendChild(k);
     if (testando) {
       congela = function (dd) { var t = dd.tst[a.id]; if (!t) dd.tst[a.id] = { t: hoje(), ids: x.tst.map(function (q) { return q.Q.id; }), b: b.key }; else t.b = b.key; };
       var ini = T ? T.t : hoje(), ja = x.tst.filter(function (q) { return resposta(d, q.Q.id, ini); }).length;
       root.appendChild(el("h3", null, "Teste antes da teoria: " + ja + " de " + x.tst.length));
-      root.appendChild(el("p", "sub", "85% ou mais: o assunto vai para revisão. De 70% a 84%: só questões. Abaixo de 70%: teoria completa." + (x.tst.length < 10 ? " Este assunto tem " + x.tst.length + " questões no teste, porque ainda não há 10 disponíveis." : "")));
+      root.appendChild(el("p", "sub", "85% ou mais: o assunto vai para revisão. De 70% a 84%: só questões. Abaixo de 70%: teoria completa." + (x.tst.length < 10 ? " Este assunto tem " + x.tst.length + " questões no teste. As mais difíceis ficam para o próximo ciclo." : "")));
       x.tst.forEach(function (q, i) { root.appendChild(questao(q.Q, ini, de(i, x.tst.length), true)); });
       var pu = el("p", null, "<button class='lk'>Não conheço o assunto: pular o teste e ir para a teoria</button>"); pu.firstChild.onclick = function () { muda(function (dd) { dd.tst[a.id] = { t: hoje(), ids: [], pula: 1, b: b.key }; }); desenha(true); }; root.appendChild(pu);
       return;
@@ -799,6 +878,7 @@
     var l = resumoDisc(r), q = 0, e = 0; l.forEach(function (x) { q += x.q; e += x.e; });
     var h = hoje() < S.INICIO ? S.INICIO : hoje(), ini = addDias(S.INICIO, Math.floor(entre(S.INICIO, h) / 7) * 7), feitas = Object.keys(d.b2).filter(function (k) { return d.b2[k].t >= ini; }).length;
     root.appendChild(el("div", "tiles", tile(feitas, "blocos nesta semana") + tile(feitasNoDia(d, hoje()).q + "/" + metaDia(d), "questões hoje") + tile(q, "questões no ciclo") + tile(q ? pct(1 - e / q) : "—", "de acerto") + tile(pct(media(l, "est")), "do conteúdo estudado") + tile(pct(media(l, "dom")), "de domínio")));
+    analise(root, d, r);
     h2(root, "Por disciplina", "Assuntos mais cobrados pesam mais nas duas medidas. <b>Estudado</b> é a parte do conteúdo com blocos concluídos. Exemplo: concluir só o assunto que tem 40% das questões da disciplina marca 40%. <b>Domínio</b> é a taxa de acerto nesse mesmo peso, e vale zero até haver 10 questões no assunto.");
     root.appendChild(el("div", "card rolar", "<table class='grid med'><tr><th>Disciplina</th><th>Estudado</th><th>Domínio</th><th>Questões</th></tr>" + l.map(function (x) {
       return "<tr><td><button class='lk' data-d='" + x.d.id + "'>" + x.d.nome + "</button><br><small>" + x.d.prova + "</small></td><td>" + pct(x.est) + "<div class='barra'><i style='width:" + 100 * x.est + "%'></i></div></td><td>" + pct(x.dom) + "<div class='barra'><i style='width:" + 100 * x.dom + "%'></i></div></td><td>" + (x.q ? x.q - x.e + "/" + x.q : "—") + "</td></tr>";
@@ -824,6 +904,8 @@
       "GERAL: estudado " + pct(media(l, "est")) + " | domínio " + pct(media(l, "dom")) + " | blocos " + Object.keys(d.b2).length + " | revisões vencidas " + revisoes(d, r).filter(function (x) { return x.em <= hoje(); }).length, "",
       "DISCIPLINAS (prova | estudado | domínio | certas/questões)");
     l.forEach(function (x) { T.push("- " + x.d.nome + " | " + x.d.prova + " | " + pct(x.est) + " | " + pct(x.dom) + " | " + (x.q - x.e) + "/" + x.q); });
+    var ef = estadoFila(d, r); T.push("", "RECALIBRAGEM DE " + segunda(hoje()) + " (disciplina | acerto em 4 semanas | ciclo | dificuldade de 1 a 5 | quantidade de questões)");
+    S.DISC.forEach(function (x) { var z = CAL[x.id]; T.push("- " + x.nome + " | " + (z.ac === null ? "menos de 10 respostas" : pct(z.ac) + " de " + z.q) + " | " + ef.ciclo[x.id] + " | " + ef.grau[x.id] + " | " + qtd(z.fat)); });
     T.push("", "TESTES ANTES DA TEORIA (assunto | certas/questões | caminho)"); Object.keys(d.tst).filter(function (k) { return A[k] && d.tst[k].n; }).forEach(function (k) { var t = d.tst[k]; T.push("- " + A[k].nome + " | " + t.c + "/" + t.n + " | " + CAM[faixa(t.c / t.n)][0]); });
     T.push("", "ASSUNTOS COM DADOS (ordem de cobrança | horas | certas/questões no ciclo | histórico certas/questões | acerto | fase)");
     Object.keys(r).map(function (k) { return r[k]; }).filter(function (x) { return x.h || x.base; }).sort(function (x, y) { return peso(y.a) - peso(x.a); }).forEach(function (x) {
@@ -859,13 +941,15 @@
       "<li><b>Fila, não calendário:</b> você abre a página e faz o próximo bloco. Se um dia não der, nada atrasa. Exemplo: parou no segundo bloco de RICMS na terça e só voltou no sábado; no sábado aparece esse mesmo bloco.</li>" +
       "<li><b>Três tamanhos de dia:</b> corrido, normal e forte, escolhidos na aba Hoje. Cada hora vale 40 questões. As horas de cada tipo podem ser mudadas ali mesmo.</li>" +
       "<li><b>Teste antes da teoria:</b> até 10 questões por assunto. Com 85% ou mais, ele vai para revisão. De 70% a 84%, só questões. Abaixo de 70%, teoria completa. Exemplo: 9 de 10 em princípios orçamentários dispensa a teoria e adianta a fila.</li>" +
-      "<li><b>Primeira volta:</b> a base e o que mais cai, com questões de níveis 1 e 2. O pré-requisito vem antes. Exemplo: Lei Kandir antes do RICMS-DF, e escrituração antes do Balanço.</li>" +
-      "<li><b>Segunda volta:</b> aprofunda o que ficou abaixo de 85%, com as questões mais difíceis primeiro, e traz os " + S.CURTOS.filter(function (x) { return S.BASE.indexOf(x) < 0; }).length + " assuntos menos cobrados em formato curto: meia hora e 20 questões cada.</li>" +
+      "<li><b>Primeira volta:</b> a base e o que mais cai, com as questões mais leves. O pré-requisito vem antes. Exemplo: Lei Kandir antes do RICMS-DF, e escrituração antes do Balanço.</li>" +
+      "<li><b>Segunda volta:</b> aprofunda o que ficou abaixo de 85%, com questões mais difíceis, e traz os " + S.CURTOS.filter(function (x) { return S.BASE.indexOf(x) < 0; }).length + " assuntos menos cobrados em formato curto: meia hora e 20 questões cada.</li>" +
       "<li><b>Terceira volta:</b> tudo misturado, com simulados, até a prova.</li>" +
       "<li><b>Peso das matérias:</b> as da P2 aparecem mais, porque ela valeu três vezes a P1 em 2020. Dentro da matéria, conta a quantidade de questões no TEC e o que caiu em 2020.</li>" +
       "<li><b>Revisão embutida:</b> a questão errada volta em 2 dias; a certa volta em 7, 21 e 45 dias. A cada 3 blocos de estudo entra 1 de revisão; a cada 12, 1 simulado; a cada 24, 1 discursiva, nos dias de 3h ou mais.</li>" +
       "<li><b>Testes adiantados:</b> quando faltam questões dos assuntos já vistos, o bloco se completa com o teste dos próximos assuntos da fila.</li>" +
-      "<li><b>Nível da questão:</b> de 1 a 3, estimado por regra automática em comparação com as outras do assunto: conta, ressalva, caso longo ou explicação com mais passos sobem o nível. A banca não informa a dificuldade.</li>" +
+      "<li><b>Nível da questão:</b> de 1 a 3, estimado por regra automática em comparação com as outras do assunto: conta, ressalva, caso longo ou explicação com mais passos sobem o nível. A banca não informa a dificuldade. Toda segunda, o nível muda com as suas respostas: sobe na questão que você errou e nos pontos em que erra metade ou mais; desce no que você já acerta sempre.</li>" +
+      "<li><b>Dificuldade que sobe por ciclo:</b> cada disciplina tem cinco graus, de leve a difícil. O 1º ciclo fica nos graus 1 e 2; o 2º, de 2 a 4; do 3º em diante, de 3 a 5. Dentro de cada faixa, quem tem menos de 70% de acerto fica no grau mais baixo e quem tem 85% ou mais vai para o mais alto. Exemplo: com 60% em Auditoria, o 2º ciclo começa no grau 2; com 90% em Português, no grau 4.</li>" +
+      "<li><b>Recalibragem semanal:</b> toda segunda-feira, a página refaz a conta com as respostas das 4 semanas anteriores. Abaixo de 50% de acerto, a disciplina recebe 50% mais peso na fila; de 50% a 69%, 25% mais; de 70% a 84%, igual; a partir de 85%, 25% menos. São precisas 10 respostas. Entram as respostas dadas aqui e as que você registrar do TEC. O resultado está em <a href='#desempenho'>Desempenho</a>.</li>" +
       "<li><b>De onde vêm:</b> as " + S.QUESTOES.length + " questões estão nesta página, com explicação completa: itens de provas do Cebraspe reescritos, com a origem indicada, e itens autorais. O TEC é opcional: cada assunto mostra o caderno e o link para resolver mais.</li></ul>"));
     h2(root, "Técnicas usadas");
     root.appendChild(el("div", "card", "<ul class='roteiro'>" +
@@ -923,5 +1007,5 @@
   window.addEventListener("hashchange", function () { if (location.hash !== "#cartoes" && sessao) sessao = null; desenha(true); });
   S.renderSemana = function () { desenha(); };
   S.renderSemana.guardaLugar = true; /* a nuvem não esvazia a página antes de redesenhar */
-  S._t = { estat: estat, ranking: ranking, revisoes: revisoes, relatorio: relatorio, planoDe: planoDe, soma: soma, meta: meta, dur: dur, estadoFila: estadoFila, estudo: estudo, conclui: conclui, feito: feito, copia: copia, A: A, CARTAS: CARTAS, cartasDoDia: cartasDoDia };
+  S._t = { rendimento: rendimento, degrau: degrau, cal: function () { return CAL; }, estat: estat, ranking: ranking, revisoes: revisoes, relatorio: relatorio, planoDe: planoDe, soma: soma, meta: meta, dur: dur, estadoFila: estadoFila, estudo: estudo, conclui: conclui, feito: feito, copia: copia, A: A, CARTAS: CARTAS, cartasDoDia: cartasDoDia };
 })();
