@@ -173,6 +173,7 @@
   function desenha() {
     var app = document.getElementById("app"), y = window.scrollY;
     esconde();
+    if (ultimo.fn.guardaLugar) { ultimo.fn.apply(S, ultimo.args); HL.aplica(); selo(); return; } /* a própria página mantém a tela parada */
     app.innerHTML = "";
     ultimo.fn.apply(S, ultimo.args);
     HL.aplica();

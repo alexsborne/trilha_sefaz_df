@@ -395,7 +395,7 @@
   function registro(a) {
     var c = el("details", "card"), d = load(), id = aberto[a.id], x = id && d.q[id];
     var hj = Object.keys(d.q).filter(function (k) { return d.q[k].a === a.id && d.q[k].t === hoje(); }), ok = hj.filter(function (k) { return d.q[k].ok; }).length;
-    c.open = !!tecAberto[a.id]; c.ontoggle = function () { tecAberto[a.id] = c.open; };
+    c.dataset.q = "tec:" + a.id; c.open = !!tecAberto[a.id]; c.ontoggle = function () { tecAberto[a.id] = c.open; };
     c.innerHTML = "<summary>Opcional: mais questões deste assunto no TEC</summary>" + indica(a, d) + "<p class='sub'>Se resolver alguma lá, marque aqui: ela entra no seu acerto, e o comentário com exemplo aparece em seguida.</p>" +
       "<div class='row'>" + (a.c ? "<label>Ponto cobrado <select class='num-in' data-i='p'><option value=''>escolher depois</option>" + a.c.pontos.map(function (p) { return "<option value='" + p[0] + "'>" + p[1] + "</option>"; }).join("") + "</select></label>" : "") +
       "<label>Nº no TEC <input class='num-in lg' data-i='n' inputmode='numeric' placeholder='opcional'></label></div>" +
@@ -433,6 +433,7 @@
     return "<div class='resumo'><p><b>Por quê, passo a passo:</b> " + Q.com + "</p><div class='ex'><b>Exemplo:</b> " + Q.ex + "</div>" + (f ? "<p><b>No dia a dia:</b> " + f[0] + "</p>" : "") + (Q.erro ? "<div class='dica'><b>Onde a banca engana:</b> " + Q.erro + "</div>" : "") + (f ? "<p class='fixar'><b>Para fixar:</b> " + f[1] + "</p>" : "") + "</div>" +
       (p ? "<details class='regra'><summary>Regra completa deste ponto</summary>" + comentario(p) + "<p>" + link(a, "Abrir a teoria do assunto") + "</p></details>" : "");
   }
+  var mexida = {}; /* respondidas ou reabertas agora: não somem da lista filtrada até trocar o filtro */
   var refazer = {}; /* questões já respondidas em outro dia e reabertas agora */
   /* A primeira resposta de um bloco fixa a lista dele (congela). */
   var congela = null;
@@ -455,6 +456,7 @@
      num: posição na lista, só para mostrar; o identificador salvo continua sendo Q.id. trava: sem “Refazer”, porque no teste e no simulado vale a primeira resposta */
   function questao(Q, desde, num, trava) {
     var d = load(), x = d.pr[Q.id], a = A[Q.a], c = el("div", "q"), velha = x && x.t < (desde || hoje()), feita = !!x && !(velha && (desde || refazer[Q.id])), acertou = feita && (Q.gab === "X" || x.r === Q.gab);
+    c.dataset.q = Q.id;
     if (feita) c.className = "q " + (x.r === "" ? "bl" : acertou ? "ok" : "er");
     var ops = Q.ops ? Q.ops.map(function (o, i) { return ["ABCDE"[i], "ABCDE"[i] + ") " + o]; }) : [["C", "Certo"], ["E", "Errado"]];
     var nome = { C: Q.ops ? "C" : "Certo", E: Q.ops ? "E" : "Errado", X: "anulada" }, gab = nome[Q.gab] || Q.gab;
@@ -463,7 +465,7 @@
       (feita ? "<div class='com'><span class='res'>" + (x.r === "" ? "Em branco." : acertou ? "✔ Certa." : "✘ Errada.") + "</span> Gabarito" + (Q.autoral ? "" : Q.reescrita ? " da reescrita" : " oficial") + ": <b>" + gab + "</b>." + explicacao(Q, a) +
         (acertou ? "" : "<p class='sub' style='margin:8px 0 0'>Por que errou?</p><div class='chips'>" + MOTIVOS.map(function (m) { return "<button class='btn' data-m='" + m[0] + "' aria-pressed='" + (x.m === m[0]) + "'>" + m[1] + "</button>"; }).join("") + "</div>") + (trava ? "" : "<button class='btn' data-r='-'>Refazer</button>") + "</div>"
         : "<div class='ops'" + (Q.ops ? " style='flex-direction:column;align-items:stretch'" : "") + ">" + ops.map(function (o) { return "<button class='btn' style='text-align:left' data-r='" + o[0] + "'>" + o[1] + "</button>"; }).join("") + "<button class='btn' data-r=''>Em branco</button></div>");
-    c.querySelectorAll("[data-r]").forEach(function (b) { b.onclick = function () { var v = b.dataset.r; if (v === "-" && velha) refazer[Q.id] = 1; else { if (v !== "-") delete refazer[Q.id]; responde(Q, v); } desenha(); }; });
+    c.querySelectorAll("[data-r]").forEach(function (b) { b.onclick = function () { var v = b.dataset.r; mexida[Q.id] = 1; if (v === "-" && velha) refazer[Q.id] = 1; else { if (v !== "-") delete refazer[Q.id]; responde(Q, v); } desenha(); }; });
     c.querySelectorAll("[data-m]").forEach(function (b) { b.onclick = function () { muda(function (dd) { if (dd.pr[Q.id]) dd.pr[Q.id].m = b.dataset.m; }); desenha(); }; });
     return c;
   }
@@ -764,8 +766,8 @@
   function abaQuestoes(root, d) {
     var f = el("div", "row", [["novas", "Não resolvidas"], ["erradas", "Erradas"], ["prova", "De prova oficial"], ["todas", "Todas"]].map(function (x) { return "<button class='btn' data-f='" + x[0] + "' aria-pressed='" + (tela.filtro === x[0]) + "'>" + x[1] + "</button>"; }).join("") +
       "<select class='num-in' style='width:auto;max-width:100%' aria-label='Disciplina'><option value=''>Todas as disciplinas</option>" + S.DISC.map(function (x) { return "<option value='" + x.id + "'" + (tela.qdisc === x.id ? " selected" : "") + ">" + x.nome + "</option>"; }).join("") + "</select>");
-    f.onclick = function (e) { var b = e.target.closest("button"); if (b) { tela.filtro = b.dataset.f; tela.qmax = 40; desenha(); } }; f.querySelector("select").onchange = function () { tela.qdisc = this.value; tela.qmax = 40; desenha(); }; root.appendChild(f);
-    var l = S.QUESTOES.filter(function (Q) { var x = d.pr[Q.id]; if (tela.qdisc && A[Q.a].disc.id !== tela.qdisc) return false; return tela.filtro === "todas" || (tela.filtro === "prova" ? !Q.autoral : tela.filtro === "novas" ? !x || x.t === hoje() : x && Q.gab !== "X" && (x.r !== Q.gab || x.t === hoje() && tentativas(x).some(function (z) { return z.r !== Q.gab; }))); }), max = tela.qmax || 40;
+    f.onclick = function (e) { var b = e.target.closest("button"); if (b) { mexida = {}; tela.filtro = b.dataset.f; tela.qmax = 40; desenha(); } }; f.querySelector("select").onchange = function () { tela.qdisc = this.value; tela.qmax = 40; desenha(); }; root.appendChild(f);
+    var l = S.QUESTOES.filter(function (Q) { var x = d.pr[Q.id]; if (tela.qdisc && A[Q.a].disc.id !== tela.qdisc) return false; return tela.filtro === "todas" || mexida[Q.id] || (tela.filtro === "prova" ? !Q.autoral : tela.filtro === "novas" ? !x || x.t === hoje() : x && Q.gab !== "X" && (x.r !== Q.gab || x.t === hoje() && tentativas(x).some(function (z) { return z.r !== Q.gab; }))); }), max = tela.qmax || 40;
     root.appendChild(el("p", "sub", l.length + " questões. Cada uma mostra a origem: item autoral ou reescrita de prova, com banca, órgão, cargo, ano e item.")); l.slice(0, max).forEach(function (Q, i) { root.appendChild(questao(Q, null, de(i, l.length))); });
     if (l.length > max) { var v = el("button", "btn", "Mostrar mais 40"); v.onclick = function () { tela.qmax = max + 40; desenha(); }; root.appendChild(v); }
   }
@@ -867,8 +869,36 @@
 
   /* ---------- página ---------- */
   var ABAS = [["hoje", "Hoje", abaHoje], ["fila", "Fila", abaFila], ["assuntos", "Assuntos", abaAssuntos], ["questoes", "Questões", abaQuestoes], ["cartoes", "Flashcards", abaCartoes], ["erros", "Erros", abaErros], ["desempenho", "Desempenho", abaDesempenho], ["claude", "Claude e sincronização", abaClaude], ["metodo", "Método", abaMetodo]];
+  /* A tela fica parada ao responder: a questão tocada continua na mesma altura e o que estava aberto continua aberto.
+     tocado: undefined fora de um toque (ex.: chegou resposta da nuvem), null se o toque foi fora de questão, ou o bloco com data-q. */
+  var tocado;
+  ["click", "change"].forEach(function (n) { document.addEventListener(n, function (e) { tocado = e.target.closest ? e.target.closest("[data-q]") : null; setTimeout(function () { tocado = undefined; }, 0); }, true); });
+  function abertos(app) {
+    var n = {}, l = [];
+    app.querySelectorAll("details").forEach(function (x) { var q = x.closest("[data-q]"), t = x.querySelector("summary"), k = (q ? q.dataset.q : "") + "|" + (t ? t.textContent.replace(/\d+/g, "") : ""); n[k] = (n[k] || 0) + 1; l.push([k + "|" + n[k], x]); });
+    return l;
+  }
+  function acha(app, id) { return [].filter.call(app.querySelectorAll("[data-q]"), function (x) { return x.dataset.q === id; })[0]; }
+  function guardaLugar(app) {
+    var m = {}, q = tocado; abertos(app).forEach(function (z) { m[z[0]] = z[1].open; });
+    if (q === undefined) q = [].filter.call(app.querySelectorAll("[data-q]"), function (x) { var b = x.getBoundingClientRect(); return b.height && b.bottom > 0 && b.top < window.innerHeight; })[0];
+    return { m: m, id: q && q.dataset.q, y: q && q.getBoundingClientRect().top };
+  }
+  function voltaLugar(app, g, y) {
+    abertos(app).forEach(function (z) { if (z[0] in g.m && z[1].open !== g.m[z[0]]) z[1].open = g.m[z[0]]; });
+    var q = g.id && acha(app, g.id), alvo = y;
+    if (q) {
+      for (var x = q.parentElement; x && x !== app; x = x.parentElement) if (x.tagName === "DETAILS") x.open = true;
+      var b = q.getBoundingClientRect(); alvo = window.scrollY + b.top - g.y;
+      if (g.y + b.height < 80) alvo = window.scrollY + b.top - 80; /* encolheu ao refazer e sairia da tela */
+    }
+    var falta = alvo + window.innerHeight - document.documentElement.scrollHeight;
+    if (falta > 0) app.style.minHeight = app.offsetHeight + falta + "px"; /* página mais curta: sem isto o navegador puxaria a tela */
+    window.scrollTo(0, alvo);
+  }
   function desenha(topo) {
-    var app = document.getElementById("app"), d = load(), r = estat(d), y = window.scrollY, ab = document.querySelector(".abas"), ax = ab ? ab.scrollLeft : 0;
+    var app = document.getElementById("app"), d = load(), r = estat(d), y = window.scrollY, ab = document.querySelector(".abas"), ax = ab ? ab.scrollLeft : 0, lugar = topo ? null : guardaLugar(app);
+    app.style.minHeight = "";
     var h = decodeURIComponent(location.hash.slice(1)), p = h.split("/"), aba = p[0] === "assunto" ? "assuntos" : p[0], alvo = ABAS.filter(function (x) { return x[0] === aba; })[0] || ABAS[0];
     document.title = TITULO;
     app.innerHTML = "<header class='top'><div class='nav'><a href='../planos.html'>← Todos os planos</a><a href='../plano30h/'>Plano 30h (resumos)</a></div></header><h1>" + TITULO + "</h1><nav class='abas' aria-label='Seções'>" +
@@ -877,9 +907,10 @@
     if (p[0] === "assunto") abaAssunto(app, d, r, p[1]); else alvo[2](app, d, r);
     ab = app.querySelector(".abas"); ab.scrollLeft = ax; var at = ab.querySelector("[aria-current]"); if (at.offsetLeft + at.offsetWidth > ab.scrollLeft + ab.clientWidth || at.offsetLeft < ab.scrollLeft) ab.scrollLeft = at.offsetLeft - 20;
     if (S.hl && S.hl.aplica) S.hl.aplica();
-    window.scrollTo(0, topo ? 0 : y);
+    if (topo) window.scrollTo(0, 0); else voltaLugar(app, lugar, y);
   }
   window.addEventListener("hashchange", function () { if (location.hash !== "#cartoes" && sessao) sessao = null; desenha(true); });
   S.renderSemana = function () { desenha(); };
+  S.renderSemana.guardaLugar = true; /* a nuvem não esvazia a página antes de redesenhar */
   S._t = { estat: estat, ranking: ranking, revisoes: revisoes, relatorio: relatorio, planoDe: planoDe, soma: soma, meta: meta, dur: dur, estadoFila: estadoFila, estudo: estudo, conclui: conclui, feito: feito, copia: copia, A: A, CARTAS: CARTAS, cartasDoDia: cartasDoDia };
 })();
