@@ -57,9 +57,9 @@ aut6/4 inici | Certo: o defeito está em quem propôs. | Um deputado propõe gra
 aut6/5 sanca | Errado: o silêncio vale como sanção. | O governador recebe o projeto e o esquece. Passam 15 dias úteis. Virou lei. Para vetar, teria de escrever os motivos.
 aut6/6 tcdf | Certo: quatro da Câmara e três do governador. | Abre uma vaga das quatro da Câmara: os deputados escolhem. Se fosse das outras três, escolheria o governador.
 aut6/7 regia | Errado: a Constituição proíbe, e nenhuma lei muda isso. | Ceilândia tem mais gente que muitas capitais. Mesmo assim, não pode virar município. É região administrativa do DF.
-mais7/1 camar | Certo: 8 × 3 = 24. | =
+mais7/1 camar | Certo: 8 × 3 = 24. | O DF elege 8 deputados federais. O triplo dá 24 distritais, até o limite de 36. Daí em diante, a conta cresce mais devagar.
 mais7/2 suces | Errado: vem primeiro quem preside a Câmara Legislativa. | =
-mais7/3 emend | Certo: é o que a Constituição manda para a Lei Orgânica. | =
+mais7/3 emend | Certo: é o que a Constituição manda para a Lei Orgânica. | A Câmara Legislativa vota a mudança em 1º de março. O segundo turno só pode ser em 11 de março ou depois, com 16 votos de novo.
 `);
   W("DC.ctrl", `
 ~adi | ADI | contra lei federal ou estadual, posterior a 1988, no STF | lei de ICMS do DF
@@ -224,7 +224,7 @@ aut15/3 priva | Errado: só o presidente do Senado precisa ser nato. | O natural
 aut15/4 extra | Certo: no tráfico, a data não importa. | =
 aut15/5 portu | Certo: as exigências são só essas. | Um moçambicano mora em Brasília há um ano, sem sair, e tem boa conduta. Já pode pedir a naturalização.
 aut15/6 lista | Errado: só a Constituição pode criar essa diferença. | Uma lei quer que só natos sejam auditores fiscais. É inválida. O naturalizado pode fazer o concurso.
-mais9/1 quinz | Certo: cumpriu os requisitos, tem direito. | =
+mais9/1 quinz | Certo: cumpriu os requisitos, tem direito. | Um peruano chegou em 2010, nunca saiu e não tem condenação. Em 2025, pede para ser brasileiro. O governo não pode negar por vontade própria.
 mais9/2 exter | Errado: há outros caminhos, como o registro no consulado. | A mãe estudava em Lisboa quando o filho nasceu. Registrou-o no consulado brasileiro. Ele é nato, mesmo sem ela servir ao Brasil.
 mais9/3 midia | Certo: já passou dos dez anos exigidos. | =
 mais9/4 priva | Errado: só o do STF está na lista. | =

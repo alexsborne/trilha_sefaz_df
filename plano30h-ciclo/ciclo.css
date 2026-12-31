@@ -62,12 +62,12 @@ textarea.rel{width:100%;height:220px;font:13px/1.45 ui-monospace,monospace;borde
 .fixar { font-size: 1.05em; }
 .regra { margin: 8px 0; }
 .tec-i{margin-top:8px;padding:8px 12px;border-left:3px solid var(--ac);background:var(--blbg);border-radius:0 8px 8px 0}
-.tec-i dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:4px 0 8px}
+.tec-i dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:4px 0 8px}
 .tec-i dt{color:var(--tx2)}.tec-i dd{margin:0}
 .tec-l{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:4px 8px 4px 0}
 .tec-l .tec-a{padding:7px 12px;border:1px solid var(--ac);border-radius:8px;background:var(--card);text-decoration:none;font-weight:600}
 .tec-l .tec-c{font-size:14px;overflow-wrap:anywhere}
-.tec-b{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:0 6px;white-space:nowrap}
+.tec-b{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:0 6px;overflow-wrap:anywhere}
 .nq{font-weight:700;font-size:15px;margin-bottom:2px}
 .resumo .pt{margin:18px 0 6px;padding-top:10px;border-top:2px solid var(--ac);font-size:16px}
 .resumo .pt:first-of-type{border-top:0;padding-top:0;margin-top:8px}
@@ -87,3 +87,4 @@ textarea.rel{width:100%;height:220px;font:13px/1.45 ui-monospace,monospace;borde
 .conc .ce{display:block;color:var(--tx2)}
 .resumo .rot{margin:8px 0 0}
 .resumo ol{margin:4px 0 8px;padding-left:22px}
+.tec-i dd{overflow-wrap:anywhere}
