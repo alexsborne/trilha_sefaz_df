@@ -90,3 +90,10 @@ textarea.rel{width:100%;height:220px;font:13px/1.45 ui-monospace,monospace;borde
 .tec-i dd{overflow-wrap:anywhere}
 .grau{display:inline-flex;gap:3px}.grau i{width:12px;height:10px;border-radius:3px;background:var(--blbg);border:1px solid var(--bd)}.grau i.on{background:var(--ac);border-color:var(--ac)}
 .cal td{vertical-align:top}
+/* botão fixo para a próxima questão sem resposta */
+.prox{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 3px 14px rgba(0,0,0,.3);white-space:nowrap;max-width:calc(100vw - 24px);padding:10px 18px}
+.prox small{color:inherit;opacity:.85}
+.q:focus{outline:2px solid var(--ac);outline-offset:2px}
+@media print{.prox{display:none}}
+@media(max-width:640px){.prox{left:12px;transform:none;font-size:13px;padding:8px 12px}} /* à direita fica o botão da sincronização */
+@media(max-width:640px){body #nuvem-btn{width:38px;height:38px;overflow:hidden;white-space:nowrap;padding:6px 0 6px 10px;text-align:left;font-size:15px}} /* no celular, só a nuvem; o estado aparece ao tocar */

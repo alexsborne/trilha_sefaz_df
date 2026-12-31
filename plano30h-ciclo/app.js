@@ -745,7 +745,7 @@
       });
     }
     if (a) root.appendChild(registro(a));
-    var g = el("div", "row", "<button class='btn pri'>Concluir bloco</button>");
+    var g = el("div", "row", "<button class='btn pri' data-fim='1'>Concluir bloco</button>");
     g.firstChild.onclick = function () { muda(function (dd) { dd.b2[b.key] = { t: hoje(), a: a ? a.id : null, o: Date.now() }; delete dd.lst[b.key]; }); tela.bloco = tela.forca = null; desenha(true); };
     root.appendChild(g);
   }
@@ -854,11 +854,12 @@
     });
   }
 
+  function listaQuestoes(d) { return S.QUESTOES.filter(function (Q) { var x = d.pr[Q.id]; if (tela.qdisc && A[Q.a].disc.id !== tela.qdisc) return false; return tela.filtro === "todas" || mexida[Q.id] || (tela.filtro === "prova" ? !Q.autoral : tela.filtro === "novas" ? !x || x.t === hoje() : x && Q.gab !== "X" && (x.r !== Q.gab || x.t === hoje() && tentativas(x).some(function (z) { return z.r !== Q.gab; }))); }); }
   function abaQuestoes(root, d) {
     var f = el("div", "row", [["novas", "Não resolvidas"], ["erradas", "Erradas"], ["prova", "De prova oficial"], ["todas", "Todas"]].map(function (x) { return "<button class='btn' data-f='" + x[0] + "' aria-pressed='" + (tela.filtro === x[0]) + "'>" + x[1] + "</button>"; }).join("") +
       "<select class='num-in' style='width:auto;max-width:100%' aria-label='Disciplina'><option value=''>Todas as disciplinas</option>" + S.DISC.map(function (x) { return "<option value='" + x.id + "'" + (tela.qdisc === x.id ? " selected" : "") + ">" + x.nome + "</option>"; }).join("") + "</select>");
     f.onclick = function (e) { var b = e.target.closest("button"); if (b) { mexida = {}; tela.filtro = b.dataset.f; tela.qmax = 40; desenha(); } }; f.querySelector("select").onchange = function () { tela.qdisc = this.value; tela.qmax = 40; desenha(); }; root.appendChild(f);
-    var l = S.QUESTOES.filter(function (Q) { var x = d.pr[Q.id]; if (tela.qdisc && A[Q.a].disc.id !== tela.qdisc) return false; return tela.filtro === "todas" || mexida[Q.id] || (tela.filtro === "prova" ? !Q.autoral : tela.filtro === "novas" ? !x || x.t === hoje() : x && Q.gab !== "X" && (x.r !== Q.gab || x.t === hoje() && tentativas(x).some(function (z) { return z.r !== Q.gab; }))); }), max = tela.qmax || 40;
+    var l = listaQuestoes(d), max = tela.qmax || 40;
     root.appendChild(el("p", "sub", l.length + " questões. Cada uma mostra a origem: item autoral ou reescrita de prova, com banca, órgão, cargo, ano e item.")); l.slice(0, max).forEach(function (Q, i) { root.appendChild(questao(Q, null, de(i, l.length))); });
     if (l.length > max) { var v = el("button", "btn", "Mostrar mais 40"); v.onclick = function () { tela.qmax = max + 40; desenha(); }; root.appendChild(v); }
   }
@@ -992,6 +993,44 @@
     if (falta > 0) app.style.minHeight = app.offsetHeight + falta + "px"; /* página mais curta: sem isto o navegador puxaria a tela */
     window.scrollTo(0, alvo);
   }
+  /* ---------- botão fixo: próxima questão não resolvida ----------
+     Procura para baixo na página, depois nas que ainda não apareceram (aba Questões), depois acima. Sem nenhuma na página, vai ao bloco de hoje e, por fim, à aba Questões. */
+  var bProx, saltou;
+  function semResposta(q) { return !!q.querySelector(".ops [data-r]"); }
+  function abaAtual() { var a = document.querySelector(".abas [aria-current]"); return a ? a.getAttribute("href").slice(1) : "hoje"; }
+  function vaiPara(e, foco) {
+    for (var x = e.parentElement; x; x = x.parentElement) if (x.tagName === "DETAILS") x.open = true;
+    var pl = document.querySelector(".placar");
+    window.scrollBy(0, e.getBoundingClientRect().top - (pl ? pl.offsetHeight : 0) - 12);
+    foco.tabIndex = foco.tagName === "BUTTON" ? 0 : -1; foco.focus({ preventScroll: true });
+  }
+  function proxima() {
+    var app = document.getElementById("app"), qs = [].slice.call(app.querySelectorAll(".q[data-q]")), aba = abaAtual(), pl = app.querySelector(".placar"), topo = (pl ? pl.offsetHeight : 0) + 20, ref = -1;
+    /* onde a pessoa está: a última questão que já chegou ao alto da tela, ou a do último salto se ainda aparece */
+    qs.forEach(function (q, i) { var b = q.getBoundingClientRect(); if (b.height && (b.top <= topo || q.dataset.q === saltou && b.top < window.innerHeight)) ref = i; });
+    var alvo = qs.filter(function (q, i) { return i > ref && semResposta(q); })[0];
+    if (!alvo && aba === "questoes") {
+      var d = load(), l = listaQuestoes(d), n = -1; l.forEach(function (Q, i) { if (n < 0 && i >= qs.length && !d.pr[Q.id]) n = i; });
+      if (n >= 0) { tela.qmax = Math.ceil((n + 1) / 40) * 40; desenha(); alvo = acha(app, l[n].id); }
+    }
+    alvo = alvo || qs.filter(semResposta)[0];
+    if (alvo) { saltou = alvo.dataset.q; vaiPara(alvo, alvo); return; }
+    var fim = app.querySelector("[data-fim]");
+    if (aba === "hoje" && fim && qs.length) { vaiPara(fim, fim); return; }
+    if (aba !== "hoje" && aba !== "questoes") { tela.salta = 1; location.hash = "hoje"; return; }
+    var dd = load(), falta = S.QUESTOES.filter(function (Q) { return !dd.pr[Q.id]; }); if (!falta.length) return;
+    if (tela.qdisc && !falta.some(function (Q) { return A[Q.a].disc.id === tela.qdisc; })) tela.qdisc = "";
+    tela.filtro = "novas"; tela.qmax = 40; mexida = {};
+    if (aba === "questoes") { desenha(true); proxima(); } else { tela.salta = 1; location.hash = "questoes"; }
+  }
+  function rotulaProxima(app, aba, d) {
+    if (!bProx) { bProx = el("button", "btn pri prox"); bProx.type = "button"; bProx.onclick = proxima; document.body.appendChild(bProx); }
+    var qs = [].slice.call(app.querySelectorAll(".q[data-q]")), n = aba === "questoes" ? listaQuestoes(d).filter(function (Q) { return !d.pr[Q.id]; }).length : qs.filter(semResposta).length, tudo = !n && S.QUESTOES.every(function (Q) { return d.pr[Q.id]; });
+    var conc = !n && aba === "hoje" && qs.length && app.querySelector("[data-fim]");
+    bProx.innerHTML = conc ? "Bloco resolvido: ir para Concluir ↓" : tudo ? "Todas as questões resolvidas" : "Próxima não resolvida" + (n ? " <small>(" + n + ")</small> ↓" : " →");
+    bProx.disabled = tudo && !conc;
+    bProx.title = n ? n + (n === 1 ? " questão sem resposta" : " questões sem resposta") + " nesta página" : conc ? "" : "Nesta página não há questão sem resposta: o botão leva a outra que tenha";
+  }
   function desenha(topo) {
     var app = document.getElementById("app"), d = load(), r = estat(d), y = window.scrollY, ab = document.querySelector(".abas"), ax = ab ? ab.scrollLeft : 0, lugar = topo ? null : guardaLugar(app);
     app.style.minHeight = "";
@@ -1004,6 +1043,8 @@
     ab = app.querySelector(".abas"); ab.scrollLeft = ax; var at = ab.querySelector("[aria-current]"); if (at.offsetLeft + at.offsetWidth > ab.scrollLeft + ab.clientWidth || at.offsetLeft < ab.scrollLeft) ab.scrollLeft = at.offsetLeft - 20;
     if (S.hl && S.hl.aplica) S.hl.aplica();
     if (topo) window.scrollTo(0, 0); else voltaLugar(app, lugar, y);
+    rotulaProxima(app, alvo[0], d);
+    if (topo && tela.salta) { tela.salta = 0; proxima(); }
   }
   window.addEventListener("hashchange", function () { if (location.hash !== "#cartoes" && sessao) sessao = null; desenha(true); });
   S.renderSemana = function () { desenha(); };
