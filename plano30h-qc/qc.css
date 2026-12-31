@@ -69,3 +69,4 @@ abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:he
 .par{gap:14px}.par .f i{height:12px}.par .f+.f{margin-top:2px}.par .pill{margin-top:3px;display:inline-block}
 .leg{display:flex;gap:16px;font-size:14px;margin:12px 0 2px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .cmp{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.sem{border-top:1px solid var(--bd);padding:10px 0}.sem>summary{cursor:pointer;font-size:17px;padding:6px 0}.sem>summary small,.sem h3 small{font-weight:400;color:var(--tx2)}

@@ -1,10 +1,11 @@
-/* QC 30h: uma semana de questões em três ciclos, sem teoria. Conteúdo e critérios em dados.js.
+/* QC 30h: ciclo inteiro de 4 semanas de 30 horas, só questões, sem teoria. Conteúdo e critérios em dados.js.
    Estado (localStorage S.KEY, sincronizado por nuvem.js):
      b["rodada.ciclo.bloco"] = {q:[ids],t}       lista de questões do bloco, congelada na primeira resposta
      r["rodada.ciclo.bloco|n"] = {q,r,t,m}       resposta dada (r: C, E ou "" em branco; m: motivo do erro)
      c["rodada.ciclo"] = ["LT LT",...]           blocos do ciclo, congelados quando ele começa (rota corrigida)
      x["hora"] = {d,a,q,c,t}                     questões feitas no site do QConcursos e anotadas aqui
-     cfg = {tam,hc,hn,hf,rod,ini}  */
+     cfg = {tam,hc,hn,hf,volta,ini}
+   "rodada" é a semana: 1 a 4 na primeira volta do ciclo inteiro, 5 a 8 na segunda, e assim por diante  */
 (function () {
   "use strict";
   var S = window.SEFAZ, TITULO = "QC 30h", D = {}, A = {}, QS = {}, POR = {};
@@ -31,7 +32,7 @@
       A[id] = a; o.as.push(a); POR[id] = [];
     });
   });
-  D.REV = { id: "REV", nome: "Seus erros da semana", as: [], pts: 0 };
+  D.REV = { id: "REV", nome: "Seus erros", as: [], pts: 0 };
   var TOTPTS = Object.keys(D).reduce(function (s, k) { return s + D[k].pts; }, 0);
   /* nível de 1 a 3, por regra automática: tamanho, contas, ressalvas e texto de apoio; relativo ao assunto */
   S.QUESTOES.forEach(function (Q) {
@@ -43,7 +44,11 @@
   Object.keys(POR).forEach(function (k) { var l = POR[k].slice().sort(function (x, y) { return x.nota - y.nota; }); l.forEach(function (Q, i) { var p = i / l.length; Q.nivel = p < 0.45 ? 1 : p < 0.8 ? 2 : 3; }); });
 
   /* ---------- respostas e índices ---------- */
-  function rod(d) { return d.cfg.rod || 1; }
+  var NS = S.SEMANAS.length;
+  function volta(d) { return d.cfg.volta || 1; }
+  function voltaDe(key) { return Math.ceil(+key.split(".")[0] / NS); }
+  /* ciclo de 1 a 12 dentro da volta */
+  function geral(rd, c) { return ((rd - 1) % NS) * 3 + c; }
   function respostas(d) {
     return Object.keys(d.r).map(function (k) { var z = d.r[k], Q = QS[z.q], p = k.split("|"); return Q && { k: k, b: p[0], ciclo: p[0].split(".").slice(0, 2).join("."), Q: Q, r: z.r, t: z.t, m: z.m, ok: z.r === Q.gab }; })
       .filter(Boolean).sort(function (x, y) { return x.t - y.t; });
@@ -60,11 +65,11 @@
   /* questões cuja última resposta foi errada ou em branco */
   function pendentes(R) { var u = {}; R.forEach(function (x) { u[x.Q.id] = x; }); return Object.keys(u).map(function (k) { return u[k]; }).filter(function (x) { return !x.ok; }); }
 
-  /* ---------- rota: no começo dos ciclos 2 e 3, a disciplina abaixo de 70% ganha 20 questões de outra acima de 85% ---------- */
-  function rota(d, R, rd, c) {
-    var base = S.CICLOS[c - 1].b.map(function (x) { return x.split(" "); }), muds = [];
-    if (c > 1) {
-      var P = desempenho(d, R), ganhou = {};
+  /* ---------- rota: no começo de cada ciclo, do 2 em diante, a disciplina abaixo de 70% ganha 20 questões de outra acima de 85% ---------- */
+  function rota(d, R, rd, c, P) {
+    var base = S.SEMANAS[(rd - 1) % NS].b.slice((c - 1) * 10, c * 10).map(function (x) { return x.split(" "); }), muds = [];
+    if (rd > 1 || c > 1) {
+      P = P || desempenho(d, R); var ganhou = {};
       for (var v = 0; v < 2; v++) {
         var fr = Object.keys(P).filter(function (k) { return D[k] && P[k].n >= 10 && P[k].ac < 0.7 && !ganhou[k]; }).sort(function (a, b) { return D[b].pts * (1 - P[b].ac) - D[a].pts * (1 - P[a].ac); })[0];
         if (!fr) break;
@@ -77,19 +82,20 @@
     }
     return { b: base.map(function (x) { return x.join(" "); }), muds: muds };
   }
-  function blocosDo(d, R, rd, c) { var g = d.c[rd + "." + c]; return g ? g : rota(d, R, rd, c).b; }
+  function blocosDo(d, R, rd, c, P) { var g = d.c[rd + "." + c]; return g ? g : rota(d, R, rd, c, P).b; }
 
   /* ---------- questões de um bloco ---------- */
   function monta(d, R, key) {
     if (d.b[key]) return d.b[key].q.filter(function (i) { return QS[i]; });
     var p = key.split(".").map(Number), rd = p[0], c = p[1], fat = blocosDo(d, R, rd, c)[p[2] - 1].split(" "), usadas = {}, vistas = {}, serv = {}, fora = {}, P = desempenho(d, R), tec = {}, l = [];
-    R.forEach(function (x) { vistas[x.Q.id] = (vistas[x.Q.id] || 0) + 1; if (+x.b.split(".")[0] === rd) serv[x.Q.a] = (serv[x.Q.a] || 0) + 1; });
-    Object.keys(d.b).forEach(function (k) { if (k !== key) d.b[k].q.forEach(function (i) { fora[i] = 1; if (+k.split(".")[0] === rd && QS[i]) serv[QS[i].a] = Math.max(serv[QS[i].a] || 0, 1); }); });
+    R.forEach(function (x) { vistas[x.Q.id] = (vistas[x.Q.id] || 0) + 1; if (voltaDe(x.b) === voltaDe(key)) serv[x.Q.a] = (serv[x.Q.a] || 0) + 1; });
+    Object.keys(d.b).forEach(function (k) { if (k !== key) d.b[k].q.forEach(function (i) { fora[i] = 1; if (voltaDe(k) === voltaDe(key) && QS[i]) serv[QS[i].a] = Math.max(serv[QS[i].a] || 0, 1); }); });
     try { tec = (JSON.parse(localStorage.getItem("p30ciclo1")) || {}).pr || {}; } catch (e) {}
     function poe(Q) { usadas[Q.id] = 1; l.push(Q); }
     var err = pendentes(R).filter(function (x) { return x.b !== key; });
     function peso(a) { var z = P[a.id]; return a.w * (z && z.n >= 3 ? (z.ac < 0.7 ? 1.7 : z.ac >= 0.9 ? 0.6 : 1) : 1); }
-    function custo(Q) { return Math.abs(Q.nivel - c) * 10 + (Q.nivel > c ? 3 : 0) + (tec[Q.id] ? 4 : 0) + (Q.antiga ? 2 : 0); }
+    /* em cada tema, da mais fácil para a mais difícil: assim a dificuldade sobe ao longo das semanas */
+    function custo(Q) { return Q.nivel * 10 + (tec[Q.id] ? 4 : 0) + (Q.antiga ? 2 : 0); }
     function enche(as, n) {
       while (n > 0) {
         var m = null, mv = -1;
@@ -103,13 +109,16 @@
     if (fat[0] === "REV") {
       err.sort(function (x, y) { return imp(A[y.Q.a]) - imp(A[x.Q.a]); }).slice(0, 40).forEach(function (x) { poe(x.Q); });
       var fr = Object.keys(D).filter(function (k) { return D[k].p2; }), nn = 40 - l.length; fr.forEach(function (k, i) { nn = nn > 0 ? nn - Math.ceil(nn / (fr.length - i)) + enche(D[k].as, Math.ceil(nn / (fr.length - i))) : 0; });
+      /* sem erros e sem inéditas: completa com o que foi visto há mais tempo */
+      R.forEach(function (x) { if (l.length < 40 && !usadas[x.Q.id]) poe(x.Q); });
     } else {
-      /* a volta dos erros: até 4 por fatia no ciclo 2 e até 5 no ciclo 3, da mesma disciplina; se sobrar lugar, das outras */
-      var cota = c === 1 ? 0 : c === 2 ? 4 : 5;
+      /* a volta dos erros: até 4 por fatia no ciclo 2 e até 5 depois, da mesma disciplina; se acabarem as inéditas, volta o que foi visto há mais tempo */
+      var g = geral(rd, c), cota = rd === 1 && c === 1 ? 0 : g === 2 ? 4 : 5, ult = {};
+      R.forEach(function (x) { ult[x.Q.id] = x.t; });
       fat.forEach(function (k) {
         var antes = l.length; err.filter(function (x) { return !usadas[x.Q.id] && x.Q.a.split(".")[0] === k; }).slice(0, cota).forEach(function (x) { poe(x.Q); });
         var falta = enche(D[k].as, S.FATIA - (l.length - antes));
-        if (falta) R.filter(function (x) { return x.Q.a.split(".")[0] === k && !usadas[x.Q.id]; }).forEach(function (x) { if (falta > 0 && !usadas[x.Q.id]) { poe(x.Q); falta--; } });
+        if (falta) R.filter(function (x) { return x.Q.a.split(".")[0] === k && !usadas[x.Q.id] && ult[x.Q.id] === x.t; }).sort(function (x, y) { return x.t - y.t; }).forEach(function (x) { if (falta > 0 && !usadas[x.Q.id]) { poe(x.Q); falta--; } });
       });
     }
     return l.sort(function (x, y) { return fat.indexOf(x.a.split(".")[0]) - fat.indexOf(y.a.split(".")[0]) || !!vistas[y.id] - !!vistas[x.id] || x.nivel - y.nivel || A[y.a].w - A[x.a].w || x.nota - y.nota; }).map(function (Q) { return Q.id; });
@@ -117,15 +126,16 @@
 
   /* ---------- situação da semana ---------- */
   function nomeFat(b) { var f = b.split(" "); return f[0] === f[1] ? D[f[0]].nome : D[f[0]].nome + " + " + D[f[1]].nome; }
-  function curto(k) { return { LT: "Leg. Tributária", AUD: "Auditoria", CG: "Contab. Geral", DT: "Dir. Tributário", CC: "Custos", DF: "Dir. Financeiro", PT: "Português", ECO: "Economia", MAT: "Matemática", CPU: "Contab. Pública", CEP: "Civil, Emp. e Penal", TI: "Tecnologia", DA: "Dir. Administrativo", DC: "Dir. Constitucional", AP: "Adm. Pública", REV: "Seus erros" }[k] || D[k].nome; }
+  function curto(k) { return { LT: "Leg. Tributária", AUD: "Auditoria", CG: "Contab. Geral", DT: "Dir. Tributário", CC: "Custos", DF: "Dir. Financeiro", PT: "Português", ECO: "Economia", MAT: "Matemática", CPU: "Contab. Pública", CEP: "Civil, Emp. e Penal", TI: "Tecnologia", DA: "Dir. Administrativo", DC: "Dir. Constitucional", AP: "Adm. Pública", REV: "Seus erros", CDF: "Conhec. do DF" }[k] || D[k].nome; }
   function curtoFat(b) { var f = b.split(" "); return f[0] === f[1] ? curto(f[0]) : curto(f[0]) + " + " + curto(f[1]); }
+  /* os 120 blocos da volta: w = semana, c = ciclo na semana, g = ciclo de 1 a 12, num = hora de 1 a 120 */
   function semana(d, R) {
-    var rd = rod(d), l = [], por = {};
+    var l = [], por = {}, P = desempenho(d, R), z0 = (volta(d) - 1) * NS;
     R.forEach(function (x) { (por[x.b] = por[x.b] || []).push(x); });
-    S.CICLOS.forEach(function (C, ci) {
-      blocosDo(d, R, rd, ci + 1).forEach(function (b, i) {
-        var key = rd + "." + (ci + 1) + "." + (i + 1), rs = por[key] || [], tot = d.b[key] ? d.b[key].q.length : S.Q_HORA;
-        l.push({ key: key, c: ci + 1, n: i + 1, num: ci * 10 + i + 1, b: b, rs: rs, f: rs.length, tot: tot, ok: rs.length >= tot, ind: indice(rs) });
+    S.SEMANAS.forEach(function (sm, w) {
+      for (var c = 1; c <= 3; c++) blocosDo(d, R, z0 + w + 1, c, P).forEach(function (b, i) {
+        var key = (z0 + w + 1) + "." + c + "." + (i + 1), rs = por[key] || [], tot = d.b[key] ? d.b[key].q.length : S.Q_HORA;
+        l.push({ key: key, w: w + 1, c: c, g: w * 3 + c, n: i + 1, num: w * 30 + (c - 1) * 10 + i + 1, b: b, rs: rs, f: rs.length, tot: tot, ok: rs.length >= tot, ind: indice(rs) });
       });
     });
     return l;
@@ -222,19 +232,19 @@
 
   /* ---------- aba Hoje ---------- */
   function abaHoje(root, d, R, W) {
-    var T = tam(d), fh = R.filter(function (x) { return dia(x.t) === hoje(); }), ih = indice(fh), meta = T.h * S.Q_HORA, tot = soma(W), prox = W.filter(function (x) { return !x.ok; }), g = indice(R.filter(function (x) { return +x.b.split(".")[0] === rod(d); }));
-    var atual = prox[0], cic = atual ? atual.c : 3;
+    var T = tam(d), fh = R.filter(function (x) { return dia(x.t) === hoje(); }), ih = indice(fh), meta = T.h * S.Q_HORA, tot = soma(W), prox = W.filter(function (x) { return !x.ok; }), g = indice([].concat.apply([], W.map(function (x) { return x.rs; })));
+    var atual = prox[0], sem = atual ? atual.w : NS, gg = atual ? atual.g : NS * 3;
     if (!atual) { fim(root, d, W, g); }
-    root.appendChild(el("div", "card", andamento(soma(W.filter(function (x) { return x.c === cic; })), S.CICLOS[cic - 1].nome) + "<div style='height:12px'></div>" + andamento(tot, "Semana inteira (30h)")));
+    root.appendChild(el("div", "card", andamento(soma(W.filter(function (x) { return x.g === gg; })), "Ciclo " + gg + " de " + NS * 3) + "<div style='height:12px'></div>" + andamento(soma(W.filter(function (x) { return x.w === sem; })), S.SEMANAS[sem - 1].nome) + "<div style='height:12px'></div>" + andamento(tot, "Ciclo inteiro (" + W.length + "h)")));
     root.appendChild(escolheDia(d));
-    root.appendChild(el("div", "tiles", tile(fh.length + " de " + meta, "questões hoje") + tile(ih.ac === null ? "–" : pct(ih.ac), "acerto de hoje") + tile(g.ac === null ? "–" : pct(g.ac), "acerto na semana") + tile(g.n ? n0(g.c - g.e) : "–", "nota líquida (certas menos erradas)")));
+    root.appendChild(el("div", "tiles", tile(fh.length + " de " + meta, "questões hoje") + tile(ih.ac === null ? "–" : pct(ih.ac), "acerto de hoje") + tile(g.ac === null ? "–" : pct(g.ac), "acerto no ciclo inteiro") + tile(g.n ? n0(g.c - g.e) : "–", "nota líquida (certas menos erradas)")));
     if (atual) {
       var falta = Math.max(0, meta - fh.length), lista = [], q = falta;
       prox.forEach(function (x) { if (q > 0) { lista.push(x); q -= x.tot - x.f; } });
       if (!lista.length) root.appendChild(el("div", "card", "<b class='ok-t'>Meta de hoje cumprida.</b> Se ainda tiver fôlego, o próximo é o bloco " + atual.num + ": <a href='#bloco/" + atual.key + "'>" + nomeFat(atual.b) + "</a>."));
       else {
         h2(root, "Blocos de hoje", "Cada bloco tem 1 hora e 40 questões. Se não der para terminar, pare: ele continua de onde você parou.");
-        var tb = el("table", "grid"); lista.forEach(function (x, i) { tb.appendChild(el("tr", i ? "" : "vez", "<td>" + x.num + "</td><td><a href='#bloco/" + x.key + "'><b>" + nomeFat(x.b) + "</b></a><br><small>" + S.CICLOS[x.c - 1].nome + " · " + (x.f ? x.f + " de " + x.tot + " feitas" : x.tot + " questões") + "</small></td><td style='text-align:right'><a class='btn" + (i ? "" : " pri") + "' style='text-decoration:none;display:inline-block' href='#bloco/" + x.key + "'>" + (x.f ? "Continuar" : "Começar") + "</a></td>")); });
+        var tb = el("table", "grid"); lista.forEach(function (x, i) { tb.appendChild(el("tr", i ? "" : "vez", "<td>" + x.num + "</td><td><a href='#bloco/" + x.key + "'><b>" + nomeFat(x.b) + "</b></a><br><small>" + "Semana " + x.w + ", ciclo " + x.g + " · " + (x.f ? x.f + " de " + x.tot + " feitas" : x.tot + " questões") + "</small></td><td style='text-align:right'><a class='btn" + (i ? "" : " pri") + "' style='text-decoration:none;display:inline-block' href='#bloco/" + x.key + "'>" + (x.f ? "Continuar" : "Começar") + "</a></td>")); });
         var c = el("div", "card"); c.appendChild(tb); root.appendChild(c);
       }
       root.appendChild(el("p", "sub", prazo(d, tot, T)));
@@ -242,23 +252,22 @@
     var al = alertas(d, R, W); if (al.length) root.appendChild(el("div", "card rota", "<b>Correção de rota</b><ul>" + al.slice(0, 3).map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul><a href='#rota'>Ver a rota completa</a>"));
   }
   function prazo(d, tot, T) {
-    var fal = tot.ht - tot.h, dias = Math.ceil(fal / T.h - 0.001);
-    if (!d.cfg.ini) return "Com dias de " + T.h + "h, as 30 horas levam " + dias + " dias." + (dias > 7 ? " Para fechar em uma semana, você precisa de 4h20 por dia, ou de seis dias fortes de 5h e um de folga." : dias < 7 ? " Sobra folga dentro da semana." : "") + " O prazo começa a contar na sua primeira resposta.";
-    var fimS = maisDias(d.cfg.ini, 6), rest = Math.round((new Date(fimS + "T12:00:00") - new Date(hoje() + "T12:00:00")) / 864e5) + 1;
-    if (rest < 1) return "A semana ia até " + br(fimS) + ". Faltam " + n1(fal) + "h: siga do ponto em que parou, nada se perde. No ritmo de " + T.h + "h por dia, são mais " + dias + (dias === 1 ? " dia." : " dias.");
-    return "Sua semana vai até " + br(fimS) + ". Faltam " + n1(fal) + "h em " + rest + (rest === 1 ? " dia" : " dias") + ": " + n1(fal / rest) + "h por dia. " + (dias <= rest ? "No ritmo de " + T.h + "h, você termina no prazo." : "No ritmo de " + T.h + "h, você passa do prazo em " + (dias - rest) + (dias - rest === 1 ? " dia." : " dias."));
+    var fal = tot.ht - tot.h, dias = Math.max(1, Math.ceil(fal / T.h - 0.001)), hj = R0(d) ? 1 : 0;
+    function fimEm(n) { var f = maisDias(hoje(), n - 1 + hj); return br(f) + "/" + f.slice(0, 4); }
+    return "Faltam " + n1(fal) + "h. Com " + T.h + "h por dia, são " + dias + (dias === 1 ? " dia" : " dias") + " de estudo: você termina em " + fimEm(dias) + " sem folga, ou em " + fimEm(dias + Math.floor((dias - 1) / 6)) + " com um dia livre por semana.";
   }
+  /* a meta de hoje já foi cumprida? então a conta começa amanhã */
+  function R0(d) { return respostas(d).filter(function (x) { return dia(x.t) === hoje(); }).length >= tam(d).h * S.Q_HORA; }
   function fim(root, d, W, g) {
-    var c = el("div", "card", "<h2 style='margin-top:0' class='ok-t'>Semana concluída</h2><p>Foram " + n0(g.n) + " questões, com " + (g.ac === null ? "–" : pct(g.ac)) + " de acerto. Você pode refazer a semana: as questões que ainda não viu entram primeiro, e o histórico fica guardado.</p><button class='btn pri'>Começar outra semana</button>");
-    c.querySelector("button").onclick = function () { muda(function (dd) { dd.cfg.rod = rod(dd) + 1; delete dd.cfg.ini; }); desenha(true); }; root.appendChild(c);
+    var c = el("div", "card", "<h2 style='margin-top:0' class='ok-t'>Ciclo inteiro concluído</h2><p>Foram " + n0(g.n) + " questões, com " + (g.ac === null ? "–" : pct(g.ac)) + " de acerto. Você pode fazer outra volta: os erros e as questões vistas há mais tempo voltam primeiro, e o histórico fica guardado.</p><button class='btn pri'>Começar outra volta</button>");
+    c.querySelector("button").onclick = function () { muda(function (dd) { dd.cfg.volta = volta(dd) + 1; }); desenha(true); }; root.appendChild(c);
   }
-
   /* ---------- bloco ---------- */
   function abaBloco(root, d, R, W, key) {
-    var b = W.filter(function (x) { return x.key === key; })[0]; if (!b) { root.appendChild(el("p", "card", "Este bloco não existe nesta semana. <a href='#hoje'>Voltar para hoje</a>")); return; }
+    var b = W.filter(function (x) { return x.key === key; })[0]; if (!b) { root.appendChild(el("p", "card", "Este bloco não existe nesta volta do ciclo. <a href='#hoje'>Voltar para hoje</a>")); return; }
     var ids = monta(d, R, key), tot = ids.length, pl = el("div", "placar"), fimB = el("div");
     root.appendChild(el("p", "small", "<a href='#hoje'>← Hoje</a> · <a href='#ciclo'>Ciclos</a>"));
-    root.appendChild(el("h2", null, "Bloco " + b.num + ": " + nomeFat(b.b))); root.appendChild(el("p", "sub", S.CICLOS[b.c - 1].nome + ". " + tot + " questões, 1 hora, um minuto e meio por questão. O comentário abre assim que você responde."));
+    root.appendChild(el("h2", null, "Bloco " + b.num + ": " + nomeFat(b.b))); root.appendChild(el("p", "sub", S.SEMANAS[b.w - 1].nome + ", ciclo " + b.g + ". " + tot + " questões, 1 hora, um minuto e meio por questão. O comentário abre assim que você responde."));
     root.appendChild(pl);
     function atualiza() {
       var dd = S.load(), rr = respostas(dd).filter(function (x) { return x.b === key; }), z = indice(rr), pr = null;
@@ -270,7 +279,7 @@
         var W2 = semana(dd, respostas(dd)), px = W2.filter(function (x) { return !x.ok; })[0], por = {};
         rr.forEach(function (x) { if (!x.ok) por[x.Q.a] = (por[x.Q.a] || 0) + 1; });
         var err = Object.keys(por).sort(function (x, y) { return por[y] - por[x]; }).slice(0, 4);
-        fimB.appendChild(el("div", "card", "<b>Bloco " + b.num + " concluído: " + (z.ac === null ? "sem respostas valendo" : pct(z.ac) + " de acerto") + ".</b>" + (err.length ? "<p>Onde você mais errou:</p><ul>" + err.map(function (k) { return "<li>" + A[k].nome + " (" + por[k] + "). " + linkQC(A[k], "Treinar no QConcursos") + "</li>"; }).join("") + "</ul><p class='small'>" + (b.c < 3 ? "As questões erradas voltam nos próximos ciclos." : "As questões erradas voltam no bloco 30.") + "</p>" : "<p>Nenhum erro.</p>") + (px ? "<a class='btn pri' style='text-decoration:none' href='#bloco/" + px.key + "'>Próximo: " + curtoFat(px.b) + "</a>" : "<a href='#hoje'>Ver o resultado da semana</a>")));
+        fimB.appendChild(el("div", "card", "<b>Bloco " + b.num + " concluído: " + (z.ac === null ? "sem respostas valendo" : pct(z.ac) + " de acerto") + ".</b>" + (err.length ? "<p>Onde você mais errou:</p><ul>" + err.map(function (k) { return "<li>" + A[k].nome + " (" + por[k] + "). " + linkQC(A[k], "Treinar no QConcursos") + "</li>"; }).join("") + "</ul><p class='small'>" + (px ? "As questões erradas voltam nos próximos ciclos." : "As questões erradas voltam na próxima volta.") + "</p>" : "<p>Nenhum erro.</p>") + (px ? "<a class='btn pri' style='text-decoration:none' href='#bloco/" + px.key + "'>Próximo: " + curtoFat(px.b) + "</a>" : "<a href='#hoje'>Ver o resultado do ciclo</a>")));
         anota(fimB, b);
       }
     }
@@ -298,14 +307,18 @@
   /* ---------- aba Ciclos ---------- */
   function abaCiclo(root, d, R, W) {
     var pr = W.filter(function (x) { return !x.ok; })[0];
-    root.appendChild(el("div", "card", andamento(soma(W), "Semana inteira (30h)")));
-    S.CICLOS.forEach(function (C, i) {
-      var l = W.filter(function (x) { return x.c === i + 1; }), z = indice([].concat.apply([], l.map(function (x) { return x.rs; })));
-      h2(root, C.nome, C.txt + "." + (z.ac === null ? "" : " Seu acerto: <b>" + pct(z.ac) + "</b>."));
-      root.appendChild(el("div", "card", andamento(soma(l), "10 blocos de 1 hora")));
-      root.appendChild(el("div", "bls", l.map(function (x) { return "<a class='bl-i" + (x.ok ? " ok" : x === pr ? " vez" : "") + "' href='#bloco/" + x.key + "'><b>" + (x.ok ? "✔ " : "") + x.num + "</b>" + curtoFat(x.b) + "<small>" + (x.ok ? pct(x.ind.ac || 0) + " de acerto" : x.f ? x.f + " de " + x.tot : x === pr ? "É a vez" : "1h") + "</small></a>"; }).join("")));
+    root.appendChild(el("div", "card", andamento(soma(W), "Ciclo inteiro (" + W.length + "h)") + "<p class='small'>São 4 semanas de 30 horas, com 3 ciclos de 10 horas em cada uma. Todos os " + Object.keys(A).length + " temas entram.</p>"));
+    S.SEMANAS.forEach(function (sm, i) {
+      var ls = W.filter(function (x) { return x.w === i + 1; }), sw = soma(ls), dt = el("details", "sem", "<summary><b>" + sm.nome + "</b> <small>" + pct(sw.f / sw.t) + " feito · " + n0(sw.f) + " de " + n0(sw.t) + " questões</small></summary><p class='sub'>" + sm.txt + ".</p>" + andamento(sw, "Semana " + (i + 1)));
+      dt.dataset.ab = "sem" + (i + 1); if (pr ? pr.w === i + 1 : i === NS - 1) dt.open = true;
+      [1, 2, 3].forEach(function (c) {
+        var l = ls.filter(function (x) { return x.c === c; }), z = indice([].concat.apply([], l.map(function (x) { return x.rs; }))), sc = soma(l);
+        dt.appendChild(el("h3", null, "Ciclo " + (i * 3 + c) + " <small>" + sc.b + " de 10 blocos" + (z.ac === null ? "" : " · " + pct(z.ac) + " de acerto") + "</small>"));
+        dt.appendChild(el("div", "bls", l.map(function (x) { return "<a class='bl-i" + (x.ok ? " ok" : x === pr ? " vez" : "") + "' href='#bloco/" + x.key + "'><b>" + (x.ok ? "✔ " : "") + x.num + "</b>" + curtoFat(x.b) + "<small>" + (x.ok ? pct(x.ind.ac || 0) + " de acerto" : x.f ? x.f + " de " + x.tot : x === pr ? "É a vez" : "1h") + "</small></a>"; }).join("")));
+      });
+      root.appendChild(dt);
     });
-    root.appendChild(el("details", "card", "<summary>Como funciona o ciclo de estudos</summary><p>Você segue a ordem dos blocos, sem dia marcado para cada matéria. Se um dia falhar, nada atrasa: você continua do bloco em que parou.</p><p>A matéria que vale mais pontos aparece mais vezes. As matérias se alternam para não cansar. As questões erradas voltam nos ciclos 2 e 3, e o bloco 30 é só com os seus erros.</p><p>No começo dos ciclos 2 e 3, a página refaz a divisão: a matéria com menos de 70% de acerto ganha 20 questões, tiradas de uma que passou de 85%.</p><p class='small'>Fontes sobre o método: <a href='https://www.aprovaconcursos.com.br/blog/ciclo-de-estudos-para-concursos/' target='_blank' rel='noopener'>Aprova Concursos</a> e <a href='https://blog.grancursosonline.com.br/?p=79534077' target='_blank' rel='noopener'>Gran Cursos</a>.</p>"));
+    root.appendChild(el("details", "card", "<summary>Como funciona o ciclo de estudos</summary><p>Você segue a ordem dos blocos, sem dia marcado para cada matéria. Se um dia falhar, nada atrasa: você continua do bloco em que parou.</p><p>A matéria que vale mais pontos aparece mais vezes. As matérias se alternam para não cansar. As questões erradas voltam a partir do ciclo 2, e o último bloco de cada semana é só com os seus erros.</p><p>No começo de cada ciclo, a página refaz a divisão: a matéria com menos de 70% de acerto ganha 20 questões, tiradas de uma que passou de 85%.</p><p class='small'>Fontes sobre o método: <a href='https://www.aprovaconcursos.com.br/blog/ciclo-de-estudos-para-concursos/' target='_blank' rel='noopener'>Aprova Concursos</a> e <a href='https://blog.grancursosonline.com.br/?p=79534077' target='_blank' rel='noopener'>Gran Cursos</a>.</p>"));
   }
 
   /* ---------- aba Acertos ---------- */
@@ -317,8 +330,8 @@
     h2(root, "Acerto por disciplina", "Da mais fraca para a mais forte. A marca vertical é a meta de 85%.");
     root.appendChild(el("div", "card", trilhas(ds.map(function (k) { return { t: D[k].nome, ac: P[k].ac, n: P[k].n, c: P[k].c }; }))));
     h2(root, "Acerto por ciclo", "É normal cair um pouco: as questões ficam mais difíceis.");
-    var pc = S.CICLOS.map(function (C, i) { var z = indice(R.filter(function (x) { return x.ciclo === rod(d) + "." + (i + 1); })); return { t: C.nome, ac: z.ac, n: z.c + z.e, c: z.c }; }).filter(function (x) { return x.n; });
-    root.appendChild(el("div", "card", pc.length ? trilhas(pc) : "Ainda sem respostas nesta semana."));
+    var pc = []; semana(d, R).forEach(function (x) { (pc[x.g - 1] = pc[x.g - 1] || []).push.apply(pc[x.g - 1], x.rs); }); pc = pc.map(function (l, i) { var z = indice(l); return { t: "Ciclo " + (i + 1) + " <small>semana " + (Math.floor(i / 3) + 1) + "</small>", ac: z.ac, n: z.c + z.e, c: z.c }; }).filter(function (x) { return x.n; });
+    root.appendChild(el("div", "card", pc.length ? trilhas(pc) : "Ainda sem respostas nesta volta."));
     var dd = {}; R.forEach(function (x) { var k = dia(x.t); (dd[k] = dd[k] || []).push(x); });
     h2(root, "Acerto por dia"); root.appendChild(el("div", "card", trilhas(Object.keys(dd).sort().slice(-14).map(function (k) { var z = indice(dd[k]); return { t: br(k), ac: z.ac || 0, n: z.c + z.e, c: z.c }; }).filter(function (x) { return x.n; }))));
     var vv = pendentes(R).length, rec = {}, rc = 0, rt = 0; R.forEach(function (x) { if (rec[x.Q.id] === false) { rt++; if (x.ok) rc++; } rec[x.Q.id] = x.ok; });
@@ -334,7 +347,7 @@
   function imp(a) { return a.disc.pts * a.w / a.disc.as.reduce(function (s, x) { return s + x.w; }, 0); }
   function alertas(d, R, W) {
     var P = desempenho(d, R), l = [], rec = R.slice(-60), z = indice(rec);
-    Object.keys(D).filter(function (k) { return D[k].pts && P[k] && P[k].n >= 10 && P[k].ac < 0.7; }).sort(function (x, y) { return D[y].pts * (1 - P[y].ac) - D[x].pts * (1 - P[x].ac); }).slice(0, 3).forEach(function (k) { l.push("<b>" + D[k].nome + "</b> está em " + pct(P[k].ac) + " e vale " + pct(D[k].pts / TOTPTS) + " da prova. " + ((W.filter(function (x) { return !x.ok; })[0] || { c: 3 }).c < 3 ? "Ela ganha espaço no próximo ciclo, se houver outra acima de 85% para ceder." : "Os temas em que você mais erra aparecem mais nos blocos que faltam, e os erros voltam no bloco 30.")); });
+    Object.keys(D).filter(function (k) { return D[k].pts && P[k] && P[k].n >= 10 && P[k].ac < 0.7; }).sort(function (x, y) { return D[y].pts * (1 - P[y].ac) - D[x].pts * (1 - P[x].ac); }).slice(0, 3).forEach(function (k) { l.push("<b>" + D[k].nome + "</b> está em " + pct(P[k].ac) + " e vale " + pct(D[k].pts / TOTPTS) + " da prova. " + ((W.filter(function (x) { return !x.ok; })[0] || { g: 12 }).g < 12 ? "Ela ganha espaço no próximo ciclo, se houver outra acima de 85% para ceder." : "Os temas em que você mais erra aparecem mais nos blocos que faltam, e os erros voltam no último bloco.")); });
     if (rec.length >= 40 && z.v / rec.length > 0.15) l.push("Você deixou " + pct(z.v / rec.length) + " em branco nas últimas questões. No treino, arrisque: errar aqui não custa pontos e mostra o que revisar.");
     if (z.n >= 40 && z.ac !== null && z.ac < 0.6) l.push("Seu acerto recente é de " + pct(z.ac) + ". Leia o comentário inteiro, mesmo das que acertou, antes de seguir. Se precisar, passe do tempo do bloco.");
     var mt = {}; R.forEach(function (x) { if (!x.ok && x.m) mt[x.m] = (mt[x.m] || 0) + 1; }); var top = Object.keys(mt).sort(function (x, y) { return mt[y] - mt[x]; })[0];
@@ -342,15 +355,17 @@
     return l;
   }
   function abaRota(root, d, R, W) {
-    var P = desempenho(d, R), al = alertas(d, R, W), fr = fracos(P), rd = rod(d);
+    var P = desempenho(d, R), al = alertas(d, R, W), fr = fracos(P);
     h2(root, "O que corrigir agora"); root.appendChild(el("div", "card rota", al.length ? "<ul>" + al.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" : R.length < 40 ? "Os avisos aparecem depois do primeiro bloco completo." : "<b class='ok-t'>Rota certa.</b> Nenhuma disciplina com 10 ou mais respostas está abaixo de 70%."));
     h2(root, "Temas para reforçar", "Abaixo de 70%, com 3 ou mais respostas. Em cima, os que mais pesam na prova. Eles aparecem mais nos próximos blocos.");
     root.appendChild(el("div", "card", fr.length ? "<div class='rolar'><table class='grid'><tr><th>Tema</th><th>Acerto</th><th>Treinar mais</th></tr>" + fr.slice(0, 12).map(function (k) { return "<tr><td><b>" + A[k].nome + "</b><br><small>" + A[k].disc.nome + "</small></td><td>" + pct(P[k].ac) + "<br><small>" + P[k].c + " de " + P[k].n + "</small></td><td>" + linkQC(A[k], "QConcursos") + "</td></tr>"; }).join("") + "</table></div>" : "Nenhum tema nessa situação por enquanto."));
     h2(root, "Divisão dos próximos ciclos");
-    [2, 3].forEach(function (c) {
-      var fixo = d.c[rd + "." + c], r = rota(d, R, rd, c);
-      root.appendChild(el("div", "card", "<b>" + S.CICLOS[c - 1].nome + "</b><p style='margin:6px 0 0'>" + (fixo ? "Já começou, e a divisão está fechada." : r.muds.length ? "Pelo seu acerto de agora: " + r.muds.map(function (m) { return "<b>" + D[m[2]].nome + "</b> (" + pct(m[3]) + ") ganha 20 questões de <b>" + D[m[0]].nome + "</b> (" + pct(m[1]) + ")"; }).join("; ") + ". A divisão fecha quando o ciclo começar." : "Sem mudança por enquanto. A divisão se ajusta ao seu acerto até o ciclo começar.") + "</p>"));
+    var pz = W.filter(function (x) { return !x.ok; })[0], g0 = pz ? pz.g : 99, pxs = [g0, g0 + 1, g0 + 2].filter(function (g) { return g > 1 && g <= NS * 3; });
+    pxs.forEach(function (g) {
+      var rd = (volta(d) - 1) * NS + Math.ceil(g / 3), c = (g - 1) % 3 + 1, fixo = d.c[rd + "." + c], r = rota(d, R, rd, c);
+      root.appendChild(el("div", "card", "<b>Ciclo " + g + " · semana " + Math.ceil(g / 3) + "</b><p style='margin:6px 0 0'>" + (fixo ? "Já começou, e a divisão está fechada." : r.muds.length ? "Pelo seu acerto de agora: " + r.muds.map(function (m) { return "<b>" + D[m[2]].nome + "</b> (" + pct(m[3]) + ") ganha 20 questões de <b>" + D[m[0]].nome + "</b> (" + pct(m[1]) + ")"; }).join("; ") + ". A divisão fecha quando o ciclo começar." : "Sem mudança por enquanto. A divisão se ajusta ao seu acerto até o ciclo começar.") + "</p>"));
     });
+    if (!pxs.length) root.appendChild(el("p", "card", "Você está no último ciclo. Não há outra divisão para ajustar."));
     anota(root);
   }
 
@@ -358,10 +373,10 @@
   var sel = "LT";
   function abaCai(root) {
     var ds = Object.keys(D).filter(function (k) { return D[k].pts; }).sort(function (x, y) { return D[y].pts - D[x].pts; }), h = {};
-    S.CICLOS.forEach(function (C) { C.b.forEach(function (b) { b.split(" ").forEach(function (k) { h[k] = (h[k] || 0) + 0.5; }); }); });
+    S.SEMANAS.forEach(function (C) { C.b.forEach(function (b) { b.split(" ").forEach(function (k) { h[k] = (h[k] || 0) + 0.5; }); }); });
     root.appendChild(el("p", "card", "<a href='#tecqc'>Comparar com o que mais cai no TEC</a>"));
     h2(root, "Quais disciplinas são mais importantes", "Parte de cada disciplina nos pontos da prova de 2020 da SEFAZ-DF. A Prova 2 tinha peso 3 e vale " + pct(ds.filter(function (k) { return D[k].p2; }).reduce(function (s, k) { return s + D[k].pts; }, 0) / TOTPTS) + " do total.");
-    root.appendChild(el("div", "card", barras(ds.map(function (k) { return { t: D[k].nome + (D[k].p2 ? " <span class='pill'>P2</span>" : ""), v: D[k].pts, r: n1(100 * D[k].pts / TOTPTS) + "%", x: h[k] ? " · " + n1(h[k]) + "h" : "", dica: D[k].nome + ": " + D[k].itens + " itens, peso " + (D[k].p2 ? 3 : 1) }; })) + "<p class='small'>Ao lado, as horas de cada uma nesta semana. As matérias da P1 têm pelo menos meia hora cada, por isso a divisão não é igual ao peso. A última hora é só dos seus erros. Conhecimentos sobre o DF tinha 2 itens e ficou fora desta semana.</p>"));
+    root.appendChild(el("div", "card", barras(ds.map(function (k) { return { t: D[k].nome + (D[k].p2 ? " <span class='pill'>P2</span>" : ""), v: D[k].pts, r: n1(100 * D[k].pts / TOTPTS) + "%", x: h[k] ? " · " + n1(h[k]) + "h" : "", dica: D[k].nome + ": " + D[k].itens + " itens, peso " + (D[k].p2 ? 3 : 1) }; })) + "<p class='small'>Ao lado, as horas de cada uma no ciclo inteiro, de 120 horas. A divisão não é igual ao peso porque todas as questões de cada matéria precisam caber. Quatro horas são só dos seus erros.</p>"));
     h2(root, "Quais temas são mais cobrados", "Questões cadastradas no QConcursos em " + S.LIDO + ".");
     var c = el("div", "card"), s = el("select", "num-in"); s.setAttribute("aria-label", "Disciplina"); s.innerHTML = ds.map(function (k) { return "<option value='" + k + "'" + (k === sel ? " selected" : "") + ">" + D[k].nome + "</option>"; }).join("");
     var cx = el("div"); c.appendChild(s); c.appendChild(cx); root.appendChild(c);
@@ -392,6 +407,7 @@
     l.sort(function (y, z) { return z.pt + z.pq - y.pt - y.pq; });
     return { x: x, d: D[x.id], lt: lt, l: l, sem: sem, topo: topo, novos: (S.NOVOS[x.id] || []).map(function (f) { return A[x.id + "." + f[0]]; }) };
   }
+  function barra(k, v, mx, nome) { return "<div class='f' title='" + nome + ": " + pct(v) + "'><i class='" + k + "' style='width:" + v / mx * 72 + "%'></i><span><b>" + (v && v < 0.01 ? "menos de 1%" : pct(v)) + "</b></span></div>"; }
   var selCmp = "LT";
   function abaTecQc(root) {
     var C = S.DISC.map(comparaDisc).filter(function (c) { return c.l.length > 2; }).sort(function (y, z) { return z.d.pts - y.d.pts; }), n = { dois: 0, tec: 0, qc: 0, menos: 0 };
@@ -404,6 +420,15 @@
     h2(root, "Comece por estes: caem muito nos dois", "Da disciplina que vale mais pontos para a que vale menos.");
     function linhas(l) { return "<ul class='cmp'>" + l.map(function (c) { return "<li><b>" + c.d.nome + "</b><br>" + (nomes(grupo(c, "dois")) || "Nenhum tema em comum no topo") + ".</li>"; }).join("") + "</ul>"; }
     root.appendChild(el("div", "card", "<h3 style='margin-top:0'>Prova 2, peso 3</h3>" + linhas(C.filter(function (c) { return c.d.p2; })) + "<details data-ab='cmp1'><summary>Prova 1, peso 1</summary>" + linhas(C.filter(function (c) { return !c.d.p2; })) + "</details>"));
+    /* TEC: parte de cada disciplina na 1ª volta da fila (70% peso na prova, 30% tamanho do conteúdo), como em plano30h-ciclo/app.js */
+    var hq = {}, tq = 0, ptt = 0, bt = 0, H = S.DISC.map(function (x) {
+      var b = x.fila.reduce(function (s, f) { var id = x.id + "." + f[0], cur = S.CURTOS.indexOf(id) >= 0; return s + (!cur ? f[3] : S.BASE.indexOf(id) >= 0 ? f[3] / 2 : 0); }, 0); ptt += D[x.id].pts; bt += b; return { d: D[x.id], b: b };
+    });
+    S.SEMANAS.forEach(function (sm) { sm.b.forEach(function (b) { b.split(" ").forEach(function (k) { if (k !== "REV") { hq[k] = (hq[k] || 0) + 0.5; tq += 0.5; } }); }); });
+    H.forEach(function (x) { x.pt = 0.7 * x.d.pts / ptt + 0.3 * x.b / bt; x.pq = (hq[x.d.id] || 0) / tq; }); H.sort(function (y, z) { return z.d.pts - y.d.pts; });
+    var mh = Math.max.apply(null, H.map(function (x) { return Math.max(x.pt, x.pq); }));
+    h2(root, "Tempo por disciplina", "Que parte do estudo cada plano dá a cada disciplina. Embaixo do nome, o peso dela na prova de 2020.");
+    root.appendChild(el("div", "card", "<p class='leg'><span><i class='tec'></i>Plano do TEC, 1ª volta</span><span><i class='qcb'></i>QC 30h, ciclo inteiro</span></p><div class='gr par'>" + H.map(function (x) { return "<div class='l'><div>" + x.d.nome + "<br><small>" + n1(100 * x.d.pts / ptt) + "% da prova · " + n1(hq[x.d.id] || 0) + "h no QC</small></div><div>" + barra("tec", x.pt, mh, "TEC") + barra("qcb", x.pq, mh, "QC 30h") + "</div></div>"; }).join("") + "</div><p class='small'>No TEC, a conta é 70% pelo peso na prova e 30% pelo tamanho do conteúdo. No QC 30h, cada disciplina recebe o tempo que as suas questões pedem, e a sobra vai para a Prova 2.</p>"));
     h2(root, "Tema por tema", "Escolha a disciplina.");
     var c = el("div", "card"), s = el("select", "num-in"), cx = el("div"); s.setAttribute("aria-label", "Disciplina da comparação");
     s.innerHTML = C.map(function (z) { return "<option value='" + z.d.id + "'" + (z.d.id === selCmp ? " selected" : "") + ">" + z.d.nome + "</option>"; }).join("");
@@ -411,22 +436,21 @@
     var ROT = { dois: "Cai muito nos dois", tec: "Só no TEC", qc: "Só no QC", menos: "Cai menos" };
     function desenhaCmp() {
       var c = C.filter(function (z) { return z.d.id === selCmp; })[0], mx = Math.max.apply(null, c.l.map(function (z) { return Math.max(z.pt, z.pq); })), nq = c.lt ? "Prova de 2020" : "QConcursos", un = c.lt ? "itens" : "questões", dt = grupo(c, "tec"), dq = grupo(c, "qc");
-      function bar(k, v, nome) { return "<div class='f' title='" + nome + ": " + pct(v) + "'><i class='" + k + "' style='width:" + v / mx * 72 + "%'></i><span><b>" + (v && v < 0.01 ? "menos de 1%" : pct(v)) + "</b></span></div>"; }
       var em = c.lt ? "na prova de 2020" : "no QConcursos";
       function difs(l, tec) { return "<ul>" + l.map(function (z) { var t = z.ltec + "º no TEC", q = z.lqc + "º " + em; return "<li><b>" + z.a.nome + "</b>: " + (tec ? t + ", " + q : q + ", " + t) + ".</li>"; }).join("") + "</ul>"; }
       cx.innerHTML = (c.lt ? "<p class='sub' style='margin-top:10px'>O QConcursos tem poucas questões de tributos do DF. Por isso, nesta disciplina, o QC 30h segue os itens da prova de 2020, e a comparação é com eles.</p>" : "") +
         "<p class='leg'><span><i class='tec'></i>TEC</span><span><i class='qcb'></i>" + nq + "</span></p><p class='small'>Parte de cada tema no total da disciplina, em cada fonte.</p>" +
-        "<div class='gr par'>" + c.l.map(function (z) { return "<div class='l'><div>" + z.a.nome + (z.g === "menos" ? "" : "<br><span class='pill" + (z.g === "dois" ? " ac" : "") + "'>" + (z.g === "qc" && c.lt ? "Só na prova de 2020" : ROT[z.g]) + "</span>") + "</div><div>" + bar("tec", z.pt, "TEC") + bar("qcb", z.pq, nq) + "</div></div>"; }).join("") + "</div>" +
+        "<div class='gr par'>" + c.l.map(function (z) { return "<div class='l'><div>" + z.a.nome + (z.g === "menos" ? "" : "<br><span class='pill" + (z.g === "dois" ? " ac" : "") + "'>" + (z.g === "qc" && c.lt ? "Só na prova de 2020" : ROT[z.g]) + "</span>") + "</div><div>" + barra("tec", z.pt, mx, "TEC") + barra("qcb", z.pq, mx, nq) + "</div></div>"; }).join("") + "</div>" +
         (dt.length ? "<h3>Cai muito só no TEC</h3>" + difs(dt, true) : "") +
         (dq.length ? "<h3>Cai muito só " + em + "</h3>" + difs(dq) : "") +
         (!dt.length && !dq.length ? "<p><b>Os dois concordam:</b> os temas do topo são os mesmos.</p>" : "") +
         (c.novos.length ? "<h3>Temas que só o QC 30h separa</h3><p>O plano do TEC não tem assunto próprio para eles: " + c.novos.map(function (a) { return a.nome + " (" + n0(a.qc) + " questões no QConcursos)"; }).join("; ") + ".</p>" : "") +
         (c.sem.length ? "<p class='small'>Fora da comparação, por falta de contagem em uma das fontes: " + nomes(c.sem) + ".</p>" : "") +
-        "<details data-ab='cmp2'><summary>Ver os números em tabela</summary><div class='rolar'><table class='grid'><tr><th>Tema</th><th>TEC</th><th>" + (c.lt ? "2020" : "QC") + "</th></tr>" + c.l.map(function (z) { return "<tr><td>" + z.a.nome + "</td><td>" + n0(z.tec) + "<br><small>" + z.ltec + "º</small></td><td>" + n0(z.qc) + "<br><small>" + z.lqc + "º</small></td></tr>"; }).join("") + "</table></div><p class='small'>TEC: questões do tema nos cadernos. " + nq + ": " + un + ". Temas empatados ficam com a mesma posição.</p></details>";
+        "<details data-ab='cmp2'><summary>Ver os números em tabela</summary><div class='rolar'><table class='grid'><tr><th>Tema</th><th>TEC</th><th>" + (c.lt ? "2020" : "QC") + "</th><th>No ciclo</th></tr>" + c.l.map(function (z) { return "<tr><td>" + z.a.nome + "</td><td>" + n0(z.tec) + "<br><small>" + z.ltec + "º</small></td><td>" + n0(z.qc) + "<br><small>" + z.lqc + "º</small></td><td>" + POR[z.a.id].length + "</td></tr>"; }).join("") + c.novos.concat(c.sem.map(function (z) { return z.a; })).map(function (a) { var z = c.sem.filter(function (y) { return y.a === a; })[0]; return "<tr><td>" + a.nome + "</td><td>" + (z && z.tec ? n0(z.tec) : "–") + "</td><td>" + (c.lt ? "–" : a.qc ? n0(a.qc) : "–") + "</td><td>" + POR[a.id].length + "</td></tr>"; }).join("") + "</table></div><p class='small'>TEC: questões do tema nos cadernos. No ciclo: questões do tema no QC 30h. " + nq + ": " + un + ". Temas empatados ficam com a mesma posição.</p></details>";
       if (S.hl) S.hl.aplica();
     }
     s.onchange = function () { selCmp = s.value; desenhaCmp(); }; desenhaCmp();
-    root.appendChild(el("details", "card", "<summary>Como ler esta comparação</summary><ul><li><b>TEC:</b> questões por assunto nos cadernos da SEFAZ-DF de 2020, lidas em 22/12/2026. Os cadernos têm um limite perto de 1.000 questões.</li><li><b>QConcursos:</b> questões cadastradas por tema, de todas as bancas do país, lidas em " + S.LIDO + ".</li><li>Os totais são muito diferentes. Por isso a comparação usa a parte de cada tema na disciplina, e não a quantidade.</li><li>Alguns temas dividem a mesma contagem no QConcursos, como estoques e operações com mercadorias. A posição deles é aproximada.</li><li>Nenhuma das duas fontes é o edital novo. Quando ele sair, vale o edital.</li></ul>"));
+    root.appendChild(el("details", "card", "<summary>Como ler esta comparação</summary><ul><li><b>TEC:</b> questões por assunto nos cadernos da SEFAZ-DF de 2020, lidas em 22/12/2026. Os cadernos têm um limite perto de 1.000 questões.</li><li><b>QConcursos:</b> questões cadastradas por tema, de todas as bancas do país, lidas em " + S.LIDO + ".</li><li>Os totais são muito diferentes. Por isso a comparação usa a parte de cada tema na disciplina, e não a quantidade.</li><li>Alguns temas dividem a mesma contagem no QConcursos, como estoques e operações com mercadorias. A posição deles é aproximada.</li><li>Nenhuma das duas fontes é o edital novo. Quando ele sair, vale o edital.</li><li><b>Conhecimentos sobre o DF</b> está no tempo por disciplina, mas não na comparação de temas: não tenho a contagem dela no QConcursos.</li></ul>"));
   }
 
   /* ---------- desenho ---------- */
@@ -439,7 +463,7 @@
     }
     document.title = TITULO; app.innerHTML = "";
     app.appendChild(el("header", "top", "<div class='nav'><a href='../planos.html'>← Todos os planos</a></div>")); app.appendChild(el("h1", null, TITULO));
-    app.appendChild(el("p", "sub", "SEFAZ-DF, Auditor. Uma semana, 30 horas, só questões comentadas, do que mais cai para o que menos cai."));
+    app.appendChild(el("p", "sub", "SEFAZ-DF, Auditor. Ciclo inteiro: 4 semanas de 30 horas, só questões comentadas, do que mais cai para o que menos cai."));
     app.appendChild(el("nav", "abas", ABAS.map(function (x) { return "<a href='#" + x[0] + "'" + (x === at && h[0] !== "bloco" ? " aria-current='page'" : "") + ">" + x[1] + "</a>"; }).join("")));
     var nv = app.querySelector(".abas"), at1 = nv.querySelector("[aria-current]"); if (at1) nv.scrollLeft = at1.offsetLeft - nv.offsetLeft - 40; /* no celular, mostra a aba aberta */
     if (h[0] === "bloco") abaBloco(app, d, R, W, h[1]); else at[2](app, d, R, W);
@@ -476,5 +500,5 @@
   window.addEventListener("hashchange", function () { desenha(true); });
   S.renderSemana = function () { desenha(); };
   S.renderSemana.guardaLugar = true; /* a nuvem não esvazia a página antes de redesenhar */
-  S._qc = { monta: monta, respostas: respostas, rota: rota, QS: QS, A: A, D: D };
+  S._qc = { semana: semana, POR: POR, monta: monta, respostas: respostas, rota: rota, QS: QS, A: A, D: D };
 })();
