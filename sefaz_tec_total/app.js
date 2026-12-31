@@ -43,7 +43,7 @@
   S.QUESTOES.forEach(function (Q) {
     if (!POR[Q.a] || Q.gab === "X" || Q.ops || QS[Q.id]) return;
     var x = Q.enun.replace(/<[^>]+>/g, "");
-    Q.nota = x.length / 100 + Q.com.length / (/^qc/.test(Q.id) ? 1000 : 400) + Math.min(4, (x.match(/\d[\d.,]*/g) || []).length) * 0.25 + (Q.texto ? 0.5 : 0) + (/salvo|exceto|ainda que|desde que|independente|mesmo que|embora|caso |hipótese|considere|sempre|apenas|exclusivamente|somente/i.test(x) ? 0.5 : 0);
+    Q.nota = x.length / 100 + Q.com.length / (/^(qc|tt)/.test(Q.id) ? 1000 : 400) + Math.min(4, (x.match(/\d[\d.,]*/g) || []).length) * 0.25 + (Q.texto ? 0.5 : 0) + (/salvo|exceto|ainda que|desde que|independente|mesmo que|embora|caso |hipótese|considere|sempre|apenas|exclusivamente|somente/i.test(x) ? 0.5 : 0);
     Q.antiga = !!Q.reescrita; QS[Q.id] = Q; POR[Q.a].push(Q);
   });
   Object.keys(POR).forEach(function (k) { var l = POR[k].slice().sort(function (x, y) { return x.nota - y.nota; }); l.forEach(function (Q, i) { var p = i / l.length; Q.nivel = p < 0.4 ? 1 : p < 0.72 ? 2 : 3; }); });
